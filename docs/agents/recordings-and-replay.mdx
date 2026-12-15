@@ -72,3 +72,28 @@ To download one screenshot through the API instead of a link, request `GET /v1/s
 ## History window
 
 Recordings and replay follow your plan's history window. For a session older than the window, both endpoints return `402` with `error: "upgrade_required"` and `reason: "history_window"`. A recording stays available past the window when your plan includes video replay, or when it was made on a Lusor Phone with a paid plan. See [Pricing](https://lusor.ai/pricing).
+
+## Local recordings (`npx lusor --record`)
+
+A command that runs on your own phone, without `--cloud`, records itself when you add `--record` to `run`, `scrape` or `crawl`. It needs no Lusor account, and nothing is uploaded.
+
+```bash
+npx lusor run "Open Settings and turn on dark mode" --record
+```
+
+The video is saved as `recording.mp4` and the list of steps as `steps.json` under `./lusor-artifacts/sessions/<session id>/`. `--artifacts <dir>` names another directory. The output adds `recording` and `stepsPath`. Lusor Cloud refuses `--record`; use the recording endpoints above for cloud sessions.
+
+- **Android.** The phone records with `adb screenrecord`, which is video only.
+- **iPhone.** The runner's H.264 stream is recorded, and `ffmpeg` on your `PATH` writes `recording.mp4`. The recording carries the app's 48 kHz AAC audio only when a ReplayKit Broadcast captures it while the app plays sound, so a Broadcast recording can still be video only. When the Broadcast does not start, the runner's screenshot stream on port 9302 is recorded, which is video only. When no stream starts, the iPhone saves screenshots, and `ffmpeg` joins them into a silent video. Without `ffmpeg`, the screenshots stay in a folder.
+
+The iPhone streams come from the runner's host: Broadcast video on port 9300, Broadcast app audio on port 9301 and the screenshot stream on port 9302. A runner in the iOS Simulator answers on them at `127.0.0.1` directly. A physical iPhone reached over an isolated point-to-point tunnel, such as Apple's encrypted CoreDevice tunnel, answers on its tunnel address directly. These ports have no viewer authentication, so the runner refuses to bind a shared Wi-Fi LAN address. Over USB or from another host, forward ports 8100, 9300, 9301 and 9302 to `127.0.0.1` with `iproxy` or an SSH tunnel. Each `iproxy` command forwards one port and stays in the foreground while it runs, so start each command in its own terminal and leave all four running at the same time:
+
+```bash
+# One terminal per line, all four left running.
+iproxy 8100 8100
+iproxy 9300 9300
+iproxy 9301 9301
+iproxy 9302 9302
+```
+
+`LUSOR_WDA_VIDEO_PORT`, `LUSOR_WDA_AUDIO_PORT` and `LUSOR_WDA_SCREENSHOT_VIDEO_PORT` name other ports for the video, audio and screenshot streams.

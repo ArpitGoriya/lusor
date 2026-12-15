@@ -30,7 +30,7 @@ A Lusor Phone is on one of three connections at a time:
 | Put a phone on its static IP, or take it off | `POST` or `DELETE …/devices/{deviceId}/static-ip` |
 | Add phones on your own proxy | `POST …/devices/deploy/preview` with `internetConnection: "byop"` and `byopProxyId` quotes the price and adds nothing. Confirm the quote with `POST …/devices/deploy` and `{ "previewId": "…" }` to add the phones. |
 
-Saving, changing and removing your own proxy's address and credentials happens in the [Lusor app](https://app.lusor.ai). So does moving an existing phone onto your own proxy. [Lusor Internet and static IP](/phones/internet-and-static-ip) has every call, with its fields and errors.
+Saving, changing and removing your own proxy's address and credentials happens in the [Lusor app](https://app.lusor.ai). So does moving an existing phone onto your own proxy. [Lusor Internet](/phones/internet-and-static-ip) has every call, with its fields and errors.
 
 ## Scrape from another country
 
@@ -52,7 +52,7 @@ A change gives the phone a new IP, and its GPS location follows unless you set o
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Lusor Internet and static IP" icon="globe" href="/phones/internet-and-static-ip">
+  <Card title="Lusor Internet" icon="globe" href="/phones/internet-and-static-ip">
     Every Internet call for a Lusor Phone, with fields and errors.
   </Card>
   <Card title="Location and timezone" icon="location-dot" href="/phones/location-and-timezone">

@@ -33,7 +33,7 @@ Phone slots limit how many phones a workspace can connect, counting your own pho
 
 ## Lusor Phone minutes
 
-Lusor Phone minutes are agent time on your Lusor Phones. They are included each month and shared across all the Lusor Phones in your workspace. Agent time on your own iPhone or Android phone does not use them.
+Lusor Phone minutes are time on your Lusor Phones. Agent runs, interact tasks and direct control through the API with an API key all use them, and each can go into overages. They are included each month and shared across all the Lusor Phones in your workspace. A minute on a Cloud Android counts once against the same minutes. Time on your own iPhone or Android phone does not use them.
 
 ## Lusor Internet
 
@@ -46,7 +46,7 @@ Traffic through your own proxy doesn't use your Lusor Internet data and costs no
 **Overages** decides what happens when you go past your plan's included Lusor Phone minutes or Lusor Internet data.
 
 - **Overages on:** usage past your allowance is paid from your credits, at 1,000 credits per US dollar.
-- **Overages off:** usage stops at your allowance. Agents cannot use Lusor Phone minutes past it, and your Lusor Phones' internet can pause until you add credits or turn Overages on.
+- **Overages off:** Lusor doesn't charge for usage past your allowance. Agents cannot use Lusor Phone minutes past it. Direct API control stops once the meter sees your allowance is used up. The meter checks about every 5 minutes while your API key controls a phone, so commands sent before that check can still reach the phone, at no charge. Your Lusor Phones' internet can pause until you add credits or turn Overages on.
 
 Overages is off by default on the Free plan. Workspace admins can turn it on or off with the **Overages** switch in **Billing**.
 
@@ -54,8 +54,8 @@ The overage rates depend on your plan:
 
 | | Free | Hobby | Pro | Power | Scale | Business |
 | --- | --- | --- | --- | --- | --- | --- |
-| Extra Lusor Phone minute | ~$0.05 | ~$0.03 | ~$0.02 | ~$0.02 | ~$0.01 | ~$0.01 |
-| Extra GB of Lusor Internet | $4 | $3.90 | $3.80 | $3.70 | $3.60 | $3.40 |
+| Extra Cloud Android minute | ~$0.05 | ~$0.02 | ~$0.02 | ~$0.02 | ~$0.02 | ~$0.02 |
+| Extra GB of Lusor Internet | $5 | $4.90 | $4.80 | $4.70 | $4.60 | $4.40 |
 
 ## Credit packs
 

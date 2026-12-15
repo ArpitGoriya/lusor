@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="496" viewBox="0 0 360 496" fill="none" role="img" aria-labelledby="title">
+<title id="title">How a request flows through Lusor to a real phone and back as data</title>
+<style>text{font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;}.t{font-size:15px;font-weight:600;fill:#111111;}.s{font-size:13px;font-weight:400;fill:#52525B;}.e{font-size:12px;font-weight:400;fill:#52525B;}.p{font-size:11px;font-weight:500;fill:#52525B;}.k{font-size:11px;font-weight:500;fill:#71717A;letter-spacing:0.06em;}</style>
+<rect x="0.5" y="0.5" width="359" height="495" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+<rect x="16.5" y="16.5" width="327" height="97" rx="10" fill="#F4F4F5" stroke="#E4E4E7"/>
+<text x="32" y="45" class="k m" style="fill:#52525B">01</text>
+<text x="60" y="46" class="t" style="fill:#111111">Your code or AI app</text>
+<path d="M317 36L313 41L317 46M323 36L327 41L323 46" stroke="#52525B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="74" class="s" style="font-size:12.5px;fill:#52525B">TypeScript and Python SDKs, REST API</text>
+<text x="60" y="95" class="s" style="font-size:12.5px;fill:#52525B">MCP: ChatGPT, Claude, Cursor, Codex</text>
+<path d="M180 119V132M176 127L180 132L184 127" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.5" y="138.5" width="327" height="97" rx="10" fill="#111111"/>
+<text x="32" y="167" class="k m" style="fill:#A1A1AA">02</text>
+<text x="60" y="168" class="t" style="fill:#FAFAFA">Lusor</text>
+<circle cx="320" cy="163" r="2.5" stroke="#A1A1AA" stroke-width="1.25"/><path d="M320 156V159M320 167V170M313 163H316M324 163H327" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round"/>
+<text x="60" y="196" class="e m" style="fill:#A1A1AA;white-space:pre" xml:space="preserve">api.lusor.ai   mcp.lusor.ai</text>
+<text x="60" y="217" class="s" style="font-size:12.5px;fill:#A1A1AA">Runs each task on your phones</text>
+<path d="M180 241V254M176 249L180 254L184 249" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.5" y="260.5" width="327" height="97" rx="10" fill="#F4F4F5" stroke="#E4E4E7"/>
+<text x="32" y="289" class="k m" style="fill:#52525B">03</text>
+<text x="60" y="290" class="t" style="fill:#111111">Real phones</text>
+<rect x="315.5" y="277.5" width="9" height="15" rx="2.25" stroke="#52525B" stroke-width="1.25"/><path d="M318.75 289.5H321.25" stroke="#52525B" stroke-width="1.25" stroke-linecap="round"/>
+<text x="60" y="318" class="s" style="font-size:12.5px;fill:#52525B">Your own iPhone or Android phone,</text>
+<text x="60" y="339" class="s" style="font-size:12.5px;fill:#52525B">or a Lusor Phone in the cloud</text>
+<path d="M180 363V376M176 371L180 376L184 371" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.5" y="382.5" width="327" height="97" rx="10" fill="#F4F4F5" stroke="#E4E4E7"/>
+<text x="32" y="411" class="k m" style="fill:#52525B">04</text>
+<text x="60" y="412" class="t" style="fill:#111111">Structured results</text>
+<path d="M315 400H322L325 403V414H315Z" stroke="#52525B" stroke-width="1.25" stroke-linejoin="round"/><path d="M317.5 407H322.5M317.5 410H322.5" stroke="#52525B" stroke-width="1.25" stroke-linecap="round"/>
+<text x="60" y="440" class="s" style="font-size:12.5px;fill:#52525B">Markdown, verified JSON,</text>
+<text x="60" y="461" class="s" style="font-size:12.5px;fill:#52525B">screenshots, recordings</text>
+</svg>

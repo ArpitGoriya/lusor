@@ -1,6 +1,5 @@
 ---
 title: "Crawl"
-sidebarTitle: "Overview"
 description: "Read many screens of a phone app in one call: start at an app:// address, open the rows and tabs that lead to other pages, and get every page back as Markdown."
 ---
 
@@ -125,7 +124,7 @@ Each entry in `data` is one page, with its Markdown and its address. See [Pages]
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `limit` | `10` | The most pages to return, the start page included. `1` to `50`. |
+| `limit` | `10` | The most pages to return, the start page included. `1` or more. |
 | `maxDiscoveryDepth` | `2` | How many steps from the start page to open pages, `0` to `2`. A row or a tab is one step. |
 
 `0` reads the start page only. On an app's own address, the tabs come first. [Choose the rows](/core/crawl/paths) has the order a crawl opens pages in.
@@ -226,7 +225,7 @@ A crawl costs twice the AI it uses, its screen checks and icon naming, at their 
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `url` | Yes | The page to start at, as an `app://` address. Up to 2,048 characters. See [Scrape addresses](/core/scrape#addresses). |
-| `limit` | No | The most pages to return, `1` to `50`. Defaults to `10`. |
+| `limit` | No | The most pages to return, `1` or more. Defaults to `10`. |
 | `maxDiscoveryDepth` | No | Steps from the start page, `0` to `2`. Defaults to `2`. |
 | `includePaths` | No | Regular expressions. Only rows and tabs whose path matches one are opened. |
 | `excludePaths` | No | Regular expressions. Rows and tabs whose path matches one are not opened. |
@@ -265,9 +264,37 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 | `503` | `crawl_unavailable` | Crawl is not available right now. |
 | `503` | `credits_unavailable` | On status: what the crawl was charged could not be read. Read the status again. |
 
+## Local video crawling
+
+The `lusor` CLI can watch several videos of a feed app in a row on your own Android phone or iPhone, with your own vision model and transcriber. It needs no Lusor account and uses no credits. The hosted `POST /v1/crawl` does not take `video`.
+
+```bash
+export OPENAI_API_KEY="sk-..."
+
+npx lusor crawl app://tiktok --formats video --limit 5 --prompt "Which product is shown?"
+```
+
+The crawl opens the app where it was left and watches the video on screen the way a [local video scrape](/core/scrape#local-video-scraping) watches one. Then it swipes up to the next video, until it has watched `--limit` videos. It does not tap a feed tab, so open the Reels or Shorts tab on the phone first. `ffmpeg` must be on your `PATH`, and `video` is read alone, with no other format.
+
+| Flag | Meaning |
+| --- | --- |
+| `--formats video` | Watch a feed app, such as `app://tiktok`, `app://instagram/reels` or `app://youtube/shorts`. |
+| `--limit <n>` | How many videos to watch, `1` or more. Defaults to `10`. |
+| `--max-seconds <n>` | The length of each video's clip in seconds, `4` to `60`. Defaults to `15`. |
+| `--prompt <text>` | A question asked of each video, up to 2,000 characters. Adds `answer` and `match`. |
+| `--device <serial>`, `--wda-url <url>` | The phone to watch on, as for any local command. |
+| `--record` | Also keeps each clip under `video-clips/`, adds `clipPath` to each video and writes `steps.json`. |
+| `--artifacts <dir>` | Where frames and clips are saved. Defaults to `./lusor-artifacts`. |
+
+A video crawl refuses `--max-depth`, `--read` and `--model`. The vision model and transcriber are set with the same variables as a local video scrape.
+
+The output's `data` holds one document per video. Each has a `videos` entry with the fields a local video scrape returns, and `metadata` with `videosRead: 1` and that video's `videoSecondsWatched`. The top-level `videoSecondsWatched` is the total for the crawl.
+
+From code, `runLocal` in the harness at `apps/agent-service` of [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor) takes the same crawl as a scrape spec with `formats: ["video"]`, or the format object `{ type: "video", prompt, schema, stopWhen }`, and `crawl: { limit }`. A video crawl takes `crawl.limit` only. A `stopWhen` match ends the crawl before the next swipe.
+
 ## Known limits
 
-- **Pages are Markdown only.** `json`, `links`, screenshots and every other format are refused with `400 unsupported_format`.
+- **Pages are Markdown only.** `json`, `links`, screenshots and every other format are refused with `400 unsupported_format`. `video` runs only on your own phone, as Local video crawling above describes.
 - **Rows and tabs only.** Crawl does not follow other buttons, and a row's page is not walked for rows of its own.
 - **An address is the words on screen.** It works on the platform and in the language those words come from.
 - **Two rows with the same name share an address.** The second is not opened, and a path pattern matches both or neither.
@@ -281,7 +308,7 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
   <Card title="Map" icon="sitemap" href="/core/map">
     List the addresses your crawls recorded.
   </Card>
-  <Card title="Interact" icon="hand-pointer" href="/interact">
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
     Open a screen and run steps on it.
   </Card>
 </CardGroup>

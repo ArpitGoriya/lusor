@@ -1,19 +1,47 @@
 ---
-title: "Choose a call"
+title: "Choose a Call"
+icon: "signs-post"
 description: "Lusor Core is five calls that work phone apps and return their data. Pick the one that fits what you know about the screen."
 ---
 
-Lusor Core is the set of calls that return the data inside phone apps: [Interact](/interact), [Scrape](/core/scrape), [Map](/core/map), [Crawl](/core/crawl) and [Agent](/core/agent). Each call is one complete job. You send it, read its result, and combine calls in your own code.
+Lusor Core is five calls that return the data inside phone apps. Each call is one complete job: you send it, read its result, and combine calls in your own code.
 
-## Pick by what you know
+<div className="dark:hidden">
+  <img className="hidden md:block" src="/images/choose-a-call-light.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
+  <img className="md:hidden" src="/images/choose-a-call-light-mobile.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
+</div>
+<div className="hidden dark:block">
+  <img className="hidden md:block" src="/images/choose-a-call-dark.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
+  <img className="md:hidden" src="/images/choose-a-call-dark-mobile.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
+</div>
 
-| You know | Call | What it does |
-| --- | --- | --- |
-| The screen, and reaching it takes steps such as a search, a tap or a login | [Interact](/interact) | Opens an address, runs your steps as a script, a prompt or exact phone actions, and returns the answer. Later turns work on the same task. |
-| The screen's `app://` address, and it needs no steps | [Scrape](/core/scrape) | Follows the address with fixed rules and returns the page as Markdown, JSON fields or screenshots. |
-| The app, but not the screen's address | [Map](/core/map) | Returns the addresses Lusor already knows for the app, at once. It never opens the app. |
-| You want a whole section of an app | [Crawl](/core/crawl) | Operates a phone: opens each row and tab from a start page, and returns every page it reads. |
-| Only the outcome you want | [Agent](/core/agent) | Runs one task from one prompt and returns the answer, as text or as JSON in your shape. |
+<CardGroup cols={2}>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    You know the screen, and reaching it takes steps such as a search, a tap or a login.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    You have the screen's `app://` address, and it needs no steps.
+  </Card>
+  <Card title="Map" icon="sitemap" href="/core/map">
+    You know the app, but not the screen's address. Map answers at once without opening the app.
+  </Card>
+  <Card title="Crawl" icon="layer-group" href="/core/crawl">
+    You have a start page and want every page its rows and tabs lead to, as Markdown.
+  </Card>
+  <Card title="Agent" icon="robot" href="/core/agent">
+    You know only the outcome you want, and one prompt describes it.
+  </Card>
+</CardGroup>
+
+## Compare the calls
+
+| Call | Pick it when you know | What it does | Uses a phone |
+| --- | --- | --- | --- |
+| [Interact](/interact) | The screen, and reaching it takes steps such as a search, a tap or a login | Opens an address, runs your steps as a script, a prompt or exact phone actions, and returns the answer. Later turns work on the same task. | Yes |
+| [Scrape](/core/scrape) | The screen's `app://` address, and it needs no steps | Follows the address with fixed rules and returns the page as Markdown, JSON fields or screenshots. | Yes |
+| [Map](/core/map) | The app, but not the screen's address | Returns the addresses Lusor already knows for the app, at once. It never opens the app. | No |
+| [Crawl](/core/crawl) | A start page, and you want every page its rows and tabs lead to | Opens each row and tab from a start page, and returns every page it reads. | Yes |
+| [Agent](/core/agent) | Only the outcome you want | Runs one task from one prompt and returns the answer, as text or as JSON in your shape. | Yes |
 
 ## Settings, About, five ways
 

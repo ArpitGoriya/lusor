@@ -1,5 +1,6 @@
 ---
 title: "Phones overview"
+sidebarTitle: "Phones"
 description: "The two kinds of phone in a workspace, how to list them, and how to see which agent is using one."
 ---
 
@@ -10,11 +11,13 @@ A **phone** is a device in your workspace that an agent, or your own code, can o
 | **Your own phone** | An iPhone you own, connected through the Lusor iPhone app on iOS 27 or the Lusor Mac app, or an Android phone you own, connected through the Lusor Launcher app on the phone. It never uses Lusor Phone minutes. | Set up an iPhone on iOS 27 in the Lusor iPhone app. Add other phones from the **Phones** page in the [Lusor app](https://app.lusor.ai). See [Install the iPhone app](/help/install-the-iphone-app), [Connect your iPhone](/help/connect-your-iphone) or [Connect your Android phone](/help/connect-your-android). |
 | **Lusor Phone** | A cloud phone that Lusor runs for you, with its own Internet connection. | Add it from the **Phones** page in the app, or with the API. See [Add and remove Lusor Phones](/phones/add-and-remove). |
 
-Every phone path in the API uses your workspace id and the phone's id:
+Every REST phone path in the API uses your workspace id and the phone's id:
 
 ```
 https://api.lusor.ai/v1/workspaces/{workspaceId}/devices/{deviceId}/…
 ```
+
+The Chrome over CDP WebSocket is the exception: it connects to `/v1/devices/{deviceId}/browser/cdp` with no workspace segment, and the API key names the workspace. See [Chrome over CDP](/phones/browser-cdp).
 
 Your workspace id is the `workspaceId` field of any agent (`GET /v1/agents`). Phone ids come from the list below.
 
@@ -84,6 +87,9 @@ curl https://api.lusor.ai/v1/workspaces/$WS/devices/$DEVICE/occupancy \
 - **With Playwright or Puppeteer.** Connect to Chrome on an Android phone over CDP. See [Chrome over CDP](/phones/browser-cdp).
 
 <CardGroup cols={2}>
+  <Card title="Personal vs Cloud" icon="scale-balanced" href="/phones/personal-vs-cloud">
+    Compare your own phone with Lusor Cloud Phones before you pick one.
+  </Card>
   <Card title="Direct turns" icon="hand-pointer" href="/interact/direct">
     Read the screen, tap, type and swipe, one action or a list per turn.
   </Card>
@@ -99,7 +105,7 @@ curl https://api.lusor.ai/v1/workspaces/$WS/devices/$DEVICE/occupancy \
   <Card title="Language and identity" icon="id-card" href="/phones/language-and-identity">
     Change a Lusor Phone's language, identity and advertising ID.
   </Card>
-  <Card title="Lusor Internet and static IP" icon="globe" href="/phones/internet-and-static-ip">
+  <Card title="Lusor Internet" icon="globe" href="/phones/internet-and-static-ip">
     See and change where a Lusor Phone's traffic exits, its rotating IP and its static IP.
   </Card>
   <Card title="Chrome over CDP" icon="chrome" href="/phones/browser-cdp">

@@ -2,11 +2,11 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "luma",
   "name": "Lusor",
-  "description": "Run AI agents on real phones, or drive a phone directly, with the Lusor API.",
+  "description": "Scrape, crawl and interact with mobile app data on iOS and Android devices.",
   "colors": {
-    "primary": "#252525",
-    "light": "#FAF8F5",
-    "dark": "#252525"
+    "primary": "#111111",
+    "light": "#FAFAFA",
+    "dark": "#111111"
   },
   "logo": {
     "light": "/images/lusor-logo-lightmode@2x.png",
@@ -33,7 +33,8 @@
         "tab": "Documentation",
         "groups": [
           {
-            "group": "Get started",
+            "group": "Get Started",
+            "icon": "rocket",
             "pages": [
               "index",
               "quickstart",
@@ -42,11 +43,13 @@
             ]
           },
           {
-            "group": "Lusor Core",
+            "group": "Core Endpoints",
+            "icon": "table-list",
             "pages": [
               "core/overview",
               {
                 "group": "Interact",
+                "icon": "arrow-pointer",
                 "pages": [
                   "interact",
                   "interact/prompt",
@@ -57,6 +60,7 @@
               },
               {
                 "group": "Scrape",
+                "icon": "file-lines",
                 "pages": [
                   "core/scrape",
                   "core/scrape/addresses",
@@ -68,6 +72,7 @@
               },
               {
                 "group": "Map",
+                "icon": "sitemap",
                 "pages": [
                   "core/map",
                   "core/map/coverage"
@@ -75,6 +80,7 @@
               },
               {
                 "group": "Crawl",
+                "icon": "layer-group",
                 "pages": [
                   "core/crawl",
                   "core/crawl/paths",
@@ -84,6 +90,7 @@
               },
               {
                 "group": "Agent",
+                "icon": "robot",
                 "pages": [
                   "core/agent",
                   "core/agent/results"
@@ -92,7 +99,8 @@
             ]
           },
           {
-            "group": "Agents & sessions",
+            "group": "Agents & Sessions",
+            "icon": "comments",
             "pages": [
               "agents/create-an-agent",
               "agents/send-a-turn",
@@ -107,8 +115,10 @@
           },
           {
             "group": "Phones",
+            "icon": "mobile",
             "pages": [
               "phones/overview",
+              "phones/personal-vs-cloud",
               "phones/internet-and-static-ip",
               "phones/add-and-remove",
               "phones/live-view",
@@ -120,7 +130,8 @@
             ]
           },
           {
-            "group": "Billing and limits",
+            "group": "Billing & Limits",
+            "icon": "credit-card",
             "pages": [
               "billing/credits-and-minutes",
               "billing/rate-limits"
@@ -128,6 +139,7 @@
           },
           {
             "group": "Benchmarks",
+            "icon": "chart-simple",
             "pages": [
               "benchmarks/run-androidworld",
               "benchmarks/androidworld-results"
@@ -141,13 +153,14 @@
           {
             "group": "Official SDKs",
             "pages": [
-              "sdks/typescript"
+              "sdks/typescript",
+              "sdks/python"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
             "group": "Using the API",
@@ -166,20 +179,20 @@
         "tab": "Build with AI",
         "groups": [
           {
-            "group": "Get started",
+            "group": "Get Started",
             "pages": [
               "agent-use-your-phone",
               "connect/for-agents"
             ]
           },
           {
-            "group": "MCP server",
+            "group": "MCP Server",
             "pages": [
               "connect/index"
             ]
           },
           {
-            "group": "AI apps",
+            "group": "AI Apps",
             "pages": [
               "connect/claude",
               "connect/chatgpt",
@@ -187,10 +200,17 @@
               "connect/cursor",
               "connect/droid",
               "connect/grok",
+              "connect/herdr",
               "connect/hermes",
               "connect/opencode",
               "connect/perplexity",
               "connect/pi"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "connect/firecrawl"
             ]
           }
         ]
@@ -199,7 +219,7 @@
         "tab": "Help Center",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
               "help/index",
               "help/install-the-mac-app",
@@ -216,14 +236,14 @@
             ]
           },
           {
-            "group": "Plans and billing",
+            "group": "Plans & Billing",
             "pages": [
               "help/plans-and-credits",
               "help/recordings-and-history"
             ]
           },
           {
-            "group": "Your account",
+            "group": "Your Account",
             "pages": [
               "help/members-and-workspaces",
               "help/api-keys"
@@ -327,12 +347,6 @@
       "apiKey": "phc_veQnNa5pUSPNUe4TRbsywtZfvCdbvCpefdzzcFpkCiwW",
       "apiHost": "https://lusor.ai/ingest",
       "sessionRecording": false
-    }
-  },
-  "background": {
-    "color": {
-      "light": "#FAF8F5",
-      "dark": "#252525"
     }
   }
 }

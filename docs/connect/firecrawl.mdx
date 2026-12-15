@@ -1,0 +1,186 @@
+---
+title: "Firecrawl + Lusor"
+description: "Pair Firecrawl for open web scraping with Lusor for signed-in mobile apps in one agent workflow."
+---
+
+Firecrawl turns public web pages into Markdown and structured JSON. Lusor drives a real iPhone or Android phone and reads signed-in mobile apps. Pair both tools in one script or coding agent when a workflow starts on the open web and finishes inside a mobile app.
+
+## When to pair them
+
+Firecrawl reads public web pages, documentation, search results, and pricing pages as clean Markdown or JSON without needing a phone. Lusor takes over whenever the next step lives inside a signed-in iPhone or Android app: mobile-only prices, creator analytics, in-app messages, push-verified accounts, or native checkout and QA.
+
+| Step | Tool | Typical tasks |
+| --- | --- | --- |
+| Open web | **Firecrawl** | Public product pages, docs, search results, and public pricing tables as Markdown or JSON. |
+| Signed-in mobile app | **Lusor** | Mobile-only prices, creator analytics, in-app messages, push-verified accounts, and native checkout or QA. |
+
+## Prerequisites
+
+- **Firecrawl API key.** Set `FIRECRAWL_API_KEY` from [firecrawl.dev](https://firecrawl.dev).
+- **Lusor API key.** Create a key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**, and set `LUSOR_API_KEY`. See [Authentication](/authentication).
+- **A connected phone.** Pair your own iPhone with the [Lusor iPhone app](/help/install-the-iphone-app) on iOS 27 or with [Lusor for Mac](/help/connect-your-iphone) on earlier iOS, pair your own Android phone with [Lusor Launcher](/help/connect-your-android), or add a Cloud Android [Lusor Phone](/phones/personal-vs-cloud) to your workspace.
+
+## End-to-end TypeScript example
+
+Install both SDKs:
+
+```bash
+npm install @mendable/firecrawl-js @lusor/sdk
+```
+
+Set both keys and a real public product page URL in your shell:
+
+```bash
+export FIRECRAWL_API_KEY="fc-..."
+export LUSOR_API_KEY="lusor_..."
+export PRODUCT_URL="https://<store-domain>/<product-path>"
+```
+
+This script scrapes a public product page with Firecrawl, extracts the product name and web price as JSON, and passes that record straight into `lusor.agent()` on a signed-in phone to check the mobile-only price and availability inside the app:
+
+```ts check-app-price.ts
+import Firecrawl from "@mendable/firecrawl-js";
+import { LusorClient } from "@lusor/sdk";
+
+const firecrawl = new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY! });
+const lusor = new LusorClient({ apiKey: process.env.LUSOR_API_KEY! });
+
+// Substitute PRODUCT_URL with a real public product page URL and replace
+// <your-installed-app> below with the matching signed-in app on your phone.
+const productUrl = process.env.PRODUCT_URL;
+if (!productUrl) {
+  throw new Error("Set PRODUCT_URL to a real public product page URL.");
+}
+
+const webDoc = await firecrawl.scrape(productUrl, {
+  formats: [
+    {
+      type: "json",
+      schema: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          webPrice: { type: "string" },
+          sku: { type: "string" },
+        },
+        required: ["name", "webPrice"],
+      },
+    },
+  ],
+});
+
+if (!webDoc.json || typeof webDoc.json !== "object") {
+  throw new Error(`Firecrawl returned no JSON for ${productUrl}`);
+}
+
+const task = await lusor.agent({
+  prompt: [
+    "Open <your-installed-app> on this phone.",
+    `Find the item matching this web listing: ${JSON.stringify(webDoc.json)}.`,
+    "Read the mobile-only price, any member discount, and whether it is in stock.",
+  ].join(" "),
+  schema: {
+    type: "object",
+    properties: {
+      appPrice: { type: "string" },
+      memberDiscount: { type: "string" },
+      inStock: { type: "boolean" },
+    },
+    required: ["appPrice", "inStock"],
+  },
+});
+
+if (task.status !== "completed") {
+  throw new Error(`Lusor task ended ${task.status}: ${task.error ?? "no details"}`);
+}
+
+console.log({
+  web: webDoc.json,
+  mobile: task.data,
+  recordingUrl: task.recordingUrl,
+});
+```
+
+When your workspace has more than one phone, list their ids with `await lusor.devices.list()` and pass `device` in the `lusor.agent()` request. Every completed task returns `task.data` matching your JSON Schema and `task.recordingUrl` for the full run recording.
+
+### Continue on a known screen with Interact
+
+When you want to open an app directly and keep sending follow-up turns on the same session, call `lusor.interact()` with an `app://` address and pass `turn.id` to the next turn:
+
+```ts
+const turn = await lusor.interact("app://amazon", {
+  prompt: "Search for noise canceling headphones and open the first result.",
+  formats: ["markdown"],
+});
+
+console.log(turn.id, turn.output, turn.data?.markdown, turn.recordingUrl);
+
+const next = await lusor.interact(turn.id, {
+  prompt: "Read the delivery date and seller name shown on this product page.",
+});
+
+console.log(next.status, next.output);
+```
+
+See [Interact](/interact) for `prompt`, `code`, and `direct` turns.
+
+## Pair Firecrawl MCP and Lusor MCP
+
+Connect both remote MCP servers to Claude Code, Cursor, or Codex so one coding agent can research open web pages with Firecrawl and verify or act inside a signed-in app on a real phone with Lusor.
+
+<CodeGroup>
+
+```bash Claude Code
+claude mcp add --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth
+claude mcp add --transport http lusor https://mcp.lusor.ai/mcp
+```
+
+```json Cursor (.cursor/mcp.json)
+{
+  "mcpServers": {
+    "firecrawl": {
+      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
+    },
+    "lusor": {
+      "url": "https://mcp.lusor.ai/mcp"
+    }
+  }
+}
+```
+
+```bash Codex
+codex mcp add firecrawl --url https://mcp.firecrawl.dev/v2/mcp-oauth
+codex mcp add lusor --url https://mcp.lusor.ai/mcp
+```
+
+</CodeGroup>
+
+Complete the browser sign-in for each server in your client: run `/mcp` in Claude Code, open **Cursor Settings** and select **MCP** in Cursor, or let Codex open the sign-in window (`codex mcp login lusor` if skipped).
+
+For unattended runs with API keys instead of browser sign-in, send `Authorization: Bearer <key>` to `https://mcp.firecrawl.dev/v2/mcp` for Firecrawl and `https://mcp.lusor.ai/mcp` for Lusor. Store both keys in environment variables rather than committed config files.
+
+Once both servers are connected, run both sides from one prompt:
+
+```text Example prompt
+Use Firecrawl to scrape <your-competitor-pricing-url> and extract every plan name and web price.
+Then use Lusor on my phone to open <your-installed-app>, check the in-app subscription screen, and compare the mobile prices against the web page.
+```
+
+See [Claude](/connect/claude), [Cursor](/connect/cursor), [Codex](/connect/codex), and [Connect an AI app](/connect) for client-specific setup details and Lusor MCP tool permissions.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Create an API key, find your phone, and run your first agent task.
+  </Card>
+  <Card title="TypeScript SDK" icon="code" href="/sdks/typescript">
+    Install @lusor/sdk and explore Lusor Core, device handles, and session helpers.
+  </Card>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review Lusor MCP authentication, available tools, and supported AI apps.
+  </Card>
+  <Card title="Agent" icon="robot" href="/core/agent">
+    Pass prompts, JSON schemas, and maxCredits spending caps to Lusor Agent.
+  </Card>
+</CardGroup>

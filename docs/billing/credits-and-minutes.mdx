@@ -8,7 +8,7 @@ Lusor bills two things:
 | | What it pays for | Where it applies |
 | --- | --- | --- |
 | **Credits** | The AI model the agent uses | Every agent session, on any phone, your own included |
-| **Lusor Phone minutes** | Time on a Lusor Phone | Agent time and interact tasks on Lusor Phones |
+| **Lusor Phone minutes** | Time on a Lusor Phone | Agent time, interact tasks and direct API control on Lusor Phones |
 
 Your plan includes a monthly amount of each. See [Pricing](https://lusor.ai/pricing) for the numbers, and **Settings → Billing** in the [Lusor app](https://app.lusor.ai) for your balance.
 
@@ -24,6 +24,7 @@ Lusor Phone minutes count time on your workspace's Lusor Phones. They are shared
 
 - **Agent sessions on a Lusor Phone** use minutes for the time the agent works on the phone.
 - **Interact tasks on a Lusor Phone** use minutes for the time each turn runs on the phone, and none between turns. The actions in a [`direct` turn](/interact/direct) use no credits. A turn that asks for `formats` pays for that read separately.
+- **Direct control of a Lusor Phone through the API** with an API key uses minutes while your key drives the phone with taps, swipes, typing, screenshots, screen reads and app commands. Metering continues until 60 seconds after the last command, so a single command on its own uses a full minute. It draws from the same included minutes as agent runs, and past them it follows your Overages setting. Time an agent run on that phone already covers is not counted twice.
 - **Your own phone uses no minutes.** Agent sessions on it still use credits for the model.
 
 ### Overages

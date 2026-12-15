@@ -1,0 +1,215 @@
+---
+title: "Python SDK"
+description: "Install the lusor Python package, authenticate, call Lusor Core, manage a phone with lusor.device(id), follow a run with lusor.session(id), and handle errors and timeouts."
+---
+
+`lusor` is the Python client for the Lusor API. It covers every endpoint in the [API reference](/api-reference/introduction) with typed requests and responses, and adds methods that start a Lusor Core task and wait for its result. Field names, statuses and errors match the [TypeScript SDK](/sdks/typescript), in snake case.
+
+## Install
+
+The package is not on PyPI. Install it from its source in the [lusor-ai/lusor](https://github.com/lusor-ai/lusor) repository:
+
+```bash
+pip install "lusor @ git+https://github.com/lusor-ai/lusor.git#subdirectory=packages/sdk-python"
+```
+
+To install a wheel instead, build it from `packages/sdk-python` in a checkout of the repository:
+
+```bash
+cd packages/sdk-python
+uv build --wheel
+pip install dist/lusor-*.whl
+```
+
+It needs Python 3.11 or later. This page describes version 0.1.0.dev0. The client is synchronous.
+
+## Authenticate
+
+Create an API key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**, and keep it on your server. See [Authentication](/authentication).
+
+```python
+import os
+
+from lusor import Lusor
+
+lusor = Lusor(api_key=os.environ["LUSOR_API_KEY"])
+```
+
+An API key belongs to one workspace, so `workspace_id` is optional wherever it appears. The client sends the key on each request and keeps it nowhere else: no `repr`, pickle or copy of the client or its handles contains it, and no error carries it.
+
+## Lusor Core
+
+Each [Lusor Core](/core/overview) call is one method. `interact`, `scrape`, `crawl` and `agent` start a task and wait for its result. `map` answers at once.
+
+<CodeGroup>
+
+```python Interact
+task_id, turn = lusor.interact(
+    "app://settings",
+    code='await page.getByText("General").tap();',
+    formats=["markdown"],
+)
+task_id, turn = lusor.interact(task_id, prompt="Open About and read the model name.")
+print(turn.output)
+```
+
+```python Scrape
+doc = lusor.scrape("app://settings/general/about", formats=["markdown", "screenshot"])
+print(doc.markdown, doc.screenshot)
+```
+
+```python Map
+screens = lusor.map("app://settings", search="about")
+print([link.url for link in screens.links])
+```
+
+```python Crawl
+general = lusor.crawl("app://settings/general", limit=30, max_discovery_depth=1)
+for page in general.data:
+    print(page.metadata.url, page.markdown)
+```
+
+```python Agent
+task = lusor.agent("Open Settings and tell me which software version this phone runs.")
+print(task.data, task.recording_url)
+```
+
+</CodeGroup>
+
+`interact()` returns a pair: the task's id, for the next turn or `stop_interaction()`, and the turn's status. Send one of `prompt`, `code` and `direct` per turn. A `code` turn is the same JavaScript as in [Code turns](/interact/code), passed as a string. An address with none of the three is a scrape, and `interact()` returns the scrape's document.
+
+Options use snake case, such as `max_screens`, `max_credits`, `max_discovery_depth` and `workspace_id`. The SDK sends them as the API's camel-case fields. When the workspace has more than one phone, pass `device` with the phone's id.
+
+### Start without waiting
+
+Each task call has a pair that starts the task and returns its id at once, and a read for later:
+
+| Call | Start | Read |
+| --- | --- | --- |
+| Interact | `start_interact(target, ...)` | `get_interact_status(id)` |
+| Scrape | `start_scrape(url, ...)` | `get_scrape_status(id)` |
+| Crawl | `start_crawl(url, ...)` | `get_crawl_status(id)`, `get_crawl_errors(id)` |
+| Agent | `start_agent(prompt, ...)` | `get_agent_status(id)` |
+
+`stop_interaction(id)` stops an Interact task and frees its phone.
+
+```python
+started = lusor.start_scrape("app://settings/general/about")
+status = lusor.get_scrape_status(started.id)
+print(status.status)
+```
+
+### How long a call waits
+
+A waiting call reads the task's status on an interval until the task ends. Pass `poll_interval` and `timeout`, in seconds, to change them. `timeout=0` waits for as long as the task runs.
+
+| Call | Reads every | Waits up to |
+| --- | --- | --- |
+| `interact()`, `agent()`, `scrape()` | 2 seconds | 900 seconds |
+| `crawl()` | 5 seconds | 3,600 seconds |
+
+`agent()` and `interact()` also stop waiting when the task reads `awaiting_human`. A wait that runs out raises `LusorTimeoutError`. The task keeps running on the phone, and the error names its id and the call that reads it.
+
+```python
+doc = lusor.scrape(
+    "app://settings/privacy-&-security",
+    max_screens=20,
+    poll_interval=5,
+    timeout=1800,
+)
+print(doc.metadata.screens_read)
+```
+
+## Manage a phone with lusor.device(id)
+
+`lusor.device(id)` is a handle on one phone. It carries every call the API has for that phone, with the phone's workspace and id filled in. `lusor.devices.list()` returns a handle for each phone in the workspace, with the phone's row in `info`.
+
+```python
+phone = lusor.device(device_id)
+
+apps = phone.list_apps().apps
+print([app.package for app in apps])
+```
+
+The handle also reads and sets the phone's location, language, identity and Internet, such as `set_internet_location()` and `rotate_ip()`, and lists its installs and runs through `phone.app_installs` and `phone.sessions`. Making a handle sends nothing. Its first call reads the API key's workspace once; pass `workspace_id=` to `lusor.device()` to skip that read. See [Lusor Internet](/phones/internet-and-static-ip).
+
+`phone.restart()` restarts the phone once and waits up to 300 seconds for it to reconnect. Nothing on the phone is erased. It returns the restart's progress, whose `state` reads `back`, or `needs_unlock` when the phone came back locked.
+
+To tap, swipe, type or read the screen, send `direct` actions with `interact()`. They run in a tracked task with no model and no script runner. See [Direct turns](/interact/direct).
+
+```python
+task_id, turn = lusor.interact(
+    device=device_id,
+    direct=[{"type": "home"}, {"type": "tap", "x": 200, "y": 640}, {"type": "screenshot"}],
+)
+lusor.interact(task_id, direct={"type": "back"})
+```
+
+## Follow a run with lusor.session(id)
+
+`lusor.session(id)` is a handle on one run, such as an Interact, Scrape, Crawl or Agent task, or an agent turn. A task's id is also its session's id.
+
+```python
+started = lusor.start_agent("Open Settings and tap About")
+run = lusor.session(started.id)
+
+status = run.status().status
+events = run.events().data
+print(status, len(events))
+```
+
+The handle reads the run (`get()`, `status()`, `events()`, `artifacts()`, `recording()`), answers the agent's question (`answer()`), sends a follow-up (`continue_()`), and stops the run (`stop()`). `continue_` ends in an underscore because `continue` is a Python keyword. A request body is a model from `lusor.rest.models` or a dict with the API's own field names. See [Follow a session](/agents/follow-a-session).
+
+```python
+run.continue_(body={"prompt": "Now open Wi-Fi"})
+```
+
+## Errors
+
+Every failure the SDK reports is a `LusorError`. A response with a non-2xx status raises `LusorApiError`, with `status_code`, the decoded `body`, the response `headers`, and `error`, the API's code, such as `device_busy` or `credits_exhausted`.
+
+```python
+import os
+
+from lusor import Lusor, LusorApiError, LusorTimeoutError
+
+lusor = Lusor(api_key=os.environ["LUSOR_API_KEY"])
+
+try:
+    lusor.scrape("app://settings/general/about")
+except LusorTimeoutError as err:
+    print("timed out:", err)
+except LusorApiError as err:
+    print(err.status_code, err.error, err.body)
+```
+
+| Error | When |
+| --- | --- |
+| `LusorApiError` | The API answered with an error status. |
+| `LusorTimeoutError` | A request, or a wait for a task, ran out of time. |
+| `LusorError` | A scrape ended without a document, a restart failed, the connection failed, or the SDK could not read the answer. The other two errors are subclasses of it. |
+
+A task that ends `failed` says why in `error`, a string that starts with a code, such as `app_not_installed: ...`. Branch on the part before the first colon. `agent()`, `interact()` and `crawl()` return the failed status. `scrape()` raises `LusorError` with that string as its message. See [Errors](/billing/errors).
+
+### Retries and timeouts
+
+| Client option | Default | Meaning |
+| --- | --- | --- |
+| `api_key` | none | Your Lusor API key. |
+| `base_url` | `https://api.lusor.ai` | Where the client sends its requests. |
+| `timeout` | 60 | The timeout of each request, in seconds. `set_internet_location()` gets 90 unless you set it. |
+
+A read (`GET`) is retried on `408`, `429`, `502`, `503` and `504`, up to 3 attempts in all. A retry waits for a positive numeric `Retry-After`, capped at 60 seconds; otherwise it waits 1 second and then 2 seconds. A write is sent once, because a repeated start can start a second task.
+
+The first device call without `workspace_id` reads the API key's workspace with `GET /v1/me`. The SDK sends that lookup once. A transient `429` or `5xx` raises `LusorApiError` on the first attempt. Pass `workspace_id` to skip the lookup, or retry the call yourself.
+
+A start that timed out or lost its connection may have started its task anyway. If you have the task's id, read the task instead of starting it again. If you repeat the start yourself, pass the same `idempotency_key` both times, which the SDK sends as the `Idempotency-Key` header.
+
+## Not in this package yet
+
+- `search`.
+- An async client.
+
+## Reference
+
+The package's [README](https://github.com/lusor-ai/lusor/tree/main/packages/sdk-python) lists every method.

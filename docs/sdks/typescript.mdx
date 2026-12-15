@@ -118,7 +118,7 @@ const { apps } = await phone.listApps();
 console.log(apps.map((app) => app.package));
 ```
 
-The handle also reads and sets the phone's location, language, identity and Internet, such as `setInternetLocation()` and `rotateIp()`, and starts its runs. Making a handle sends nothing. See [Lusor Internet and static IP](/phones/internet-and-static-ip).
+The handle also reads and sets the phone's location, language, identity and Internet, such as `setInternetLocation()` and `rotateIp()`, and starts its runs. Making a handle sends nothing. See [Lusor Internet](/phones/internet-and-static-ip).
 
 To tap, swipe, type or read the screen, send `direct` actions with `interact()`. They run in a tracked task with no model and no script runner. See [Direct turns](/interact/direct).
 

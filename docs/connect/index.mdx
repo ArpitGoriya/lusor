@@ -26,11 +26,12 @@ Add that URL to an AI app that supports custom MCP connectors, sign in with your
 
 ## What the app gets
 
-Every tool name starts with `lusor_`. When you sign in with Lusor, the app gets these 17 tools for Lusor Core, agent tasks and your own iPhone or Android:
+Every tool name starts with `lusor_`. When you sign in with Lusor, the app gets these 18 tools for Lusor Core, agent tasks and your own iPhone or Android:
 
 | Tools | What they do |
 | --- | --- |
 | `lusor_scrape` | Read one page of an app as Markdown, JSON fields or a screenshot. See [Scrape](/core/scrape). |
+| `lusor_search` | Search TikTok, Instagram or YouTube for videos that match a query on a phone, then read each video's creator display name or handle, caption, likes and comments. |
 | `lusor_map` | List an app's known pages as `app://` addresses. It answers at once and never opens the app. See [Map](/core/map). |
 | `lusor_crawl`, `lusor_check_crawl_status` | Read a page and the pages its rows and tabs open, then read the crawl's status and pages a few at a time. See [Crawl](/core/crawl). |
 | `lusor_interact`, `lusor_interact_stop` | Open an address and run a prompt or a script on its screen, or run exact phone actions on the screen a phone shows. Send the next turn, or stop the task. See [Interact](/interact). |
@@ -42,7 +43,7 @@ Every tool name starts with `lusor_`. When you sign in with Lusor, the app gets 
 | `lusor_phone_action` | Tap, type, swipe, press a button or open an app. |
 | `lusor_report_issue` | Report a bug or suggest a feature as a public issue in [lusor-ai/lusor](https://github.com/lusor-ai/lusor), or report an account problem as a private support ticket. Emails, phone numbers and codes are removed, and you see the exact text before anything is sent. |
 
-That is the whole set when you sign in with Lusor. A connection that uses an API key gets 24 tools: those 17 plus seven more.
+That is the whole set when you sign in with Lusor. A connection that uses an API key gets 25 tools: those 18 plus seven more.
 
 | Tools | What they do |
 | --- | --- |
@@ -58,10 +59,10 @@ The API checks every call, so the app can do no more than an API key can. On a c
 
 There are two ways to authenticate. Signing in with Lusor gives the tools above; an API key also gives the Lusor Phone and advanced tools.
 
-- **Sign in with Lusor (OAuth).** The app shows a Lusor sign-in when you connect. You choose the organization to connect, and the app never sees a key. This is the default in every app below.
+- **Sign in with Lusor (OAuth).** The app shows a Lusor sign-in when you connect. You choose the workspace to connect, and the app never sees a key. This is the default in every app below.
 - **API key.** For apps that let you set request headers, send `Authorization: Bearer lusor_...` with a key from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). A key is tied to one workspace. See [Authentication](/authentication).
 
-With OAuth, requests use your organization's default workspace. An app can choose another workspace by sending the `X-Lusor-Workspace` header, and a workspace id in an API path always takes precedence.
+With OAuth, requests use the workspace you select at sign-in, and the connection key is bound to it.
 
 <Note>
 An MCP connection can do what an API key can and nothing more. Billing, API keys, members, the vault, static IPs and workspace creation answer `403 forbidden_for_mcp_oauth`. Manage those in the Lusor app.
@@ -69,4 +70,4 @@ An MCP connection can do what an API key can and nothing more. Billing, API keys
 
 ## App directories
 
-Lusor is listed in [ChatGPT's app directory](/connect/chatgpt) and is being submitted to Claude's Connectors Directory and the Cursor, Grok, Hermes and Perplexity catalogs. When a listing is approved, the app's page here links to it for one-click setup. Until then, and on plans where a directory isn't available, use the add-by-URL steps. Plugin files for Cursor, Factory Droid, Grok Build, Hermes and Perplexity are in [lusor-ai/plugins](https://github.com/lusor-ai/plugins).
+Lusor is listed in [ChatGPT's app directory](/connect/chatgpt) and is being submitted to Claude's Connectors Directory and the Cursor, Grok, Hermes and Perplexity catalogs. When a listing is approved, the app's page here links to it for one-click setup. Until then, and on plans where a directory isn't available, use the add-by-URL steps. Lusor's remote MCP server is also listed on [Glama](https://glama.ai/mcp/connectors/ai.lusor/lusor). Plugin files for Cursor, Factory Droid, Grok Build, Hermes and Perplexity are in [lusor-ai/plugins](https://github.com/lusor-ai/plugins).

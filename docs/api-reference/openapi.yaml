@@ -427,6 +427,9 @@ paths:
                   minimum: 0
                   maximum: 9007199254740991
                   description: Monotonic client revision for update ordering.
+                enabled:
+                  type: boolean
+                  description: Enable or disable this skill globally for all agents and stateless runs without changing per-agent `skillsOff` entries.
       responses:
         "200":
           description: Updated skill (or current row when the revision was stale)
@@ -4907,6 +4910,25 @@ paths:
         different screen. Only the `{type: "json", schema}` format asks a
         model to read fields off the screen.
 
+        Two addresses read the phone itself instead of a screen.
+        `app://clipboard` returns the clipboard's text, and
+        `app://notifications` lists the notifications the phone shows,
+        newest first; `app://notifications/<app>` keeps one app's, named by
+        its Lusor name or package (`app://notifications/com.whatsapp`). No
+        app opens and no screen is read. They take `markdown`, `json` or
+        both, and any other format is a `400 unsupported_format`. `json`
+        returns a fixed object, `{text}` for the clipboard and
+        `{notifications, truncated}` for notifications, calls no model and
+        takes no `schema` or `prompt`. A system read costs no AI credits and
+        adds none of the 4 credits of a `json` scrape; phone time is charged
+        as for any task. It is not recorded, so its start returns no
+        `liveViewUrl` and its result no `recordingUrl`. `app`, `freshLaunch`
+        and `maxScreens` are a `400 bad_request`. An iPhone or a full-access
+        Android phone reads its clipboard. Notifications are Android only:
+        on an iPhone they are a `400 unsupported_address`. A phone that
+        cannot answer fails the task with `not_supported`, and nothing is
+        charged.
+
         The app opens wherever it was left and is backed out to its first
         screen. With `freshLaunch: true` it is stopped and launched cold
         instead, which skips the backing out. When the phone cannot stop the
@@ -4943,8 +4965,10 @@ paths:
           description: |
             A request-validation refusal (`bad_request`, including a `url`
             that is neither an `app://` nor an http(s) address, and an
-            `app` naming another app than the `app://` address), a web
-            address sent to an iPhone (`unsupported_address`), a phone that could not be
+            `app` naming another app than the `app://` address, and `app`,
+            `freshLaunch` or `maxScreens` with `app://clipboard` or
+            `app://notifications`), a web address or `app://notifications`
+            sent to an iPhone (`unsupported_address`), a phone that could not be
             chosen (`device_required`, `no_device`, `unknown_device`, each
             listing `devices`), a format this step does not answer yet
             (`unsupported_format`, which names the supported ones), or a json
@@ -5011,18 +5035,24 @@ paths:
   /v1/interact:
     post:
       operationId: startInteractFromAddress
-      summary: Open an address and work on its screen
+      summary: Start a task on a phone and run its first turn
       description: |
-        Opens an address and runs a `prompt` for the agent or a `code` script
-        on the screen it reaches, in one task. The address opens exactly as
-        `POST /v1/scrape` opens it, with the same addresses, refusals and
-        phone choice, and the task is queued behind a busy phone and keyed by
-        `Idempotency-Key` as a scrape is. Read the turn with
-        `GET /v1/interact/{id}`; send the next turn with
+        Opens an address and runs a `prompt` for the agent, a `code` script
+        or `direct` phone actions on the screen it reaches, in one task. The
+        address opens exactly as `POST /v1/scrape` opens it, with the same
+        addresses, refusals and phone choice, and the task is queued behind a
+        busy phone and keyed by `Idempotency-Key` as a scrape is. Read the
+        turn with `GET /v1/interact/{id}`; send the next turn with
         `POST /v1/interact/{id}` and end it with `POST /v1/interact/{id}/stop`.
 
+        With `direct`, `url` is optional: without it the actions run on the
+        screen the phone shows, and `freshLaunch` is a `400 bad_request`.
+        `direct` runs one action or a list of them in order, with no model
+        and no script runner.
+
         Opening the address is not charged. The turn is charged as a turn:
-        a script by its runner minutes, a prompt by the AI it uses. With
+        a script by its runner minutes, a prompt by the AI it uses, and
+        `direct` actions nothing. With
         `formats`, the screen the turn ends on is read once and charged as a
         one-screen scrape: 1 credit, plus 4 for `{type: "json"}`. A request
         refused before a phone is chosen is not charged.
@@ -5039,9 +5069,13 @@ paths:
         of wherever the app was left. When the phone cannot stop the app, or
         the stop fails or is refused, the open backs out as by default.
 
-        With neither `prompt` nor `code` the request is a scrape: it starts
-        the same task `POST /v1/scrape` starts, read with
-        `GET /v1/scrape/{id}`, at the same price.
+        With none of `prompt`, `code` and `direct` the request is a scrape:
+        it starts the same task `POST /v1/scrape` starts, read with
+        `GET /v1/scrape/{id}`, at the same price. That includes the system
+        reads `app://clipboard`, `app://notifications` and
+        `app://notifications/<app>`, which read the phone itself. They open
+        no screen, so with `prompt`, `code` or `direct` they are a
+        `400 bad_request` and nothing runs.
       tags:
         - Interact
       parameters:
@@ -5062,14 +5096,18 @@ paths:
         "400":
           description: |
             A request-validation refusal (`bad_request`, including an address
-            `POST /v1/scrape` refuses, both `prompt` and `code`, `app` or
-            `maxScreens` beside either, or `haltOnInterruption` without
-            either), a web address sent to an iPhone
-            (`unsupported_address`), a phone that could not be chosen
-            (`device_required`, `no_device`, `unknown_device`), a format or
-            json schema `POST /v1/scrape` refuses (`unsupported_format`,
-            `unsupported_schema`), or `code` where scripts are not enabled
-            (`code_not_supported`).
+            `POST /v1/scrape` refuses, more than one of `prompt`, `code` and
+            `direct`, an invalid `direct` action, `app` or `maxScreens`
+            beside any of them, `haltOnInterruption` without one, a missing
+            `url` without `direct`, `freshLaunch` without `url`, a system-read
+            address beside any of them, or an `openUrl` `action` or `extras`
+            for an iPhone), a web address or `app://notifications` sent to an
+            iPhone (`unsupported_address`), a phone that
+            could not be chosen (`device_required`, `no_device`,
+            `unknown_device`), a format or json schema `POST /v1/scrape`
+            refuses (`unsupported_format`, `unsupported_schema`), or `code` or
+            `direct` where they are not enabled (`code_not_supported`,
+            `direct_not_supported`).
           content:
             application/json:
               schema:
@@ -5096,18 +5134,25 @@ paths:
       operationId: startInteract
       summary: Keep working on the screen a task left open
       description: |
-        Send a `prompt` for the agent or a `code` script for the phone screen
-        an `agent` or `scrape` task ended on. A script runs in isolation with
-        the `page` object, without a model. Both continue the task's own
-        session and return its id. Read the turn with `GET /v1/interact/{id}`.
+        Send a `prompt` for the agent, a `code` script or `direct` phone
+        actions for the screen an `agent`, `scrape` or `interact` task ended
+        on. A script runs in isolation with the `page` object, without a
+        model. `direct` runs one action or a list of them in order, with no
+        model and no script runner. Each continues the task's own session
+        and returns its id, so the three mix on one task. Read the turn with
+        `GET /v1/interact/{id}`.
 
         The phone is not held between calls: each turn takes it again. A
         phone busy with another run answers `429 device_busy`; a task whose
         own run is still going answers `409 task_running`. An id that is not
         an `agent`, `scrape` or `interact` task in this workspace is a `404`.
 
-        A turn is not recorded yet, so it returns no viewer link. Where
-        scripts are not enabled, a body with `code` answers `400 code_not_supported`.
+        A turn returns no viewer link. On a task `POST /v1/interact`
+        started, the turn adds to the task's recording; a turn on an
+        `agent` or `scrape` task is not recorded. Where
+        scripts are not enabled, a body with `code` answers `400 code_not_supported`;
+        where direct actions are not enabled, a body with `direct` answers
+        `400 direct_not_supported`.
 
         With `formats`, a completed turn also returns the document of the
         screen it ended on, read once in scrape's formats, without walking
@@ -5187,8 +5232,13 @@ paths:
         A completed turn answers `output` as text. A script's return value
         is rendered as JSON text unless it is already text; no value returns
         `null`. An agent answer with a `schema` is also rendered as JSON text.
+        A `direct` turn answers its action results as JSON text: one
+        `DirectActionResult` for one action, a list for a list. A
+        `screenshot` result's picture is an `https` link valid for up to 24
+        hours, or an inline `data:image/png;base64,…` URL.
         `error` says why the latest turn failed. `recordingUrl` is the original
-        task's recording, since turns are not recorded yet. A completed turn
+        task's recording, which on a task `POST /v1/interact` started also
+        holds its turns. A completed turn
         sent with `formats` also answers `data`, the document of the screen
         it ended on. If that screen could not be read, the turn still
         completes with its `output`, `data` is absent, `error` says why, and
@@ -5388,7 +5438,7 @@ paths:
         crawl it resumed.
 
         `maxDiscoveryDepth` is 0 to 2: 1 opens the start page's rows and
-        its tabs, 2 also each tab's rows. `limit` is at most 50. Pages are returned as `markdown`
+        its tabs, 2 also each tab's rows. `limit` has no maximum. Pages are returned as `markdown`
         only. Any other format, and any Firecrawl option crawl does not run
         (`webhook` and the rest), is refused with a `400` that names it,
         before a phone is chosen, as is a path pattern that is not a
@@ -6524,6 +6574,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /v1/devices/{deviceId}/browser/cdp:
+    servers:
+      - url: wss://device.lusor.ai
+        description: Production phone connection host
+    get:
+      operationId: connectBrowserCdp
+      summary: Open a Chrome DevTools Protocol socket to a phone's browser
+      description: |
+        A WebSocket to Chrome's DevTools Protocol on an Android phone. Point a
+        CDP client at `wss://device.lusor.ai/v1/devices/{deviceId}/browser/cdp`
+        to drive the phone's Chrome. The SDKs do not wrap it.
+
+        Send the API key as `Authorization: Bearer <your API key>`, once; the
+        `X-Api-Key` header and a key in the URL are not read. The key's
+        workspace must own the phone.
+
+        Each socket is its own channel to Chrome, so several clients can drive
+        the same browser and closing one leaves the others open. Each message
+        on the socket is one CDP message, passed through unchanged.
+
+        A relay refusal before the upgrade (`401`, `404`, `409`, `503`) is the
+        HTTP status alone, with no body. A malformed WebSocket handshake is
+        answered by the HTTP layer before the relay runs, with `400` and a text
+        body.
+        After the upgrade, when the phone cannot open Chrome's DevTools socket
+        or does not answer within 15 seconds, the server closes the WebSocket
+        with code `1011` and a short reason.
+      tags:
+        - Devices
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Device id of an Android phone in the API key's workspace.
+      responses:
+        "101":
+          description: Switching protocols. The socket carries CDP messages until either side closes it.
+        "401":
+          description: The `Authorization` header is missing, repeated or not a bearer API key, or the key is not valid for a workspace that owns this phone. A phone in another workspace answers `401` too.
+        "404":
+          description: The phone is not connected to Lusor right now.
+        "409":
+          description: The phone's Lusor software is too old to serve a CDP socket.
+        "503":
+          description: Too many connections are opening at once, or the API key could not be checked right now. Retry.
   /v1/workspaces/{workspaceId}/devices/{deviceId}/static-ip/owned:
     get:
       operationId: listDeviceOwnedStaticIps
@@ -8813,8 +8912,10 @@ components:
             with dashes (`app://settings/general/about`). An `http://` or
             `https://` address is opened in Chrome on an Android phone and the
             page is read like any screen; on an iPhone it is a
-            `400 unsupported_address`. Any other address, a deep link
-            included, is a `400 bad_request`.
+            `400 unsupported_address`. `app://clipboard`,
+            `app://notifications` and `app://notifications/<app>` read the
+            phone itself instead of a screen, as the operation describes. Any
+            other address, a deep link included, is a `400 bad_request`.
         app:
           type: string
           maxLength: 256
@@ -8839,7 +8940,10 @@ components:
             What to return. Defaults to `["markdown"]`. Supported in this
             step: `markdown`, `screenshot` (or `{type: "screenshot",
             fullPage: true}`), and `{type: "json", schema}`; anything else
-            is a `400 unsupported_format`.
+            is a `400 unsupported_format`. `app://clipboard` and
+            `app://notifications[/<app>]` take only `markdown` and `json`:
+            bare `json` returns their fixed object and takes no schema.
+            Fields read off a screen take `{type: "json", schema}`.
           items:
             $ref: "#/components/schemas/ScrapeFormat"
         freshLaunch:
@@ -8890,6 +8994,7 @@ components:
           enum:
             - markdown
             - screenshot
+            - json
         - $ref: "#/components/schemas/ScrapeScreenshotFormat"
         - $ref: "#/components/schemas/ScrapeJsonFormat"
     InteractFormat:
@@ -8900,6 +9005,12 @@ components:
             - screenshot
         - $ref: "#/components/schemas/ScrapeScreenshotFormat"
         - $ref: "#/components/schemas/ScrapeJsonFormat"
+    InteractStartFormat:
+      oneOf:
+        - $ref: "#/components/schemas/InteractFormat"
+        - type: string
+          enum:
+            - json
     ScrapeScreenshotFormat:
       type: object
       required:
@@ -8955,16 +9066,25 @@ components:
             Omitted when the run is not recording or the phone cannot serve it.
     InteractInput:
       type: object
-      description: Send exactly one of `prompt` and `code`.
+      description: Send exactly one of `prompt`, `code` and `direct`.
       anyOf:
         - required:
             - prompt
         - required:
             - code
+        - required:
+            - direct
       not:
-        required:
-          - prompt
-          - code
+        anyOf:
+          - required:
+              - prompt
+              - code
+          - required:
+              - prompt
+              - direct
+          - required:
+              - code
+              - direct
       properties:
         prompt:
           type: string
@@ -8976,6 +9096,8 @@ components:
           minLength: 1
           maxLength: 20000
           description: JavaScript for the screen the task left open, with access to `page`.
+        direct:
+          $ref: "#/components/schemas/InteractDirect"
         formats:
           type: array
           minItems: 1
@@ -9010,33 +9132,49 @@ components:
             passcode is never entered.
     InteractStartInput:
       type: object
-      required:
-        - url
       description: |
-        An address, and at most one of `prompt` and `code`. With neither the
-        request is a scrape and takes scrape's options, `app` and
+        An address, and at most one of `prompt`, `code` and `direct`. With
+        none the request is a scrape and takes scrape's options, `app` and
         `maxScreens` included, and `haltOnInterruption` is a
-        `400 bad_request`; with either, `app` and `maxScreens` are a
+        `400 bad_request`; with one, `app` and `maxScreens` are a
         `400 bad_request`. Without them `read: tree` is a `400 bad_request`,
-        as on scrape; with either, the address is not opened and the task
-        fails, saying why.
+        as on scrape; with `prompt` or `code`, or `direct` with `url`, the
+        address is not opened and the task fails, saying why. `direct` may
+        leave out `url` and run on the screen the phone shows.
+      anyOf:
+        - required:
+            - url
+        - required:
+            - direct
       not:
         anyOf:
           - required:
               - prompt
               - code
           - required:
+              - prompt
+              - direct
+          - required:
+              - code
+              - direct
+          - required:
               - app
               - prompt
           - required:
               - app
               - code
           - required:
+              - app
+              - direct
+          - required:
               - maxScreens
               - prompt
           - required:
               - maxScreens
               - code
+          - required:
+              - maxScreens
+              - direct
       properties:
         url:
           type: string
@@ -9044,15 +9182,18 @@ components:
           description: |
             The address to open, as `POST /v1/scrape` takes it: `app://<app>/<path>`,
             or on an Android phone an `http://` or `https://` address, opened
-            in Chrome.
+            in Chrome. Required unless `direct` is sent; without it `direct`
+            runs on the screen the phone shows. `app://clipboard`,
+            `app://notifications` and `app://notifications/<app>` are taken
+            only with none of `prompt`, `code` and `direct`, as a scrape.
         app:
           type: string
           maxLength: 256
           description: |
-            Only without `prompt` or `code`, as `POST /v1/scrape` takes it:
-            the app that opens a web address, named as an `app://` host is
-            (`firefox`, `amazon`, or a raw package id). Defaults to Chrome.
-            With `prompt` or `code` it is a `400 bad_request` and nothing
+            Only without `prompt`, `code` or `direct`, as `POST /v1/scrape`
+            takes it: the app that opens a web address, named as an `app://`
+            host is (`firefox`, `amazon`, or a raw package id). Defaults to
+            Chrome. With one of them it is a `400 bad_request` and nothing
             runs: the address opens in Chrome, or in its `app://` app.
         prompt:
           type: string
@@ -9064,6 +9205,8 @@ components:
           minLength: 1
           maxLength: 20000
           description: JavaScript for the screen the address reaches, with access to `page`.
+        direct:
+          $ref: "#/components/schemas/InteractDirect"
         read:
           $ref: "#/components/schemas/ReadMode"
         formats:
@@ -9073,14 +9216,17 @@ components:
           description: |
             Scrape's formats for the screen the turn ends on, returned as
             `data` once the turn completes. Without `prompt` or `code`, what
-            the scrape returns.
+            the scrape returns. Bare `json` is taken only by
+            `app://clipboard` and `app://notifications[/<app>]` with no
+            steps, and returns their fixed object; fields read off a screen
+            take `{type: "json", schema}`.
           items:
-            $ref: "#/components/schemas/InteractFormat"
+            $ref: "#/components/schemas/InteractStartFormat"
         maxScreens:
           type: integer
           minimum: 1
           maximum: 50
-          description: Only without `prompt` or `code`, as `POST /v1/scrape` takes it.
+          description: Only without `prompt`, `code` or `direct`, as `POST /v1/scrape` takes it.
         device:
           type: string
           maxLength: 512
@@ -9102,8 +9248,8 @@ components:
         haltOnInterruption:
           type: boolean
           description: |
-            Only with `prompt` or `code`. What the task does when something
-            covers the app. Defaults to `false`: while the address opens, a
+            Only with `prompt`, `code` or `direct`. What the task does when
+            something covers the app. Defaults to `false`: while the address opens, a
             popup, an alert, a sheet, or the phone's passcode or Face ID
             prompt is backed out of once, by the close control the screen
             checker finds (on Android the Back key when it finds none), and
@@ -9123,8 +9269,375 @@ components:
             move to the top, then follows the path. When the phone cannot stop
             the app, or the stop fails or is refused, the open backs out as
             with `false`. A web address opens as before.
-            Taken with or without `prompt` or `code`; a later turn on
-            `POST /v1/interact/{id}` refuses it.
+            Taken with or without `prompt`, `code` or `direct`, and only with
+            `url`; a later turn on `POST /v1/interact/{id}` refuses it.
+    InteractDirect:
+      description: |
+        One phone action, or a list of 1 to 100 actions run in order. They
+        run with no model and no script runner, and a failed action ends the
+        turn: the actions after it do not run. Coordinates are in the units
+        `state` reports.
+      oneOf:
+        - $ref: "#/components/schemas/DirectAction"
+        - type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/DirectAction"
+    DirectAction:
+      description: One phone action. `type` names it; each takes only its own fields.
+      oneOf:
+        - $ref: "#/components/schemas/DirectTap"
+        - $ref: "#/components/schemas/DirectTapIndex"
+        - $ref: "#/components/schemas/DirectSwipe"
+        - $ref: "#/components/schemas/DirectTypeText"
+        - $ref: "#/components/schemas/DirectKey"
+        - $ref: "#/components/schemas/DirectKeyCode"
+        - $ref: "#/components/schemas/DirectOpenApp"
+        - $ref: "#/components/schemas/DirectStopApp"
+        - $ref: "#/components/schemas/DirectWait"
+        - $ref: "#/components/schemas/DirectPlainAction"
+        - $ref: "#/components/schemas/DirectSetClipboard"
+        - $ref: "#/components/schemas/DirectOpenUrl"
+    DirectTap:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - x
+        - y
+      description: Tap a point.
+      properties:
+        type:
+          type: string
+          enum:
+            - tap
+        x:
+          type: number
+          minimum: 0
+        y:
+          type: number
+          minimum: 0
+        stealth:
+          type: boolean
+          description: Send the tap as human-like input, where the phone supports it.
+    DirectTapIndex:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - index
+      description: |
+        Tap the centre of the element `state` lists at `index`. Reuses the
+        last `state` read until the screen may have changed, else reads the
+        screen again first.
+      properties:
+        type:
+          type: string
+          enum:
+            - tap
+        index:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        stealth:
+          type: boolean
+          description: Send the tap as human-like input, where the phone supports it.
+    DirectSwipe:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - startX
+        - startY
+        - endX
+        - endY
+      description: Move a finger from one point to another.
+      properties:
+        type:
+          type: string
+          enum:
+            - swipe
+        startX:
+          type: number
+          minimum: 0
+        startY:
+          type: number
+          minimum: 0
+        endX:
+          type: number
+          minimum: 0
+        endY:
+          type: number
+          minimum: 0
+        durationMs:
+          type: integer
+          minimum: 1
+          maximum: 60000
+          description: How long the move takes. Defaults to 300.
+        stealth:
+          type: boolean
+          description: Send the swipe as human-like input, where the phone supports it.
+    DirectTypeText:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - text
+      description: Type text into the field that has focus.
+      properties:
+        type:
+          type: string
+          enum:
+            - type
+        text:
+          type: string
+          minLength: 1
+          maxLength: 8192
+        clear:
+          type: boolean
+          description: Clear the field first.
+        stealth:
+          type: boolean
+          description: Type as human-like input, where the phone supports it.
+    DirectKey:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - key
+      description: Press a key by name. On iPhone only `Enter` and `Search` are available.
+      properties:
+        type:
+          type: string
+          enum:
+            - key
+        key:
+          type: string
+          enum:
+            - Enter
+            - Backspace
+            - Tab
+            - Escape
+            - ArrowUp
+            - ArrowDown
+            - ArrowLeft
+            - ArrowRight
+            - Search
+    DirectKeyCode:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - keyCode
+      description: Press an Android key by its key code. Not available on iPhone.
+      properties:
+        type:
+          type: string
+          enum:
+            - key
+        keyCode:
+          type: integer
+          minimum: 0
+          maximum: 2000
+    DirectOpenApp:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - app
+      description: Open an app by its package or bundle id.
+      properties:
+        type:
+          type: string
+          enum:
+            - openApp
+        app:
+          type: string
+          maxLength: 255
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*(\.[a-zA-Z0-9][a-zA-Z0-9_-]*)+$
+        activity:
+          type: string
+          maxLength: 255
+          pattern: ^\.?[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$
+          description: An Android activity to open, such as `.MainActivity`. Not available on iPhone.
+    DirectStopApp:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - app
+      description: |
+        Stop an app by its package or bundle id. On Android it needs a phone
+        with privileged access.
+      properties:
+        type:
+          type: string
+          enum:
+            - stopApp
+        app:
+          type: string
+          maxLength: 255
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*(\.[a-zA-Z0-9][a-zA-Z0-9_-]*)+$
+    DirectWait:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - ms
+      description: Wait before the next action.
+      properties:
+        type:
+          type: string
+          enum:
+            - wait
+        ms:
+          type: integer
+          minimum: 1
+          maximum: 30000
+    DirectPlainAction:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+      description: |
+        An action with no fields. `clear` empties the focused field
+        (Android), `back` goes back, `home` goes to the home screen, `recent`
+        opens the app switcher (Android), `screenshot` returns the screen's
+        picture, and `state` returns the screen's numbered elements for
+        `tap` by `index`.
+      properties:
+        type:
+          type: string
+          enum:
+            - clear
+            - back
+            - home
+            - recent
+            - screenshot
+            - state
+    DirectSetClipboard:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - text
+      description: |
+        Set the phone's clipboard to `text`. `app://clipboard` reads it
+        back. An iPhone or a full-access Android phone sets it; another phone
+        fails the action with `not_supported`.
+      properties:
+        type:
+          type: string
+          enum:
+            - setClipboard
+        text:
+          type: string
+          maxLength: 65536
+          description: |
+            At most 64 KiB (65,536 bytes) of UTF-8, with no NUL character.
+            An empty string empties the clipboard.
+    DirectOpenUrl:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+      description: |
+        Open an address in its app, or start an Android intent. Send `url`,
+        `action` or both. The action returns once the phone reports the app
+        started; it does not read the screen or check which screen the app
+        shows.
+      anyOf:
+        - required:
+            - url
+        - required:
+            - action
+      properties:
+        type:
+          type: string
+          enum:
+            - openUrl
+        url:
+          type: string
+          maxLength: 2048
+          description: |
+            A custom scheme (`spotify:track:…`, `mailto:`, `tel:`, `sms:`,
+            `geo:`) or a web address. It needs a scheme and a target, and is
+            at most 2,048 characters of RFC 3986, percent-encoded where
+            needed, with no whitespace, control characters, quotes,
+            backticks, backslashes, `<`, `>`, `$`, `;` or `|`. `file:`,
+            `javascript:`, `data:` and `app:` are refused. A web address
+            needs a host and may not carry a user name or password. An
+            iPhone opens a custom scheme only where its driver can; elsewhere
+            the action fails with `not_supported`.
+        app:
+          type: string
+          maxLength: 255
+          pattern: ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$
+          description: The package that must handle the address or intent, such as `com.google.android.apps.maps`.
+        action:
+          type: string
+          maxLength: 255
+          pattern: ^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$
+          description: |
+            An Android intent action, such as `android.settings.WIFI_SETTINGS`.
+            Without it `url` opens with the view action. Android only: on an
+            iPhone the request is a `400 bad_request` and nothing runs.
+        extras:
+          type: object
+          maxProperties: 16
+          description: |
+            The intent's extras: at most 16 keys, each 1 to 128 of `A-Z`,
+            `a-z`, `0-9`, `_`, `.` and `-`. Each value is a finite number, a
+            boolean, or a string of at most 1,024 characters with no control
+            characters, quotes, backticks, backslashes, `<`, `>`, `$`, `;`,
+            `|` or `&`. Android only: on an iPhone the request is a
+            `400 bad_request` and nothing runs.
+          additionalProperties:
+            oneOf:
+              - type: string
+                maxLength: 1024
+              - type: number
+              - type: boolean
+    DirectActionResult:
+      type: object
+      required:
+        - type
+        - ok
+        - durationMs
+      additionalProperties: true
+      description: |
+        One action's result, as `output` of a `direct` turn carries it. Beside
+        these fields, `tap` returns the `x` and `y` it tapped, `screenshot`
+        returns `screenshot` (a link or an inline data URL), `mimeType`,
+        `width` and `height`, and `state` returns `elements` (`index`, `frame`
+        and, when the screen has them, `text`, `desc`, `id`, `class` and
+        `value`), `elementCount`, `screenWidth` and `screenHeight`.
+      properties:
+        type:
+          type: string
+          enum:
+            - tap
+            - swipe
+            - type
+            - key
+            - clear
+            - back
+            - home
+            - recent
+            - openApp
+            - stopApp
+            - wait
+            - screenshot
+            - state
+            - setClipboard
+            - openUrl
+        ok:
+          type: boolean
+        durationMs:
+          type: integer
+        error:
+          type: string
     InteractTaskStarted:
       type: object
       required:
@@ -9180,7 +9693,9 @@ components:
           $ref: "#/components/schemas/InteractDocument"
         recordingUrl:
           type: string
-          description: The task's recording (turns are not recorded yet).
+          description: |
+            The task's recording. On a task `POST /v1/interact` started, it
+            also holds the task's turns.
         error:
           type:
             - string
@@ -9408,7 +9923,6 @@ components:
         limit:
           type: integer
           minimum: 1
-          maximum: 50
           description: The most pages to return, the start page included. Defaults to 10.
         maxDiscoveryDepth:
           type: integer
@@ -10276,6 +10790,7 @@ components:
         - tags
         - folder
         - isPublic
+        - enabled
         - clientRevision
         - createdAt
         - updatedAt
@@ -10312,6 +10827,9 @@ components:
             - "null"
         isPublic:
           type: boolean
+        enabled:
+          type: boolean
+          description: Whether this skill is enabled globally. When `false`, the skill is disabled for all agents and stateless runs while keeping per-agent `skillsOff` entries intact.
         createdAt:
           type: string
           format: date-time
@@ -11546,6 +12064,41 @@ components:
             An unknown proxy answers 404 `unknown_proxy`; a deactivated one
             409 `proxy_deactivated`; an App tier without bring-your-own-proxy
             402 `tier_limit`.
+        internetExitNetwork:
+          type: string
+          enum:
+            - home
+            - mobile
+          description: |
+            Optional network type for Cloud Android orders with
+            `internetConnection: rotating`. Use `home` for a residential IP or
+            `mobile` for a carrier IP. Rejected with 400 on non-rotating orders.
+            `mobile` is also rejected with 400 when mobile IP is unavailable in
+            the chosen country.
+        internetExitState:
+          type: string
+          pattern: ^\s*[A-Za-z]{1,40}\s*$
+          description: |
+            Optional state or region slug for Cloud Android orders with
+            `internetConnection: rotating` (for example `california`). Input is
+            trimmed and lowercased. Rejected with 400 on non-rotating orders or
+            unavailable states.
+        internetExitCity:
+          type: string
+          pattern: ^\s*[A-Za-z]{1,40}\s*$
+          description: |
+            Optional city slug for Cloud Android orders with
+            `internetConnection: rotating`. Input is trimmed and lowercased.
+            Requires `internetExitState`. Rejected with 400 on non-rotating
+            orders, missing `internetExitState`, or unavailable cities.
+        internetExitAsn:
+          type: integer
+          minimum: 1
+          maximum: 4294967295
+          description: |
+            Optional Autonomous System Number (`1` to `4294967295`) for Cloud
+            Android orders with `internetConnection: rotating`. Rejected with
+            400 on non-rotating orders.
         quantity:
           type: integer
           minimum: 1
@@ -11606,7 +12159,7 @@ components:
           description: The new phone's Internet exit country; null for a removal.
         inboxQuantityChange:
           type: integer
-          description: Paid email addresses ($2/mo each) the same change adds or removes. Each Lusor Phone includes one address, so a removal that leaves more addresses than phones is +1 and added phones that cover paid addresses are negative; 0 when no address changes billing. Absent on older previews.
+          description: Paid Agent Mail addresses ($2/mo each) the same change adds or removes. Included Agent Mail addresses come from the workspace's App plan allowance or a grandfathered allowance. Phone previews do not change Agent Mail billing, so a phone addition or removal reports 0. Absent on older previews.
         subtotal:
           type: integer
           description: US cents, the invoice subtotal before invoice-level discounts and tax, with item-level discounts already applied (negative for a removal's credit).
@@ -11813,6 +12366,10 @@ components:
           format: int64
           minimum: 0
           maximum: 9007199254740991
+        enabled:
+          type: boolean
+          default: true
+          description: Whether this skill starts enabled globally. Defaults to `true`.
     DeviceOccupancy:
       type: object
       required:

@@ -78,7 +78,7 @@ The request returns `202` with the task's id, and `liveViewUrl` while its run re
 }
 ```
 
-To open an address first, add `url`. Interact opens it as [Scrape](/core/scrape) does, then runs the actions on the screen it reached. `freshLaunch` goes only with `url`.
+To open an address first, add `url`. Interact opens it as [Scrape](/core/scrape) does, then runs the actions on the screen it reached. `freshLaunch` goes only with `url`. System-read addresses (`app://clipboard` and `app://notifications`) open no screen and cannot be combined with `direct` (`400 bad_request`).
 
 ```json
 { "url": "app://settings/display", "direct": { "type": "screenshot" } }
@@ -143,12 +143,63 @@ Each action is an object with a `type`. Send one object, or a list of 1 to 100.
 | `wait` | `ms` | Waits 1 to 30,000 ms. |
 | `screenshot` | none | Takes a screenshot. Refused when the turn's `read` is `"tree"`. |
 | `state` | none | Reads the screen's numbered elements. |
+| `setClipboard` | `text` | Sets the phone's clipboard to `text` (0 to 65,536 bytes of UTF-8, no NUL character; an empty string clears it). Works on an iPhone or a full-access Android phone; other phones fail the action with `not_supported`. Read it back with `scrape("app://clipboard")`. |
+| `openUrl` | `url`, `app`, `action`, `extras` | Opens a custom scheme (`spotify:track:...`, `mailto:`, `tel:`, `sms:`, `geo:`), a web address or an Android intent, and returns once the app starts without reading the screen. Send `url`, `action` or both. `url` is up to 2,048 RFC 3986 characters (`file:`, `javascript:`, `data:` and `app:` are refused; web addresses need a host and no credentials; custom schemes on iPhone fail with `not_supported` when the driver cannot open them). `app` is an optional package name (`com.google.android.apps.maps`). `action` (such as `android.settings.WIFI_SETTINGS`) and `extras` (up to 16 keys of string, finite number or boolean values, string max 1,024 chars) are Android only and return `400 bad_request` on an iPhone before anything runs. |
 
 Coordinates are in the units `state` reports, as numbers of 0 or more. `stealth: true` on `tap`, `swipe` and `type` sends human-like input: a held press, a curved swipe path, and typed keys with short pauses.
 
 An unknown `type`, a field an action doesn't take, or a value out of range is a `400 bad_request` whose message names the action. Nothing runs and no phone is chosen.
 
 Where direct turns are not available, a request with `direct` is a `400 direct_not_supported`. Nothing runs. Send the steps as [`code`](/interact/code) or a [prompt](/interact/prompt) instead.
+
+### Set the clipboard or open a deep link
+
+Use `setClipboard` to load text onto the phone before pasting, or `openUrl` to jump straight into a custom scheme, web address or Android intent:
+
+<CodeGroup>
+
+```bash cURL
+curl "https://api.lusor.ai/v1/interact" \
+  -H "X-Api-Key: $LUSOR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "device": "'"$DEVICE"'",
+    "direct": [
+      { "type": "setClipboard", "text": "123456" },
+      { "type": "openUrl", "url": "geo:37.7749,-122.4194?q=coffee", "app": "com.google.android.apps.maps" }
+    ]
+  }'
+```
+
+```ts TypeScript
+await lusor.interact({
+  device: process.env.DEVICE!,
+  direct: [
+    { type: "setClipboard", text: "123456" },
+    {
+      type: "openUrl",
+      url: "geo:37.7749,-122.4194?q=coffee",
+      app: "com.google.android.apps.maps",
+    },
+  ],
+});
+```
+
+```python Python
+lusor.interact(
+    device=os.environ["DEVICE"],
+    direct=[
+        {"type": "setClipboard", "text": "123456"},
+        {
+            "type": "openUrl",
+            "url": "geo:37.7749,-122.4194?q=coffee",
+            "app": "com.google.android.apps.maps",
+        },
+    ],
+)
+```
+
+</CodeGroup>
 
 ## Results
 

@@ -85,7 +85,7 @@ A site you are signed in to in Chrome on the phone is signed in for your script 
 The endpoint works on Android phones:
 
 - Lusor Phones in the cloud.
-- Your own Android phone, running Lusor Launcher 0.1.18 or later with full access turned on. See [Full access](/help/connect-your-android#full-access-optional).
+- Your own Android phone, running Lusor Launcher 0.1.18 or later with full access turned on, and the on-device daemon (dex-0.34.7 or later) that ships the Chrome bridge. Lusor Launcher installs the daemon and keeps it up to date. See [Full access](/help/connect-your-android#full-access-optional).
 
 Chrome must be running on the phone. The phone must be connected to Lusor, and `connected` must be `true` in `GET /v1/devices`.
 
@@ -106,7 +106,7 @@ The response never says whether a phone id exists.
 
 ## Errors
 
-Errors before the WebSocket opens are HTTP status codes on the upgrade request.
+Errors before the WebSocket opens are HTTP status codes on the upgrade request. Lusor checks capacity before it reads the key, so a busy relay can answer `503` even when the key is missing or invalid.
 
 | Status | Meaning |
 | --- | --- |

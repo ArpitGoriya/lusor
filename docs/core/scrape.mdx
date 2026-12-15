@@ -1,6 +1,5 @@
 ---
 title: "Scrape"
-sidebarTitle: "Overview"
 description: "Read one screen of a phone app and get it back as Markdown, JSON fields and screenshots."
 ---
 
@@ -218,8 +217,8 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 
 | Status | `error` | Meaning |
 | --- | --- | --- |
-| `400` | `bad_request` | The body is invalid: `url` is missing or neither an `app://` nor a web address, `app` names another app than the `app://` address, `maxScreens` is out of range, `read` is `"tree"`, or the request includes `actions`. Nothing ran. |
-| `400` | `unsupported_address` | A web address sent to an iPhone. |
+| `400` | `bad_request` | The body is invalid: `url` is missing or neither an `app://` nor a web address, `app` names another app than the `app://` address, `app`, `freshLaunch` or `maxScreens` is sent with a system read (`app://clipboard` or `app://notifications`), `maxScreens` is out of range, `read` is `"tree"`, or the request includes `actions`. Nothing ran. |
+| `400` | `unsupported_address` | A web address or `app://notifications` sent to an iPhone. |
 | `400` | `unsupported_format` | A format scrape does not return. The message lists the supported ones. |
 | `400` | `unsupported_schema` | The `json` schema asks for something the format cannot read: `properties` is missing, not an object or empty, or a field is not a `string`, `number`, `integer`, `boolean`, an object with non-empty `properties`, or an array. No array sits inside an array's items, objects and arrays nest at most 4 deep below the top-level `properties`, and one schema asks for at most 100 values, counting every scalar field in an array's item schema once. |
 | `400` | `device_required` | The workspace has several phones and the request did not name one. `devices` lists their ids. |
@@ -232,6 +231,64 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 | `429` | `device_busy` | The phone is being updated and cannot take a task yet. Try again shortly. A phone that is running another task queues the scrape instead. |
 | `502` | `no_document` | On `GET`: the scrape finished without a document. Start it again. |
 
+## Local video scraping
+
+The `lusor` CLI can watch one video of a feed app on your own Android phone or iPhone, with your own vision model and transcriber. It needs no Lusor account and uses no credits. To watch several videos of a feed, use a [local video crawl](/core/crawl#local-video-crawling). The hosted `POST /v1/scrape` does not take `video`, and `lusor scrape --cloud` refuses it.
+
+```bash
+export OPENAI_API_KEY="sk-..."
+
+npx lusor scrape app://tiktok --formats video --prompt "Which product is shown?"
+```
+
+The scrape opens the app where it was left and records one clip of the video on screen. Your vision model reads 4 still frames of the clip and your transcriber reads its audio, both at once. The scrape does not swipe. `ffmpeg` must be on your `PATH`, and `video` is read alone, with no other format. The scrape does not tap a feed tab. For `app://instagram/reels` or `app://youtube/shorts`, open the Reels or Shorts tab on the phone first.
+
+| Flag | Meaning |
+| --- | --- |
+| `--formats video` | Watch one video of a feed app, such as `app://tiktok`, `app://instagram/reels` or `app://youtube/shorts`. |
+| `--max-seconds <n>` | The length of the clip in seconds, `4` to `60`. Defaults to `15`. |
+| `--prompt <text>` | A question asked of the video, up to 2,000 characters. Adds `answer` and `match`. |
+| `--device <serial>`, `--wda-url <url>` | The phone to watch on, as for any local command. |
+| `--record` | Also keeps the clip under `video-clips/`, adds `clipPath` to the video and writes `steps.json`. |
+| `--artifacts <dir>` | Where frames and clips are saved. Defaults to `./lusor-artifacts`. |
+
+`--model` does not choose the vision model. From code, `runLocal` in the harness at `apps/agent-service` of [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor) takes the same scrape with the format object `{ type: "video", prompt, schema, stopWhen, includeTranscript }`. `schema` fills `extracted`. `stopWhen` makes `match` judge that condition alone. `includeTranscript: false` leaves out the transcript and sends no audio to the transcriber.
+
+### Your models
+
+| Variable | Meaning |
+| --- | --- |
+| `LUSOR_VIDEO_READER_BASE_URL` | The vision model's OpenAI-compatible API base. It must accept images on `/chat/completions`. |
+| `LUSOR_VIDEO_READER_API_KEY` | The vision model's key. Defaults to `OPENAI_API_KEY`. |
+| `LUSOR_VIDEO_READER_MODEL` | The vision model. Required with another base URL. With `OPENAI_API_KEY` alone, `gpt-4o-mini`. |
+| `LUSOR_VIDEO_TRANSCRIBER_BASE_URL` | The transcriber's Whisper-compatible API base, which must answer `/audio/transcriptions`. |
+| `LUSOR_VIDEO_TRANSCRIBER_API_KEY` | The transcriber's key. Defaults to `OPENAI_API_KEY`. |
+| `LUSOR_VIDEO_TRANSCRIBER_MODEL` | Defaults to `whisper-1`. |
+| `LUSOR_VIDEO_TRANSCRIBER_LANGUAGE` | Optional. The speech's language. |
+
+Without a vision model, the scrape is refused with `video_reader_unconfigured` before it opens the app. Without a transcriber key, each `transcript` is `null` and `warning` says how to add one.
+
+### What comes back
+
+The output has `markdown` with a section for the video, `videos` with its one entry, `warning` with any notes, and `metadata` with `videosRead` and `videoSecondsWatched`. Each entry of `videos` carries:
+
+| Field | What it is |
+| --- | --- |
+| `handle` | The creator's `@handle` or account username when shown on screen, or `null` on feeds like TikTok that show only a display name. |
+| `displayName` | The creator's display name when shown instead of or alongside an `@handle`. Absent when none was read. |
+| `caption`, `likes`, `comments` | Read by your vision model from the clip's frames, or `null`. |
+| `scenes`, `onScreenText`, `audioTitle` | What the picture shows, the text drawn over it and the sound's title as the app shows it. |
+| `frames` | Each saved frame's `timestampSeconds` and `path`, under `<artifacts>/sessions/<session id>/video-frames/`. |
+| `transcript`, `transcriptChunks` | The speech in the clip's audio, and its pieces as `{ startSeconds, endSeconds, text }`. |
+| `hasAudio` | Whether the clip carried the app's audio. Local only. |
+| `startMs`, `endMs` | When the clip ran, from the start of the scrape. |
+| `answer`, `extracted`, `match` | Present when the format asked for them. A `null` value is listed in `metadata.unverified`. |
+| `clipPath` | The saved clip, with `--record`. |
+
+An iPhone clip carries the app's audio only when a ReplayKit Broadcast captures it while the app plays sound. The Broadcast starts once per run, so its system picker shows once. When the Broadcast does not start, clips come from the runner's screenshot stream, which is video only. An Android clip is video only. Over USB, forward the runner's stream ports with `iproxy` as [Recordings and replay](/agents/recordings-and-replay) shows under its local recordings section.
+
+A local video scrape runs on one phone. It reads one clip of the video, with no OCR, loop detection or vote across clips, and reads no comments, profile feeds or search feeds. `references` and `includeComments` on the format object only add a warning.
+
 ## Known limits
 
 - **An address is the words on screen.** It works on the platform and in the language those words come from. Scrape has been tested mostly on English iPhone Settings. One address that works across platforms and languages is not built yet.
@@ -239,6 +296,7 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 - **A page opened from the app's own search** (for example Settings, then search, then a result) can make the next scrape of that app fail, because the read can start from the wrong page.
 - **`json` over a longer page reads the text alone.** On a one-screen page, the fields are read from the text and the screenshot. When more than one screen is read, only the text is used, so a value the page shows only as a picture is not found.
 - **No `actions`, and no other formats yet.** `summary`, `links`, `images` and the other Firecrawl formats are refused with `unsupported_format`.
+- **`video` runs only on your own phone.** The hosted API refuses `video` with `unsupported_format`. `npx lusor scrape --formats video` watches one video on your own phone, as Local video scraping above describes, and `npx lusor crawl --formats video` watches several.
 
 ## Related
 
@@ -252,7 +310,7 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
   <Card title="Agent" icon="robot" href="/core/agent">
     Give a task in plain words when you do not know which screen holds the data.
   </Card>
-  <Card title="Interact" icon="hand-pointer" href="/interact">
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
     Keep working on the screen this task ended on.
   </Card>
 </CardGroup>

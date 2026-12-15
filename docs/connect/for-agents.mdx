@@ -31,6 +31,16 @@ Connect this agent to Lusor so it can use my phones.
 
 The agent can also call the API directly with a workspace API key. See [Authentication](/authentication) and the [Quickstart](/quickstart).
 
+## Install Lusor's skills
+
+Lusor's [Agent Skills](https://agentskills.io) teach a coding agent to use the MCP tools and to work in popular phone apps. Install them from [github.com/lusor-ai/skills](https://github.com/lusor-ai/skills):
+
+```bash
+npx skills add lusor-ai/skills
+```
+
+Lusor App Skills describe an app's screens for any AI agent or MCP client, so they work today on unmodified iPhone and Android apps without App Intents. That is different from Apple's Siri AI Developer Preview app skills, which are bundled by an app's own developer for Siri AI only. See [Apple Siri AI App Skills vs Lusor App Skills](https://lusor.ai/blog/apple-app-skills-vs-lusor-app-skills).
+
 ## Two ways in
 
 - **MCP server.** The app or agent gets Lusor's phone and task tools and signs in with your Lusor account. See [Connect an AI app](/connect).

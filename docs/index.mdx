@@ -5,10 +5,19 @@ description: "Run AI agents on real phones, or drive a phone yourself, with the 
 
 Lusor gives AI agents real phones. The phones in your workspace are your own phones, such as your iPhone or Android phone, and Lusor Phones, the cloud phones Lusor runs for you.
 
+<div className="dark:hidden">
+  <img className="hidden md:block" src="/images/introduction-flow-light.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
+  <img className="md:hidden" src="/images/introduction-flow-light-mobile.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
+</div>
+<div className="hidden dark:block">
+  <img className="hidden md:block" src="/images/introduction-flow-dark.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
+  <img className="md:hidden" src="/images/introduction-flow-dark-mobile.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
+</div>
+
 Start with Lusor Core, the calls that work phone apps and return their data as documents: Markdown, JSON fields and screenshots.
 
 <CardGroup cols={3}>
-  <Card title="Interact" icon="hand-pointer" href="/interact">
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
     Open a screen and run steps on it, as a script or in plain words.
   </Card>
   <Card title="Scrape" icon="file-lines" href="/core/scrape">
@@ -23,7 +32,7 @@ Start with Lusor Core, the calls that work phone apps and return their data as d
   <Card title="Agent" icon="robot" href="/core/agent">
     Describe a task in plain words and get the answer.
   </Card>
-  <Card title="Choose a call" icon="signs-post" href="/core/overview">
+  <Card title="Choose a Call" icon="signs-post" href="/core/overview">
     Which call fits what you know about the screen.
   </Card>
 </CardGroup>

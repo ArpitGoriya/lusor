@@ -91,4 +91,4 @@ Use a new `Idempotency-Key` for each new turn. If you can't tell whether a turn 
 
 ## Recording and live view
 
-A start records, from an address like a scrape or from a `direct` turn, and answers `liveViewUrl` while its run is live. A turn by id isn't recorded yet: `recordingUrl` is the recording of the task that started it, and the turn has no live view link.
+A start records, from an address like a scrape or from a `direct` turn, and answers `liveViewUrl` while its run is live. On a task that `POST /v1/interact` started, each later turn adds to that recording. The recorder pauses when a turn completes and resumes with the next turn. A turn that fails or is stopped ends the recording, and so does `POST /v1/interact/{id}/stop` once the task is idle. Otherwise it ends 15 to 25 minutes after the last turn, and a turn sent after that is not recorded. A turn on an `agent` or `scrape` task is not recorded. `recordingUrl` is the recording of the task that started the turn, and a turn by id has no live view link.

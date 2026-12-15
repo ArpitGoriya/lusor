@@ -19,7 +19,57 @@ A popup, sheet or passcode prompt over the app is closed once by its own close b
 
 On an Android phone, an `http://` or `https://` address opens in the phone's browser, Chrome, and the page is read like any screen. `app` chooses the app that opens it, named the same way as an address's host: `"app": "firefox"`, or `"app": "amazon"` to open an Amazon product link in the Amazon app. For an app other than Chrome, an app already in front is sent to the Home screen first, and the page is read once the app comes back to the front for this link. An app the phone does not have fails with `app_not_installed`. On an iPhone, a web address is refused with `400 unsupported_address`.
 
-Any other address, including a deep link such as `instagram://…`, is refused with `400 bad_request`.
+Any other address, including a deep link such as `instagram://...`, is refused with `400 bad_request`. To open a custom scheme or Android intent without reading a screen, use the [`openUrl` direct action](/interact/direct#actions).
+
+## System reads
+
+Two addresses read the phone itself instead of opening an app screen: `app://clipboard` and `app://notifications`. Send them to `POST /v1/scrape`, or to `POST /v1/interact` with no `prompt`, `code` or `direct` (where the call runs as a scrape; combining a system read with `prompt`, `code` or `direct` returns `400 bad_request`).
+
+| Address | `markdown` | `json` | `metadata.title` | Platform |
+| --- | --- | --- | --- | --- |
+| `app://clipboard` | Clipboard text as is. | `{ "text": "..." }` | `Clipboard` | iPhone or full-access Android |
+| `app://notifications` | One line per notification, newest first: `- **<title>** (<app>): <text>`. | `{ "notifications": [{ "key", "app", "package", "title", "text", "postedAt?", "replyable?", "actions?" }], "truncated?" }` | `Notifications` | Android only |
+
+- **Filter notifications by app.** Append a Lusor app name or Android package to list one app only, such as `app://notifications/whatsapp` or `app://notifications/com.whatsapp`.
+- **Limits.** `app://clipboard` returns up to 64 KiB (65,536 bytes) of UTF-8. `app://notifications` returns at most 100 notifications, with up to 4,096 characters per `title` or `text`; `truncated: true` marks a trimmed list or entry. `postedAt` is Unix time in milliseconds, `replyable` is true when inline reply is available, and `actions` lists button labels.
+- **Formats.** System reads accept `markdown`, `json` or both. Any other format returns `400 unsupported_format`. `json` returns the fixed object above without calling a model and takes no `schema` or `prompt`; passing either returns `400 unsupported_format`.
+- **Refused options and platforms.** Passing `app`, `freshLaunch` or `maxScreens` on a system read returns `400 bad_request`. Sending `app://notifications` to an iPhone returns `400 unsupported_address`. A phone that cannot answer fails the task with `not_supported`, and nothing is charged.
+- **Cost and recording.** System reads run no model, so they cost 0 AI credits and skip the 4-credit `json` scrape charge. Phone time is billed as for any task. System reads are not recorded: the start response omits `liveViewUrl`, the result omits `recordingUrl`, and no recording minutes are billed.
+
+<CodeGroup>
+
+```bash cURL
+curl "https://api.lusor.ai/v1/scrape" \
+  -H "X-Api-Key: $LUSOR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "app://notifications/com.whatsapp",
+    "formats": ["json"]
+  }'
+```
+
+```ts TypeScript
+import { LusorClient } from "@lusor/sdk";
+
+const lusor = new LusorClient({ apiKey: process.env.LUSOR_API_KEY! });
+
+const clip = await lusor.scrape("app://clipboard", { formats: ["json"] });
+const notes = await lusor.scrape("app://notifications/com.whatsapp", {
+  formats: ["json"],
+});
+```
+
+```python Python
+import os
+from lusor import Lusor
+
+lusor = Lusor(api_key=os.environ["LUSOR_API_KEY"])
+
+clip = lusor.scrape("app://clipboard", formats=["json"])
+notes = lusor.scrape("app://notifications/com.whatsapp", formats=["json"])
+```
+
+</CodeGroup>
 
 ## Open the app cold
 

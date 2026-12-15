@@ -8,9 +8,9 @@ description: "The objects the Lusor API works with, and how they fit together."
 | **Workspace** | Holds your phones, agents, sessions and API keys. Every API key belongs to exactly one workspace. |
 | **API key** | A secret starting with `lusor_` that authenticates every request. See [Authentication](/authentication). |
 | **Phone** | A phone in your workspace. The API calls it a **device** (`/v1/devices`). See [Phones](/phones/overview). |
-| **Lusor Phone** | A cloud phone Lusor runs for you. Agent time on a Lusor Phone uses Lusor Phone minutes. |
+| **Lusor Phone** | A cloud phone Lusor runs for you. Agent runs, interact tasks and direct control with an API key on a Lusor Phone use Lusor Phone minutes. |
 | **Your own phone** | A phone you own and connect to your workspace, such as your iPhone or Android phone. It uses no Lusor Phone minutes. |
-| **Lusor Core call** | One of the calls that work phone apps and return their data: Interact, Scrape, Map, Crawl and Agent. See [Choose a call](/core/overview). |
+| **Lusor Core call** | One of the calls that work phone apps and return their data: Interact, Scrape, Map, Crawl and Agent. See [Choose a Call](/core/overview). |
 | **Address** | An `app://` string that names one screen of an app, such as `app://settings/general/about`. See [Addresses](/core/scrape/addresses). |
 | **Task** | One run of a Lusor Core call on a phone. Its id is also the id of its session. Map is the exception. It answers at once and starts no task. |
 | **Agent** | A persistent assistant with a name, a model, a history, and at most one phone. See [Create an agent](/agents/create-an-agent). |
@@ -18,7 +18,7 @@ description: "The objects the Lusor API works with, and how they fit together."
 | **Session** | The record of work on a phone: its status, its step-by-step events, its recording, and its output. You can also start a session on a phone without an agent. See [Follow a session](/agents/follow-a-session). |
 | **Follow-up message** | A new message sent into a session started without an agent, on the same conversation. See [Follow-up messages](/agents/follow-up-messages). |
 | **Credits** | What model usage costs. Every session uses credits, on any phone. See [Credits and minutes](/billing/credits-and-minutes). |
-| **Lusor Phone minutes** | Your plan's monthly allowance of agent time on Lusor Phones. |
+| **Lusor Phone minutes** | Your plan's monthly allowance of time on Lusor Phones, used by agent runs, interact tasks and direct control with an API key. |
 
 ## How they fit together
 

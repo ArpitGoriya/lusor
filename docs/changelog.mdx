@@ -4,6 +4,21 @@ description: "New features and changes in the Lusor app, the API, Lusor Phones a
 rss: true
 ---
 
+<Update label="December 8, 2026" description="December 8" tags={["Lusor Core", "API", "SDK"]} rss={{ title: "December 8, 2026", description: "Hosted system reads (app://clipboard and app://notifications) return clipboard text and Android notifications at 0 AI credits, and direct interact turns add setClipboard and openUrl.", date: "2026-12-08" }}>
+## Lusor Core
+
+**System reads return the phone's clipboard and Android notifications without opening an app or running a model.** See [System reads](/core/scrape/addresses#system-reads).
+
+- `scrape("app://clipboard")` returns the phone's clipboard text as `markdown` or `{ text }` `json` on iPhone and full-access Android phones (up to 64 KiB of UTF-8).
+- `scrape("app://notifications")` and `scrape("app://notifications/<app>")` list Android notifications newest first as `markdown` or structured `json` (up to 100 entries).
+- Both run unrecorded (no `liveViewUrl` or `recordingUrl`) at 0 AI credits, skipping the 4-credit `json` scrape charge.
+
+**Direct `interact` turns add `setClipboard` and `openUrl`. The actions cost 0 credits; requested output formats and Lusor Cloud Phone time bill as on any turn.** See [Direct turns](/interact/direct#actions).
+
+- `setClipboard` writes up to 64 KiB of UTF-8 to the phone's clipboard (or clears it with `""`) on iPhone and full-access Android phones.
+- `openUrl` opens a custom URL scheme, web address or Android intent (`action` and `extras` are Android only) and returns once the app starts.
+</Update>
+
 <Update label="December 6, 2026" description="December 5–6" tags={["Lusor Core", "SDK", "MCP", "API", "Agents", "Lusor Mac app"]} rss={{ title: "December 6, 2026", description: "Crawl is live for every workspace, @lusor/sdk 2.0.0 is on npm, the MCP server gets scrape, map, crawl and interact tools, and a failed task's error now starts with a code you can branch on.", date: "2026-12-06" }}>
 ## Lusor Core
 

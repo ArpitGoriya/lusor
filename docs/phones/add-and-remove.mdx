@@ -23,6 +23,10 @@ The API changes the number of phones on an existing Phone plan. Your workspace n
     | `internetExitCountry` | Where the new phones' Internet traffic exits, as a lowercase two-letter country code. Default `us`. Must be one of the `rotating` countries from [`GET …/internet/locations`](/phones/internet-and-static-ip). |
     | `internetConnection` | `persistent` (default) gives each phone a static IP where one is sold in that country. `rotating` adds the phones without one. `byop` connects each phone to one of your saved proxies. |
     | `byopProxyId` | With `internetConnection: "byop"` only, and required then: the id of one of your saved proxies. |
+    | `internetExitNetwork` | Optional for Cloud Android orders with `internetConnection: "rotating"`. `home` for residential or `mobile` for carrier IP. Rejected with `400` on non-rotating orders or countries where mobile IP is unavailable. |
+    | `internetExitState` | Optional for Cloud Android orders with `internetConnection: "rotating"`. State or region slug in lowercase letters, such as `california`, from `GET /v1/workspaces/{workspaceId}/internet/catalog`. |
+    | `internetExitCity` | Optional for Cloud Android orders with `internetConnection: "rotating"`. City slug in lowercase letters, from `GET /v1/workspaces/{workspaceId}/internet/locations/{country}/states/{state}/cities`. Requires `internetExitState`. |
+    | `internetExitAsn` | Optional for Cloud Android orders with `internetConnection: "rotating"`. Autonomous System Number, `1` to `4294967295`, from `GET /v1/workspaces/{workspaceId}/internet/catalog`. |
 
     Nothing is charged. The quote is valid for 10 minutes.
   </Step>
@@ -122,7 +126,7 @@ Amounts are in US cents.
 | `totalAtRenewal` | The next full invoice after the change. |
 | `subtotal`, `discountToday`, `tax` | How today's invoice adds up: `subtotal - discountToday + tax`. |
 | `subtotalAtRenewal`, `discountAtRenewal`, `taxAtRenewal` | The same for the next full invoice. |
-| `inboxQuantityChange` | How many paid Agent Mail addresses the same change adds (positive) or removes (negative). Each Lusor Phone includes one address. |
+| `inboxQuantityChange` | How many paid Agent Mail addresses the same change adds (positive) or removes (negative). Included Agent Mail addresses come from your workspace plan, so a phone addition or removal reports `0`. |
 | `internetExitCountry` | The new phones' exit country. `null` for a removal. |
 | `expiresAt` | Unix seconds after which the quote cannot be confirmed. |
 
@@ -177,4 +181,4 @@ These changes are made by someone signed in to the [Lusor app](https://app.lusor
 - Adding or removing your own iPhone.
 - Wiping and resetting a Lusor Phone (admins only).
 - Renaming a phone, or moving it to another workspace.
-- Saving your own proxies, moving an existing phone onto one, and replacing a static IP. Changing a phone's Internet location or turning its static IP on or off works with an API key. See [Lusor Internet and static IP](/phones/internet-and-static-ip).
+- Saving your own proxies, moving an existing phone onto one, and replacing a static IP. Changing a phone's Internet location or turning its static IP on or off works with an API key. See [Lusor Internet](/phones/internet-and-static-ip).

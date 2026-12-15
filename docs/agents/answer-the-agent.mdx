@@ -5,6 +5,8 @@ description: "Reply when the agent pauses to ask you a question."
 
 Sometimes the agent needs something from you to carry on, such as a choice between two options. It asks a question and the session pauses with status `awaiting_human`. You answer through the API and the agent picks up where it left off.
 
+During a task, the agent handles routine picture-grid and checkbox CAPTCHAs by default and pauses for a person on any other challenge. See [Routine CAPTCHA checks](/help/your-first-task#routine-captcha-checks).
+
 This applies to sessions started without an agent. An agent's turn doesn't pause for an answer through the API, and a password or code question from its work on the phone can only be answered in the Lusor app.
 
 ## Find the question

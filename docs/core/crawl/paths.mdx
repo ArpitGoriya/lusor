@@ -9,7 +9,7 @@ A crawl opens pages from its start page, one row or tab at a time. These options
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `limit` | `10` | The most pages to return, the start page included. `1` to `50`. |
+| `limit` | `10` | The most pages to return, the start page included. Any whole number from `1`. |
 | `maxDiscoveryDepth` | `2` | How many steps from the start page to open pages, `0` to `2`. A row or a tab is one step. |
 
 With `maxDiscoveryDepth: 1`, the crawl reads the start page and the pages its rows and tabs open. With `2`, it also reads the pages each tab's rows open. A row's page is not walked for rows of its own, so depth 2 is reached only through a tab. `0` reads the start page only.

@@ -89,7 +89,7 @@ Query parameters:
 
 ## Agent Mail
 
-`GET /v1/emails/addresses` lists the workspace's Agent Mail addresses. Each has `id`, `address`, and `included`: `true` when the address comes free with your Lusor Phones, `false` when it is a paid address, `null` if that could not be read. An empty list is normal if your workspace has no addresses yet.
+`GET /v1/emails/addresses` lists the workspace's Agent Mail addresses. Each has `id`, `address`, and `included`: `true` when the address is included in your workspace plan's allowance or in a grandfathered allowance your workspace kept, `false` when it is a paid address, `null` if that could not be read. An empty list is normal if your workspace has no addresses yet.
 
 `GET /v1/emails/messages?addressId=…` lists mail received by one address:
 
