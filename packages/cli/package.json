@@ -27,7 +27,7 @@
     "crawl"
   ],
   "bin": {
-    "lusor": "./dist/cli.js"
+    "lusor": "dist/cli.js"
   },
   "files": [
     "dist",

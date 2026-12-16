@@ -1,11 +1,12 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import type { DeviceDriver } from "@lusor/local/device-driver";
 import { parseUiautomatorXml } from "@lusor/local/drivers/uiautomator";
+import type { LocalRecordingResult } from "@lusor/local/local-recorder";
 import { formatElements } from "@lusor/format";
 import { artifactStore } from "../src/artifact-store.js";
 import { runLocal, startLocalRunRecording, type LocalRunConfig } from "../src/run-local.js";
@@ -14,8 +15,12 @@ import type { RunConfig } from "../src/types.js";
 const dir = mkdtempSync(join(tmpdir(), "lusor-recording-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-const png = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64",
-  "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "pipe:1"]).stdout;
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAEElEQVR4nGP4y8AARAwQCgAfrgP19hgqWQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
+const expectedRecordingStatus = hasFfmpeg ? "recorded" : "frames_only";
 
 type Listener = Parameters<AgentSession["subscribe"]>[0];
 
@@ -46,6 +51,17 @@ function playableSeconds(path: string): number {
   const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], { encoding: "utf8" });
   expect(probe.status).toBe(0);
   return Number(probe.stdout.trim());
+}
+
+function expectRecordedOutput(recording: LocalRecordingResult | undefined, sessionDir: string) {
+  if (hasFfmpeg) {
+    expect(recording).toMatchObject({ status: "recorded", method: "frame_capture", videoPath: join(sessionDir, "recording.mp4") });
+    expect(playableSeconds(recording!.videoPath!)).toBeGreaterThan(0);
+    return;
+  }
+  expect(recording).toMatchObject({ status: "frames_only", method: "frame_capture", framesDir: join(sessionDir, "frames") });
+  expect(recording!.frames).toBeGreaterThan(0);
+  expect(readdirSync(recording!.framesDir!).length).toBeGreaterThan(0);
 }
 
 function trace(path: string) {
@@ -99,12 +115,11 @@ describe("startLocalRunRecording", () => {
     const { recording, stepsPath } = await recorder.finish({ status: "resolved", payload: { status: "completed", message: "signed in" } });
     const sessionDir = join(config.artifactDir, "sessions", "run-ok");
     expect(session.listeners.size).toBe(0);
-    expect(recording).toMatchObject({ status: "recorded", method: "frame_capture", videoPath: join(sessionDir, "recording.mp4") });
-    expect(playableSeconds(recording!.videoPath!)).toBeGreaterThan(0);
+    expectRecordedOutput(recording, sessionDir);
     expect(stepsPath).toBe(join(sessionDir, "steps.json"));
     const { text, json } = trace(stepsPath!);
     expect(text).not.toContain("hunter2");
-    expect(json).toMatchObject({ sessionId: "run-ok", platform: "ios", task: "sign in", status: "completed", recording: { status: "recorded" } });
+    expect(json).toMatchObject({ sessionId: "run-ok", platform: "ios", task: "sign in", status: "completed", recording: { status: expectedRecordingStatus } });
     expect(json.error).toBeUndefined();
     expect(json.steps).toMatchObject([
       { seq: 1, tool: "type_secret", args: { text: "[REDACTED]" }, ok: true, summary: "[REDACTED]" },
@@ -126,11 +141,12 @@ describe("startLocalRunRecording", () => {
     session.emit({ type: "tool_execution_start", toolCallId: "c2", toolName: "tap", args: {} });
     const { recording, stepsPath } = await recorder.finish({ status: "rejected", reason: "the phone went away" });
 
+    const sessionDir = join(config.artifactDir, "sessions", "run-failed");
     expect(session.listeners.size).toBe(0);
     expect(recording).toBe(stopped);
-    expect(recording).toMatchObject({ status: "recorded", method: "frame_capture" });
+    expectRecordedOutput(recording, sessionDir);
     const { json } = trace(stepsPath!);
-    expect(json).toMatchObject({ status: "failed", error: "the phone went away", recording: { status: "recorded" } });
+    expect(json).toMatchObject({ status: "failed", error: "the phone went away", recording: { status: expectedRecordingStatus } });
     expect(json.steps).toMatchObject([{ seq: 1, tool: "swipe", ok: false, error: "device lost" }]);
     expect(existsSync(adbCalled)).toBe(false);
   });
@@ -143,12 +159,18 @@ describe("runLocal", () => {
     const { calls, streamFrame } = frames();
     const outcome = await runLocal({ task: "read the screen", driver: treeDriver(streamFrame), artifactDir: join(dir, "run"),
       silent: true, record: true, recording: { fps: 10 }, request: request() });
-    expect(outcome).toMatchObject({ status: "resolved", payload: { status: "completed" }, recording: { status: "recorded", method: "frame_capture" } });
+    const sessionDir = dirname(outcome.stepsPath!);
+    expect(outcome).toMatchObject({ status: "resolved", payload: { status: "completed" } });
     expect(calls.length).toBeGreaterThan(0);
-    expect(playableSeconds(outcome.recording!.videoPath!)).toBeGreaterThan(0);
-    expect(trace(outcome.stepsPath!).json).toMatchObject({ status: "completed", task: "read the screen" });
+    expectRecordedOutput(outcome.recording, sessionDir);
+    expect(trace(outcome.stepsPath!).json).toMatchObject({ status: "completed", task: "read the screen", recording: { status: expectedRecordingStatus } });
     const mode = (path: string) => statSync(path).mode & 0o777;
-    expect([mode(dirname(outcome.stepsPath!)), mode(outcome.recording!.videoPath!), mode(outcome.stepsPath!)]).toEqual([0o700, 0o600, 0o600]);
+    if (hasFfmpeg) {
+      expect([mode(sessionDir), mode(outcome.recording!.videoPath!), mode(outcome.stepsPath!)]).toEqual([0o700, 0o600, 0o600]);
+    } else {
+      const frameFiles = readdirSync(outcome.recording!.framesDir!);
+      expect([mode(sessionDir), mode(outcome.recording!.framesDir!), mode(join(outcome.recording!.framesDir!, frameFiles[0]!)), mode(outcome.stepsPath!)]).toEqual([0o700, 0o700, 0o600, 0o600]);
+    }
   });
 
   test("a recorded run that fails still finishes its video and writes a failed trace", async () => {
@@ -157,8 +179,8 @@ describe("runLocal", () => {
     driver.capture = async () => { throw new Error("device lost"); };
     const outcome = await runLocal({ task: "read the screen", driver, artifactDir: join(dir, "run-failed"),
       silent: true, record: true, recording: { fps: 10 }, request: request() });
-    expect(outcome.recording).toMatchObject({ status: "recorded" });
-    expect(trace(outcome.stepsPath!).json).toMatchObject({ status: "failed", error: expect.stringContaining("device lost") });
+    expectRecordedOutput(outcome.recording, dirname(outcome.stepsPath!));
+    expect(trace(outcome.stepsPath!).json).toMatchObject({ status: "failed", error: expect.stringContaining("device lost"), recording: { status: expectedRecordingStatus } });
   });
 
   test("a recorder that cannot start still runs the task and writes its trace", async () => {
