@@ -1,0 +1,42 @@
+{
+  "name": "@lusor/format",
+  "version": "0.1.0",
+  "description": "TypeScript formatter for Lusor UI structured-node payloads. Renders LLM-facing element trees with three verbosity tiers (compact/default/full) and a filter policy.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build",
+    "prepare": "npm run build",
+    "verify:dist": "node scripts/verify-dist-fresh.mjs",
+    "check": "bun scripts/check.ts"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.0"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lusor-ai/lusor.git",
+    "directory": "packages/format"
+  }
+}

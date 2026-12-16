@@ -14,9 +14,10 @@ bundle_id: com.amazon.Amazon
 - Launch via verb: `open_app({ app: "com.amazon.mShop.android.shopping", activity: ".HomeActivity" })`
   (or omit `activity` to dispatch the LAUNCHER intent).
 - Cold start takes 3-5s; wait before interacting.
+- Tap the bottom-left Home tab to return to Home and refresh the page to the top.
 
 ## Search Flow
-1. Tap the search bar at the top of the home screen (resource_id: `com.amazon.mShop.android.shopping:id/chrome_search_hint_view`) via `tap_element({ index })`.
+1. Tap the search bar at the top of the home screen (resource_id: `com.amazon.mShop.android.shopping:id/chrome_search_hint_view`) with `tap`.
 2. Type your query with `type({ text: "<query>" })` (plain text, no encoding). Pass `clear: true` to wipe a stale query.
 3. Press Enter via `key({ keyCode: 66 })`; do NOT tap a suggestion unless specifically required.
 4. **Wait 2-3s** for search results to load. Results appear in a scrollable list.
@@ -51,7 +52,7 @@ bundle_id: com.amazon.Amazon
 - The review section uses tab buttons: Details | Explore | Reviews | Top. The "Customers say" summary appears under the Reviews tab content.
 
 ## Common Pitfalls
-- **Popups**: Amazon often shows location, notification, or sign-in prompts. Dismiss with `key({key:"back"})` or tap "Not now"/"Skip" via `tap_element`.
+- **Popups**: Amazon often shows location, notification, or sign-in prompts. Dismiss with `back` or tap "Not now" or "Skip".
 - **Loading spinners**: Wait at least 2s after any navigation before asserting state.
 - **Bottom sheets**: "Choose your location" or delivery prompts may overlay content. Dismiss before interacting with underlying elements.
 - **Sign-in walls**: Some actions (Add to Cart, Checkout) require sign-in. If a sign-in screen appears, the task may be blocked.
@@ -67,7 +68,7 @@ bundle_id: com.amazon.Amazon
 
 ## iPhone
 - Open it with `device_openApp({app: "com.amazon.Amazon"})`.
-- The search bar is at the top, and the bottom bar holds Home, You, Cart and the Menu. Search, results, filters and product pages follow the steps above.
+- The search bar is at the top, and the bottom bar holds Home, You, Cart and the Menu. Tap the bottom-left Home tab to return to Home and refresh the page to the top. Search, results, filters and product pages follow the steps above.
 - The resource ids and key codes above are Android only. On an iPhone, find each control by its label (Search Amazon, Add to Cart, Buy Now, Filters), and submit a search with `device_press({key: "Enter"})`.
 - There is no Back key. `device_back({})` taps the back arrow at the top left of the screen.
 

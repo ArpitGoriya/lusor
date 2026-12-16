@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search YouTube for a video, open the first non-ad result, skip any pre-roll ad, and report the video title, channel name, and view count",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "21.47.484"
+    }
+  ]
+}

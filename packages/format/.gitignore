@@ -1,0 +1,17 @@
+node_modules/
+# `dist/` is deliberately COMMITTED — see scripts/verify-dist-fresh.mjs.
+# This package's `exports` point at dist, and no consumer install path builds a
+# `file:` dependency (only npm runs `prepare`; pnpm and bun do not). With dist
+# gitignored, a fresh checkout could not resolve @lusor/format at all and a new
+# export could crash a consumer on restart. Committing the artifact makes every
+# installer work by construction.
+# dist/
+*.tgz
+.DS_Store
+
+# npm is the canonical package manager here (see README) — the package declares
+# no `packageManager`, its lifecycle scripts are npm-shaped, and the public tree
+# must not assume bun. A habitual `bun install` / `pnpm install` would write a
+# second, unvalidated dependency tree — keep those lockfiles out of git.
+bun.lock
+pnpm-lock.yaml

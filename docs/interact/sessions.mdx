@@ -80,7 +80,7 @@ A `200` acknowledges the stop. `status` says what it did:
 
 ## The phone between turns
 
-The phone is not held between calls. Each turn takes the phone again, and no phone time is charged in between. A later turn on the same id still works, as long as the screen the task left is still there: another task on the same phone in between can change it.
+The phone is not held between calls. Each turn takes the phone again, and no phone time is charged in between. A later turn on the same id still works, as long as the screen the task left is still there: another task on the same phone in between can change it. Snapshot `seq` and element `ref` values from an earlier turn carry over on the same task id; if the screen changed before a later turn targets a `ref`, Lusor taps and types nothing and fails with `stale_ref` (or `StaleRefError` in `code`), carrying the fresh screen when available.
 
 - A turn sent by a task's id answers `429` `device_busy` when the phone is running another task. Try again when it frees. A start from an address queues for the phone instead, like a scrape.
 - A turn sent while the task's own run, or an earlier turn, is still going answers `409` `task_running`. Wait for it to end. If you asked it to stop, keep reading the turn until it ends.

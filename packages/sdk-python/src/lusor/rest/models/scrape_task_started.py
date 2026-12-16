@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar
+
+from attrs import define as _attrs_define
+from attrs import field as _attrs_field
+
+from ..types import UNSET, Unset
+
+T = TypeVar("T", bound="ScrapeTaskStarted")
+
+
+@_attrs_define
+class ScrapeTaskStarted:
+    """
+    Attributes:
+        id (str): The task id, which is also the id of its session.
+        live_view_url (str | Unset): A link to watch the phone while the scrape drives it, with no Lusor
+            login: a bare player page you can embed in an iframe. Watch-only:
+            its stream carries video only and the server refuses input for it.
+            Omitted when the run is not recording or the phone cannot serve it.
+    """
+
+    id: str
+    live_view_url: str | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        id = self.id
+
+        live_view_url = self.live_view_url
+
+        field_dict: dict[str, Any] = {}
+        field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "id": id,
+            }
+        )
+        if live_view_url is not UNSET:
+            field_dict["liveViewUrl"] = live_view_url
+
+        return field_dict
+
+    @classmethod
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
+        id = d.pop("id")
+
+        live_view_url = d.pop("liveViewUrl", UNSET)
+
+        scrape_task_started = cls(
+            id=id,
+            live_view_url=live_view_url,
+        )
+
+        scrape_task_started.additional_properties = d
+        return scrape_task_started
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

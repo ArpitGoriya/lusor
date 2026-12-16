@@ -43,4 +43,6 @@ export interface CreateSkillInput {
     /** Folder grouping label. */
     folder?: string | null;
     clientRevision?: number;
+    /** Whether this skill starts enabled globally. Defaults to `true`. */
+    enabled?: boolean;
 }

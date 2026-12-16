@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Discord signed out, open Log In from the welcome screen, and report the Register and Log In controls without signing in",
+      "platform": "android",
+      "device": "Samsung SM-S9310",
+      "os_version": "Android 15",
+      "app_version": "357.14 - Beta"
+    }
+  ]
+}

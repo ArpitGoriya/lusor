@@ -344,15 +344,15 @@ export class LusorClient {
     ): Promise<ScrapeDocument>;
     public interact(
         target: string | InteractDirectRequest,
-        request: InteractRequest | Omit<Lusor.ScrapeTaskInput, "url"> | AgentWaitOptions = {},
+        request: Omit<Lusor.InteractStartInput, "url"> & AgentWaitOptions = {},
         requestOptions?: AgentWaitOptions,
     ): Promise<InteractResult | ScrapeDocument> {
         if (typeof target !== "string") {
-            return runInteract(this.#interactTasks, undefined, target, request as AgentWaitOptions);
+            return runInteract(this.#interactTasks, undefined, target, request);
         }
-        const { prompt, code, direct } = request as { prompt?: string; code?: string; direct?: unknown };
+        const { prompt, code, direct } = request;
         return prompt === undefined && code === undefined && direct === undefined && isAddress(target)
-            ? runInteractScrape(this.#interactTasks, this.#scrapeTasks, target, request as Omit<Lusor.InteractStartInput, "url">, requestOptions)
+            ? runInteractScrape(this.#interactTasks, this.#scrapeTasks, target, request, requestOptions)
             : runInteract(this.#interactTasks, target, request as InteractRequest, requestOptions);
     }
 

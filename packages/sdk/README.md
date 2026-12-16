@@ -1,6 +1,6 @@
 # @lusor/sdk
 
-TypeScript client for the [Lusor API](https://docs.lusor.ai): run AI agents on phones, follow their runs, and drive a phone directly.
+TypeScript client for the [Lusor API](https://docs.lusor.ai). Turn mobile apps into agent-ready data. Scrape, crawl and interact with mobile app data on iOS and Android devices.
 
 The client is generated from the Lusor OpenAPI specification, so every endpoint in the [API reference](https://docs.lusor.ai/api-reference/introduction) is available here with typed requests and responses.
 
@@ -229,7 +229,7 @@ finds none), checks the screen is clear, notes it in the next page's `warning`
 and goes on; one that does not close stops the crawl. Pass
 `haltOnInterruption: true` to stop at the first one instead, with nothing
 pressed. The phone's passcode is never entered. `getCrawlErrors(id)` lists
-the pages that could not be read (`errors`). `limit` defaults to 10 (at most 50) and
+the pages that could not be read (`errors`). `limit` defaults to 10, with no maximum, and
 `maxDiscoveryDepth` to 2 (at most 2: a row or a tab is one step, so 2 reaches
 the rows of each tab's page). A crawl costs twice the AI it uses (its screen
 checks and icon naming), not a price per screen, plus Lusor cloud phone minutes
@@ -539,6 +539,31 @@ phone not covered by a paid plan (`billing_required`) throws
 `startRestart()` starts a restart without waiting.
 When the restart's answer is lost, it reads the progress once, within
 `timeoutSeconds`, instead of restarting again.
+
+### Drive Chrome on an Android phone with Playwright
+
+`browser()` connects Playwright to Chrome on the phone over the Chrome
+DevTools Protocol and returns Playwright's `Browser`. Install
+`playwright-core` or `playwright` next to the SDK. `browser.contexts()[0]`
+is the phone's Chrome profile, and `browser.close()` disconnects.
+
+```ts
+const browser = await lusor.device(deviceId).browser();
+const context = browser.contexts()[0];
+const page = await context.newPage();
+await page.goto("https://example.com/");
+console.log(await page.title());
+await browser.close();
+```
+
+Pass `playwright` to choose the module, which also types the result as its
+`Browser`: `browser({ playwright: await import("playwright") })`.
+`cdpEndpoint()` returns the socket's `url` and `headers` for another CDP
+client, such as Puppeteer. The API key travels only in the `Authorization`
+header, never in the URL. Both take `cdpUrl` to connect somewhere else, such
+as `ws://127.0.0.1:9222/devtools/browser/<id>` after `adb forward`. A
+`cdpUrl` on another origin gets only the `headers` passed with that call,
+never the client's API key.
 
 ## Errors
 

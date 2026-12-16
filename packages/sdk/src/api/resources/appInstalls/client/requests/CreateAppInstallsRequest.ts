@@ -20,6 +20,10 @@ export interface CreateAppInstallsRequest {
     deviceId: string;
     /** A UUID per install request; a repeat with the same key returns the same install instead of starting another. */
     "Idempotency-Key": string;
-    /** Catalog package name, for example `com.instagram.android`. */
+    /** Catalog package name, for example `com.instagram.android`; on a Cloud iPhone, the iOS bundle id, for example `net.whatsapp.WhatsApp`. */
     package: string;
+    /** Cloud iPhone only. The app's `trackId` from `GET /v1/catalog/ios`; refused with `400` when it does not match `package`. */
+    appStoreId?: number;
+    /** Cloud iPhone only. A display name for the install; defaults to the App Store name. */
+    appName?: string;
 }

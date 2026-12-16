@@ -114,13 +114,18 @@ export class AppInstallsClient {
     }
 
     /**
-     * Starts installing one catalog app on a Lusor cloud Android phone.
-     * Follow it with `GET …/installs` (or the `…/installs/events`
-     * stream). `422` when the phone cannot take catalog installs
-     * (`unsupported_platform`, `unsupported_tier`, `unsupported_daemon`);
-     * `409` when the install conflicts with the phone's state; `503
-     * install_outcome_unknown` means it may have started: list the
-     * installs before retrying with a new key.
+     * Starts installing one catalog app on a Lusor cloud Android phone
+     * (`installMode: android_catalog`) or a Cloud iPhone
+     * (`installMode: vphone_catalog`). On a Cloud iPhone, `package` is the
+     * iOS bundle id from `GET /v1/catalog/ios`, and installs run one at a
+     * time on the phone's host. Follow it with `GET …/installs` (or the
+     * `…/installs/events` stream). `422` when the phone cannot take catalog
+     * installs (`unsupported_platform`, `unsupported_tier`,
+     * `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
+     * (`unsupported_app`); `409` when the install conflicts with the phone's
+     * state (`install_in_progress`, `device_offline`,
+     * `idempotency_conflict`); `503 install_outcome_unknown` means it may
+     * have started: list the installs before retrying with a new key.
      *
      * **Retries:** safe: the required UUID `Idempotency-Key` returns the same install on a repeat.
      *

@@ -15,7 +15,7 @@ export interface DeviceChangePreview {
     expiresAt: number;
     /** The new phone's Internet exit country; null for a removal. */
     internetExitCountry: string | null;
-    /** Paid email addresses ($2/mo each) the same change adds or removes. Each Lusor Phone includes one address, so a removal that leaves more addresses than phones is +1 and added phones that cover paid addresses are negative; 0 when no address changes billing. Absent on older previews. */
+    /** Paid Agent Mail addresses ($2/mo each) the same change adds or removes. Included Agent Mail addresses come from the workspace's App plan allowance or a grandfathered allowance. Phone previews do not change Agent Mail billing, so a phone addition or removal reports 0. Absent on older previews. */
     inboxQuantityChange?: number | undefined;
     /** US cents, the invoice subtotal before invoice-level discounts and tax, with item-level discounts already applied (negative for a removal's credit). */
     subtotal?: number | undefined;

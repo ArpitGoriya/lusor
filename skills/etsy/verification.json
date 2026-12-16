@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search Etsy as a guest for a ceramic mug, check the Filters panel, open a listing, and report its title, shop and price without buying",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "8.6.0"
+    }
+  ]
+}

@@ -1,15 +1,10 @@
-// Hand-written, not generated: `generate.ts` copies this file into the SDK tree and adds `crawl()`, `startCrawl()`,
-// `getCrawlStatus()` and `getCrawlErrors()` to the generated client, so they survive regeneration.
-//
-// A crawl is a task: `POST /v1/crawl` starts at an `app://` address and reads each page its rows open; `GET /v1/crawl/{id}`
-// answers Firecrawl's crawl status with the pages. `crawl()` is the two together, awaited, as Firecrawl's `crawl()` is.
+import { pause } from "./agent.js";
 import type * as Lusor from "./api/index.js";
 import type { CrawlTasksClient } from "./api/resources/crawlTasks/client/Client.js";
 import type { BaseRequestOptions } from "./BaseClient.js";
 import { LusorTimeoutError } from "./errors/index.js";
 
-/** A status the crawl will never leave: polling stops here. */
-const FINISHED: ReadonlySet<string> = new Set(["completed", "failed", "cancelled"]);
+const FINISHED: ReadonlySet<Lusor.CrawlTaskStatus.Status> = new Set(["completed", "failed", "cancelled"]);
 
 export interface CrawlWaitOptions extends BaseRequestOptions {
     /** Seconds between status reads. Default 5. */
@@ -51,21 +46,4 @@ export async function runCrawl(
 ): Promise<Lusor.CrawlTaskStatus> {
     const started = await crawl.create({ ...request, url }, options);
     return waitForCrawl(crawl, started.id, options);
-}
-
-/**
- * Sleep between status reads. An aborted signal ends the sleep rather than the wait, so the next read reports the abort
- * the way every other request does.
- */
-function pause(ms: number, signal: AbortSignal | undefined): Promise<void> {
-    return new Promise((resolve) => {
-        if (signal?.aborted) return resolve();
-        const done = () => {
-            clearTimeout(timer);
-            signal?.removeEventListener("abort", done);
-            resolve();
-        };
-        const timer = setTimeout(done, ms);
-        signal?.addEventListener("abort", done, { once: true });
-    });
 }

@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search Target as a guest for a water bottle, check the Filter and Sort sheets, open a product page, and report its title, price and fulfillment options without buying",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "2026.44.0"
+    }
+  ]
+}

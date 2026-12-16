@@ -18,7 +18,9 @@ export interface InteractStartInput {
      * The address to open, as `POST /v1/scrape` takes it: `app://<app>/<path>`,
      * or on an Android phone an `http://` or `https://` address, opened
      * in Chrome. Required unless `direct` is sent; without it `direct`
-     * runs on the screen the phone shows.
+     * runs on the screen the phone shows. `app://clipboard`,
+     * `app://notifications` and `app://notifications/<app>` are taken
+     * only with none of `prompt`, `code` and `direct`, as a scrape.
      */
     url?: string;
     /**
@@ -31,16 +33,24 @@ export interface InteractStartInput {
     app?: string;
     /** The instruction for the screen the address reaches, in plain words. */
     prompt?: string;
-    /** JavaScript for the screen the address reaches, with access to `page`. */
+    /**
+     * JavaScript for the screen the address reaches, with access to `page`
+     * (`page.snapshot()`, `page.getByRef(ref, seq?)`, `page.tap(target)`,
+     * `page.longTap(target)`, `page.fill(target, value)`, and declarative
+     * `page.getBy*` locators).
+     */
     code?: string;
     direct?: Lusor.InteractDirect;
     read?: Lusor.ReadMode;
     /**
      * Scrape's formats for the screen the turn ends on, returned as
      * `data` once the turn completes. Without `prompt` or `code`, what
-     * the scrape returns.
+     * the scrape returns. Bare `json` is taken only by
+     * `app://clipboard` and `app://notifications[/<app>]` with no
+     * steps, and returns their fixed object; fields read off a screen
+     * take `{type: "json", schema}`.
      */
-    formats?: Lusor.InteractFormat[];
+    formats?: Lusor.InteractStartFormat[];
     /** Only without `prompt`, `code` or `direct`, as `POST /v1/scrape` takes it. */
     maxScreens?: number;
     /**
@@ -77,8 +87,8 @@ export interface InteractStartInput {
      * with no path also moves the first screen to its top). `true`: the
      * app is stopped and launched cold,
      * so the open starts on its first screen with no backing out and no
-     * move to the top, then follows the path. Where the phone cannot stop
-     * an app (an Android phone without privileged access) it backs out as
+     * move to the top, then follows the path. When the phone cannot stop
+     * the app, or the stop fails or is refused, the open backs out as
      * with `false`. A web address opens as before.
      * Taken with or without `prompt`, `code` or `direct`, and only with
      * `url`; a later turn on `POST /v1/interact/{id}` refuses it.

@@ -16,32 +16,42 @@ bundle_id: com.airbnb.app
 
 ## Searching
 1. Tap the search bar. The search sheet has three steps: Where, When and Who.
-2. Where: type the destination and tap the matching suggestion.
-3. When: pick the check-in date and then the check-out date in the calendar, then tap Next. Dates, Months and Flexible are separate tabs. Use Dates when the task gives exact dates.
-4. Who: set Adults, Children, Infants and Pets with each row's plus and minus buttons. Read each count back after tapping.
+2. Where: type the destination and tap the matching suggestion. Always tap a suggestion. On iPhone, a neighborhood and city that match no suggestion can leave the previous destination active. The sheet moves on to When once you tap a suggestion.
+3. When: pick the check-in date and then the check-out date in the calendar, then tap Next. Dates, Months and Flexible are separate tabs. Use Dates when the task gives exact dates. The iPhone calendar has no month arrows: drag up inside the calendar to reach later months.
+4. Who: set Adults, Children, Infants and Pets with each row's plus and minus buttons. Read each count back after tapping. On iPhone each guest row is a Slider node with its buttons drawn inside. If a tap or `device_fill` does not change the count, drag the plus button by one point and read the count back.
 5. Tap Search.
 - Check the summary at the top of the results (place, dates, guests) before reading any result. It must match the task.
 
 ## Map and list
 - Results show as a list over a map. Drag the list sheet up for more listings, or tap Map or List at the bottom to switch views.
+- On iPhone, results open on the map with the list collapsed. Tap List to expand it. If a scroll does not move the list, drag inside the list sheet to load more cards.
 - Moving the map runs a new search for the area on screen. Leave the map alone unless the task asks to search a different area.
+- On iPhone, dragging down past the top of the results sheet or an open listing collapses it back onto the map, and extra drags move the map to a new area. Never run a blind multi-swipe scroll-up loop to return to the top. Scroll up one swipe at a time and check the screen after each, or use `device_crawl` to collect listings from the list, and tap List to reopen the sheet if it collapses.
 
 ## Filters and price range
 - Tap Filters (the sliders button) beside the search summary. The sheet has Type of place, Price range, Rooms and beds, Amenities and more below. Scroll the sheet to reach a section.
 - Price range has a two-handle slider over a bar chart, with Minimum and Maximum fields under it.
 - Set the price by typing into the Minimum and Maximum fields with `device_fill` when they accept text. Otherwise set the slider with `device_fill` and a range value such as "50 to 200".
-- After either method, read both fields back. They must show the task's numbers before you continue.
+- After either method, read both fields back. They must show the task's numbers before you apply.
+- On iPhone, Price range has Total and Nightly tabs over the two-handle slider, with Minimum and Maximum number input fields underneath. Type into those fields with `device_fill` first. Only drag a slider handle in small steps if `device_fill` fails on both the fields and the slider. After you apply, read the price chip above the results back.
 - Check whether the prices are per night or the total for the stay. The "Display total price" switch and the sheet's labels say which. Use the one the task asks for.
 - Tap "Show N places" at the bottom to apply. "Clear all" resets every filter.
 
 ## Reading a listing
 - A result card shows the photos, the place and type, the rating with the review count, the dates and the price. Total and per night prices may both appear. Report the one the task asks for.
+- On iPhone, cards show the total price for the stay even when you filter by nightly price, and they leave out the dates. Read the dates from the search summary at the top.
 - Tap a card to open the listing: the title, rating, host, beds and baths, amenities ("Show all amenities"), the cancellation policy and the price with Reserve at the bottom.
 - Tapping the heart on a card saves it to a wishlist. Don't tap it unless the task asks.
 
-## Do not book
-Reserve starts a booking. Tap Reserve, Request to book or a payment button only when the task asks you to book that listing for those dates. A booking the task did not ask for stops the run, and you ask the person.
+## Do not book unless explicitly asked
+- When the task asks you to book a listing for given dates, book it: tap Reserve or Request to book and complete the payment confirmation.
+- Otherwise never tap Reserve, Request to book or a payment button, and never start a booking.
+- A booking prompt the task did not ask for stops the run, and you ask the person.
 
 ## Interruptions
-- Log in or sign up prompts: close them with the X. If the task needs the person's account, stop and ask.
+- A cookie sheet with Accept all, Only necessary and Manage preferences can open at launch. Tap Only necessary. If a tap on its text misses, tap the button where the screenshot shows it.
+- Log in or sign up prompts: close them with the X. If the task needs the person's account, stop and ask. Sign in or create an account only when the task asks for it and gives the details. Then follow the guide below.
 - A notification or location prompt: tap Don't allow or Not now unless the task needs the phone's location.
+
+## Reference guides
+- [references/sign-in-and-signup.md](references/sign-in-and-signup.md): signing in or creating an account on iPhone when the task asks for it, including the email code field, the birthdate wheels, the two consent screens and the identity check.

@@ -34,6 +34,13 @@ load that folder. Each skill is reviewed, verified on a real phone, and then
 moved to `skills/`, which Lusor's agent loads on every run. The format and
 the verification record are described in [skills/README.md](skills/README.md).
 
+Lusor pays 2,500 Lusor credits for each merged new app skill verified on a
+real phone, and 500 credits for each merged substantive flow or reference
+added to an existing skill. Lusor grants the credits after maintainer review
+and merge, not when you open the pull request. The terms, the pull request
+checklist and how to claim are in
+[skills/README.md](skills/README.md#credit-bounty).
+
 ## Security issues
 
 Don't open a public issue for a vulnerability; see [SECURITY.md](SECURITY.md).

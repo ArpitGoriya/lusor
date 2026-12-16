@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "title": "Lusor Phones",
+  "palette": [
+    {
+      "title": "Lusor Phones",
+      "command": "pane.split",
+      "args": { "direction": "right", "mod": "lusor-phones" },
+      "words": "android iphone phone emulator simulator cloud"
+    }
+  ]
+}

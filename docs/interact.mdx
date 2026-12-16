@@ -121,7 +121,7 @@ With an address and none of `prompt`, `code` and `direct`, interact is a [Scrape
 | --- | --- |
 | `success` | `false` once the turn failed or was cancelled. |
 | `status` | Where the latest turn is. See [Status](#status). |
-| `output` | The completed turn's answer as text, or `null` when the turn wrote no answer. A task that ran with a `schema` answers that object as JSON text. |
+| `output` | The completed turn's answer as text, or `null` when the turn wrote no answer. A task that ran with a `schema` answers that object as JSON text. When a `direct` turn fails on `stale_ref`, `output` carries the failed action result JSON (an object for a single-action request, or a list through the failed action for a list request), including the fresh `screen` when available. |
 | `data` | The screen the turn ended on, as a scrape document, when the turn was sent with `formats`. See [Formats](#formats). |
 | `recordingUrl` | The task's recording. Turns themselves aren't recorded yet. |
 | `error` | Why the latest turn failed, when it did. |
@@ -162,7 +162,9 @@ The locators and methods a script can call are listed in [Code turns](/interact/
 
 ## Run phone actions directly
 
-A `direct` turn runs one phone action, or a list of up to 100 in order: `tap`, `swipe`, `type`, `key`, `clear`, `back`, `home`, `recent`, `openApp`, `stopApp`, `wait`, `screenshot` and `state`. No agent model and no script runner start, and the turn costs 0 credits. [Direct turns](/interact/direct) has every action and its result.
+A `direct` turn runs one phone action, or a list of up to 100 in order: `tap`, `fill`, `swipe`, `type`, `key`, `clear`, `back`, `home`, `recent`, `openApp`, `stopApp`, `wait`, `screenshot`, `state`, `setClipboard` and `openUrl`. `state` returns a monotonic `seq` and per-element snapshot `ref` values (`e0`, `e1`, ...) that `tap` and `fill` can target directly, failing with `stale_ref` (and carrying the fresh `screen` when available) if the snapshot is stale. No agent model and no script runner start, and the turn costs 0 credits. [Direct turns](/interact/direct) has every action and its result.
+
+You can also run turn-by-turn sessions from the `lusor` CLI using `lusor interact` with `--direct`, `--code`, `--prompt`, and `--id` to continue locally or with `--cloud`. Local sessions persist snapshot refs across turns. When a ref is stale, a local turn returns `stale_ref` with the fresh `screen` in `output` when available, or you can run a fresh `state` call if `screen` is absent. If another turn is already running on the same local `--id`, the command exits with code `2` and a `busy:` error. See [Direct turns](/interact/direct#run-direct-turns-from-the-cli).
 
 ## Status
 

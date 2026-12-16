@@ -5,7 +5,7 @@ export interface AppInstall {
     device_id: string;
     workspace_id: string;
     package: string;
-    /** The app version code, as a decimal string. */
+    /** The app version code, as a decimal string. On a Cloud iPhone, the App Store `trackId`. */
     version_code: string;
     status: AppInstall.Status;
     /** Why it failed, as a code; null otherwise. */
@@ -13,6 +13,10 @@ export interface AppInstall {
     launch_status: AppInstall.LaunchStatus;
     created_at: string;
     updated_at: string;
+    /** Cloud iPhone only. The installed app version once `installed`. */
+    version?: (string | null) | undefined;
+    /** Cloud iPhone only. Why the install failed, in words; null otherwise. */
+    error_message?: (string | null) | undefined;
 }
 
 export namespace AppInstall {

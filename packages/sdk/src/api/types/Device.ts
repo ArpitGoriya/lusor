@@ -8,8 +8,10 @@ export interface Device {
     name: string | null;
     /** Pairing/provisioning class. Null only for forward compatibility. */
     tier: Device.Tier | null;
-    /** The device's plan. `unknown` marks older rows without a recorded plan. */
+    /** The device's plan. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan. */
     planId: Device.PlanId;
+    /** How apps get onto the phone. `vphone_catalog`: a Cloud iPhone; pick an app from `GET /v1/catalog/ios` and install it with `POST …/installs`. `android_catalog`: a Lusor cloud Android; install from `GET /v1/catalog/apps`. `agent_app_store`: the agent installs from the phone's own app store. */
+    installMode: Device.InstallMode;
     /** Durable pairing timestamp. */
     pairedAt: string;
     /** Whether the device is connected to Lusor right now. */
@@ -46,12 +48,20 @@ export namespace Device {
         Byod: "byod",
     } as const;
     export type Tier = (typeof Tier)[keyof typeof Tier];
-    /** The device's plan. `unknown` marks older rows without a recorded plan. */
+    /** The device's plan. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan. */
     export const PlanId = {
         Personal: "personal",
         Virtual: "virtual",
         Glass: "glass",
+        CloudIphone: "cloud_iphone",
         Unknown: "unknown",
     } as const;
     export type PlanId = (typeof PlanId)[keyof typeof PlanId];
+    /** How apps get onto the phone. `vphone_catalog`: a Cloud iPhone; pick an app from `GET /v1/catalog/ios` and install it with `POST …/installs`. `android_catalog`: a Lusor cloud Android; install from `GET /v1/catalog/apps`. `agent_app_store`: the agent installs from the phone's own app store. */
+    export const InstallMode = {
+        VphoneCatalog: "vphone_catalog",
+        AgentAppStore: "agent_app_store",
+        AndroidCatalog: "android_catalog",
+    } as const;
+    export type InstallMode = (typeof InstallMode)[keyof typeof InstallMode];
 }

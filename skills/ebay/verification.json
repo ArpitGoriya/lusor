@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search eBay as a guest for mechanical keyboard, open the Filter and Sort controls, open the first listing, and report its title, price and shipping without buying",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "6.285.0.2"
+    }
+  ]
+}

@@ -2,4 +2,4 @@
 
 import * as Lusor from "../index.js";
 
-export type ScrapeFormat = ("markdown" | "screenshot") | Lusor.ScrapeScreenshotFormat | Lusor.ScrapeJsonFormat;
+export type ScrapeFormat = ("markdown" | "screenshot" | "json") | Lusor.ScrapeScreenshotFormat | Lusor.ScrapeJsonFormat;

@@ -6,8 +6,13 @@ import * as Lusor from "../index.js";
  * One phone action. `type` names it; each takes only its own fields.
  */
 export type DirectAction =
+    | Lusor.DirectTapRef
+    | Lusor.DirectTapText
+    | Lusor.DirectTapDesc
+    | Lusor.DirectTapRes
     | Lusor.DirectTap
-    | Lusor.DirectTapIndex
+    | Lusor.DirectFillRef
+    | Lusor.DirectFillSelector
     | Lusor.DirectSwipe
     | Lusor.DirectTypeText
     | Lusor.DirectKey
@@ -15,4 +20,6 @@ export type DirectAction =
     | Lusor.DirectOpenApp
     | Lusor.DirectStopApp
     | Lusor.DirectWait
-    | Lusor.DirectPlainAction;
+    | Lusor.DirectPlainAction
+    | Lusor.DirectSetClipboard
+    | Lusor.DirectOpenUrl;

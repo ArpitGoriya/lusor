@@ -36,9 +36,10 @@ export interface ScrapeTaskStatus {
     screenshots?: string[] | undefined;
     /**
      * The document's metadata (`ScrapeMetadata`) once the task completed.
-     * A task that did not complete (still running, failed or cancelled)
-     * carries only `concurrencyLimited` and `concurrencyQueueDurationMs`
-     * (`ConcurrencyQueueMetadata`), once it took its phone after waiting
+     * A failed or cancelled task carries `creditsUsed`, what it was
+     * charged (`ScrapeEndedMetadata`). A running task, and a failed or
+     * cancelled one, carries `concurrencyLimited` and
+     * `concurrencyQueueDurationMs` once it took its phone after waiting
      * for it.
      */
     metadata?: ScrapeTaskStatus.Metadata | undefined;
@@ -65,10 +66,11 @@ export namespace ScrapeTaskStatus {
     export type Status = (typeof Status)[keyof typeof Status];
     /**
      * The document's metadata (`ScrapeMetadata`) once the task completed.
-     * A task that did not complete (still running, failed or cancelled)
-     * carries only `concurrencyLimited` and `concurrencyQueueDurationMs`
-     * (`ConcurrencyQueueMetadata`), once it took its phone after waiting
+     * A failed or cancelled task carries `creditsUsed`, what it was
+     * charged (`ScrapeEndedMetadata`). A running task, and a failed or
+     * cancelled one, carries `concurrencyLimited` and
+     * `concurrencyQueueDurationMs` once it took its phone after waiting
      * for it.
      */
-    export type Metadata = Lusor.ScrapeMetadata | Lusor.ConcurrencyQueueMetadata;
+    export type Metadata = Lusor.ScrapeMetadata | Lusor.ScrapeEndedMetadata | Lusor.ConcurrencyQueueMetadata;
 }

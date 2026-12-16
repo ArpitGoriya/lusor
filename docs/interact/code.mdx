@@ -77,10 +77,11 @@ A script that throws fails the turn, and `error` holds its message. A phone refu
 
 ## The `page` handle
 
-Find an element with one of four locators:
+Find an element with one of five locators:
 
 | Locator | Finds |
 | --- | --- |
+| `page.getByRef(ref, seq?)` | An element by its generational snapshot `ref` (`"e0"`, `"@e0"`, `"s1:e0"` or `{ ref, seq }`) from `page.snapshot()`. |
 | `page.getByText(text)` | The words drawn on the screen. |
 | `page.getByLabel(label)` | An accessibility label. On Android, an element's text, or its content description when it shows no text. |
 | `page.getByTestId(id)` | An element id: an Android resource id or an iPhone accessibility identifier. On Android, only the part after the last `/` is compared. |
@@ -92,14 +93,14 @@ A locator has these methods:
 | --- | --- |
 | `tap()`, `click()` | Taps the element. |
 | `longTap({ duration })` | Holds a tap on the element. `duration` is in milliseconds. |
-| `fill(value)` | Types `value` into the element. |
+| `fill(value)` | Replaces text in a text field, or sets a supported slider (for example `"30%"`). |
 | `press(key)` | Presses a key with the element focused. |
 | `textContent()` | Returns the element's text. |
 | `isVisible()` | Returns `true` when the element is on the screen. |
 | `count()` | Returns how many elements match. |
-| `waitFor({ state })` | Waits until the element is `"visible"`, the default, or `"hidden"`. |
+| `waitFor({ state })` | Waits until the element is `"visible"`, the default, or `"hidden"` (or `"detached"`). On a `getByRef` locator, checks visibility once against that snapshot ref, throwing `TimeoutError` if visibility does not match or `StaleRefError` if the ref is stale. |
 | `scrollIntoViewIfNeeded()` | Scrolls until the element is on the screen. See [Scrolling to an element](#scrolling-to-an-element). |
-| `first()`, `nth(i)` | Picks the first match, or the match at index `i` from 0. |
+| `first()`, `nth(i)` | Picks the first match, or the match at 0-based index `i`, on `getByText`, `getByLabel`, and `getByTestId` locators for `text`, `desc`, and `res` selectors. Not supported on `getByRef` or `getByDescription`. |
 
 `tap`, `click`, `longTap`, `fill`, `press`, `waitFor` and `scrollIntoViewIfNeeded` take a `timeout` in milliseconds.
 
@@ -107,12 +108,51 @@ A locator has these methods:
 
 | Method | What it does |
 | --- | --- |
+| `page.snapshot(options?)` | Reads the current screen and returns its snapshot object with monotonic `seq` and `elements` (each with a generational `ref` such as `"e0"`, `"e1"`, ...). On iPhone, pass `{ full: true }` to include the full accessibility tree when an element is missing from the default filtered tree. |
+| `page.tap(target, { timeout }?)` | Taps a snapshot ref such as `"e0"` or `{ ref, seq? }`, a declarative target such as `{ text }`, `{ desc }`, `{ res }`, or `{ describe }`, or `{ x, y }` coordinates. Optional 0-based `index` applies to `{ text }`, `{ desc }`, and `{ res }` selectors, not `{ ref }` or `{ describe }`. |
+| `page.longTap(target, { duration, timeout }?)` | Holds a tap on a snapshot ref or target. `duration` is in milliseconds. |
+| `page.fill(target, value, { timeout }?)` | Focuses a snapshot ref or target and replaces text in a text field, or sets a supported slider (for example `"30%"`). |
 | `page.goto(url, { app, freshLaunch })` | Opens an address the way a start from an address does. `app` names the app that opens a web address. `freshLaunch: true` stops the app and launches it cold first. When the phone cannot stop the app, or the stop fails or is refused, the open backs out as by default. See [Open the app cold](/interact#open-the-app-cold). |
 | `page.goBack()` | Goes back one screen. |
 | `page.keyboard.press(key)` | Presses a key, such as `"Enter"`. |
 | `page.scroll(direction)` | Scrolls half a screen. `direction` is `"up"`, `"down"`, `"left"` or `"right"` and names the content to show, so `"down"` shows lower rows. |
 | `page.swipe({ from: { x, y }, to: { x, y } })` | Swipes between two points on the screen. |
 | `page.waitForTimeout(ms)` | Waits `ms` milliseconds. |
+
+## Snapshot refs and StaleRefError
+
+Call `await page.snapshot()` to inspect the current screen and get its `seq` and per-element `ref` values (`"e0"`, `"e1"`, ...). Pass a ref directly to `page.tap`, `page.longTap`, `page.fill` or `page.getByRef(ref, seq?)`:
+
+```js
+const snap = await page.snapshot();
+const search = snap.elements.find((el) => el.text === "Search settings");
+await page.fill({ ref: search.ref, seq: snap.seq }, "battery");
+await page.keyboard.press("Enter");
+
+const results = await page.snapshot();
+const battery = results.elements.find((el) => el.text === "Battery");
+await page.getByRef(battery.ref, results.seq).tap();
+```
+
+Each `ref` is tied to its snapshot `seq`. Any screen-changing action invalidates earlier refs, so call `await page.snapshot()` again after a tap, fill, scroll or navigation before targeting another ref.
+
+If your script targets a ref from an older or invalidated snapshot, or a ref from an earlier turn after the phone changed, nothing is tapped or typed. The call throws an error whose message starts with `StaleRefError:` and may include fresh screen text rather than a structured snapshot object. Catch it and call `page.snapshot()` for structured recovery inside the same script:
+
+```js
+try {
+  await page.tap({ ref: target.ref, seq: snap.seq });
+} catch (err) {
+  if (String(err?.message ?? "").startsWith("StaleRefError:")) {
+    const fresh = await page.snapshot();
+    const updated = fresh.elements.find((el) => el.text === "Battery");
+    if (updated) await page.tap({ ref: updated.ref, seq: fresh.seq });
+  } else {
+    throw err;
+  }
+}
+```
+
+If a `StaleRefError` is not caught, the turn ends as `failed` and `error` holds the `StaleRefError:` message.
 
 ## Methods and options the runner doesn't know
 

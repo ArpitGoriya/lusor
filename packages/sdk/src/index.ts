@@ -9,5 +9,18 @@ export type { AgentWaitOptions } from "./agent.js";
 export type { ScrapeDocument, ScrapeWaitOptions } from "./scrape.js";
 export type { InteractDirectRequest, InteractRequest, InteractResult } from "./interact.js";
 export type { AgentTurns, Agents, ListedSession, SessionCalls, SessionHandle, SessionSet, StartedTurn } from "./session.js";
-export type { DeviceHandle, DeviceSet, ListedDevice, PhoneCalls, RestartOptions } from "./device.js";
+export type {
+    BrowserOptions,
+    CdpBrowser,
+    CdpBrowserContext,
+    CdpEndpoint,
+    CdpEndpointOptions,
+    CdpPage,
+    DeviceHandle,
+    DeviceSet,
+    ListedDevice,
+    PhoneCalls,
+    PlaywrightModule,
+    RestartOptions,
+} from "./device.js";
 export { LusorClient as default } from "./Client.js";

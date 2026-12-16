@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search Best Buy as a guest for a USB-C cable, check the Filter & Sort drawer, open a product page, and report its title, price and rating without buying",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "26.12.10"
+    }
+  ]
+}

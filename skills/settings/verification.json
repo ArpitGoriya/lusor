@@ -1,0 +1,22 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Settings, go to About phone, and report the device model and Android version without changing any settings",
+      "platform": "android",
+      "device": "Samsung SM-S9310",
+      "os_version": "Android 15",
+      "app_version": "Android 15 Settings"
+    },
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Settings, go to General > About, and report the device model name and iOS version without changing any settings",
+      "platform": "ios",
+      "device": "iPhone 16",
+      "os_version": "iOS 27.0.1",
+      "app_version": "iOS 27.0.1 Settings"
+    }
+  ]
+}

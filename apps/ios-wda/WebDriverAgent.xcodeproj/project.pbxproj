@@ -1,0 +1,2257 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02BFEE1B0BF7B6532A9D1BFD /* XCUIApplicationPlatformServicesProviderDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 63FB001C1E84011C0096E5D8 /* XCUIApplicationPlatformServicesProviderDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		059D8E55BE9C5231DA354B0B /* XCTMessagingRole_TelemetrySending-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 2BA6647ADE7B44F13513065A /* XCTMessagingRole_TelemetrySending-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		05AD9DFEC97A6E9BDF798CDF /* XCUIAlertMonitoring-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = DB5797DE5A0B4E7EE3D166F7 /* XCUIAlertMonitoring-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		07D0D478F000C48B33956E9A /* XCTRunnerDaemonSessionUIAutomationDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = B8A163261EFA440E42CA6AC1 /* XCTRunnerDaemonSessionUIAutomationDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		09C9A6DCF11987546931BE57 /* XCUIResetAuthorizationStatusOfProtectedResourcesInterface-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 9A0B17F41E4461BBD09A2962 /* XCUIResetAuthorizationStatusOfProtectedResourcesInterface-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		0E0413382DF1E15100AF007C /* XCUIElement+FBMinMax.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E0413372DF1E15100AF007C /* XCUIElement+FBMinMax.m */; };
+		0E04133B2DF1E15900AF007C /* XCUIElement+FBMinMax.h in Headers */ = {isa = PBXBuildFile; fileRef = 0E04133A2DF1E15900AF007C /* XCUIElement+FBMinMax.h */; };
+		0EFF39CC188B42E85D258F5A /* XCUIIssueDiagnosticsProviding-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 55B3452AB887CADB7AD757A4 /* XCUIIssueDiagnosticsProviding-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		1357E296233D05240054BDB8 /* XCUIHitPointResult.h in Headers */ = {isa = PBXBuildFile; fileRef = 1357E295233D05240054BDB8 /* XCUIHitPointResult.h */; };
+		13815F6F2328D20400CDAB61 /* FBActiveAppDetectionPoint.h in Headers */ = {isa = PBXBuildFile; fileRef = 13815F6D2328D20400CDAB61 /* FBActiveAppDetectionPoint.h */; };
+		13815F712328D20400CDAB61 /* FBActiveAppDetectionPoint.m in Sources */ = {isa = PBXBuildFile; fileRef = 13815F6E2328D20400CDAB61 /* FBActiveAppDetectionPoint.m */; };
+		13DE7A43287C2A8D003243C6 /* FBXCAccessibilityElement.h in Headers */ = {isa = PBXBuildFile; fileRef = 13DE7A41287C2A8D003243C6 /* FBXCAccessibilityElement.h */; };
+		13DE7A45287C2A8D003243C6 /* FBXCAccessibilityElement.m in Sources */ = {isa = PBXBuildFile; fileRef = 13DE7A42287C2A8D003243C6 /* FBXCAccessibilityElement.m */; };
+		13DE7A49287C4005003243C6 /* FBXCDeviceEvent.h in Headers */ = {isa = PBXBuildFile; fileRef = 13DE7A47287C4005003243C6 /* FBXCDeviceEvent.h */; };
+		13DE7A4B287C4005003243C6 /* FBXCDeviceEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = 13DE7A48287C4005003243C6 /* FBXCDeviceEvent.m */; };
+		13DE7A4F287C46BB003243C6 /* FBXCElementSnapshot.h in Headers */ = {isa = PBXBuildFile; fileRef = 13DE7A4D287C46BB003243C6 /* FBXCElementSnapshot.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		13DE7A51287C46BB003243C6 /* FBXCElementSnapshot.m in Sources */ = {isa = PBXBuildFile; fileRef = 13DE7A4E287C46BB003243C6 /* FBXCElementSnapshot.m */; };
+		13DE7A55287CA1EC003243C6 /* FBXCElementSnapshotWrapper.h in Headers */ = {isa = PBXBuildFile; fileRef = 13DE7A53287CA1EC003243C6 /* FBXCElementSnapshotWrapper.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		13DE7A57287CA1EC003243C6 /* FBXCElementSnapshotWrapper.m in Sources */ = {isa = PBXBuildFile; fileRef = 13DE7A54287CA1EC003243C6 /* FBXCElementSnapshotWrapper.m */; };
+		13DE7A5B287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.h in Headers */ = {isa = PBXBuildFile; fileRef = 13DE7A59287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.h */; };
+		13DE7A5D287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.m in Sources */ = {isa = PBXBuildFile; fileRef = 13DE7A5A287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.m */; };
+		17847B7E3336DD878EC33908 /* XCTMessagingRole_BundleRequesting-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = C928E94CBC13E262D818C28E /* XCTMessagingRole_BundleRequesting-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		1E668A3BF614D719AE5B4450 /* XCTMessagingRole_UIAutomationRunnerEventReporting-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 4951F55904679A17CDFEC186 /* XCTMessagingRole_UIAutomationRunnerEventReporting-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		2238B4FC5C7DCD4B4215444D /* XCTMessagingRole_ProtectedResourceAuthorization-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = CCCBEAE654102DBB1C8C22CD /* XCTMessagingRole_ProtectedResourceAuthorization-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		24BB9F6DBFBCEB5839984180 /* XCTElementSnapshotProvider-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = EC8B17452E38AA1AE03AE251 /* XCTElementSnapshotProvider-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		2B9D1292546083ACA2E34DB4 /* XCTCapabilitiesProviding-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 8B069904A4086E12556F1FAB /* XCTCapabilitiesProviding-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		2CCF4079978C3B3EF92B17A8 /* LusorDenylistGate.m in Sources */ = {isa = PBXBuildFile; fileRef = 8BB647768A906BEAB550D840 /* LusorDenylistGate.m */; };
+		2F75D210958556EFE6DEBB53 /* _XCTMessaging_VoidProtocol-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 059F291E7D13B17580B4AD43 /* _XCTMessaging_VoidProtocol-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		317B37A91569F67DE9B2EACD /* XCTMessagingRole_SignpostRequesting-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 4E2F683D8A6C6EAAEC8B080A /* XCTMessagingRole_SignpostRequesting-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		33114F7BD00543F50F3BA4C8 /* XCTMessagingRole_SystemConfiguration-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = EA24F4BE52B2520874E09BEF /* XCTMessagingRole_SystemConfiguration-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		35C087E005C82F9642F8A76C /* XCUIDeviceDelayedAttachmentTransferSupportInterface-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C19CEEEC9858A106061D1F8 /* XCUIDeviceDelayedAttachmentTransferSupportInterface-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		36635A59A5AEDDEFC2FC01E3 /* XCUIXcodeApplicationManaging-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 30ABCB5051B826025F77E360 /* XCUIXcodeApplicationManaging-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		39C749ACB6821FCC90F98B72 /* LusorDenylistFFI.h in Headers */ = {isa = PBXBuildFile; fileRef = E15F4688991611F3332964CF /* LusorDenylistFFI.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		3ADE45D1978CE2BF5B9B688A /* LusorGestureSynthesizer.m in Sources */ = {isa = PBXBuildFile; fileRef = F453430CB9D2DFC5623CD1C3 /* LusorGestureSynthesizer.m */; };
+		45857453287A5CCEEFDCEE02 /* XCUIRemoteAccessibilityInterface-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 3DD2F42015E89D253EA57F63 /* XCUIRemoteAccessibilityInterface-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		46D6479081716B1B744FEC04 /* LusorDenylistGate.h in Headers */ = {isa = PBXBuildFile; fileRef = CEF0467B9C65A99839E0A253 /* LusorDenylistGate.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		528747420DE2B33940204B98 /* XCTMemoryCheckerDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 8EEB78C32D7E6DD6E4EBCD26 /* XCTMemoryCheckerDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		5D8922D8CA1104F424884038 /* XCTMessagingRole_ForcePressureSupportQuerying-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = AA2351C66A4616534FB81AE4 /* XCTMessagingRole_ForcePressureSupportQuerying-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		5E6CDEC88D7F31EEDA3B11FC /* XCUIEventRecording-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = B38AC76FAF9275974F272DE9 /* XCUIEventRecording-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		607749599CC0C5FC6CE07541 /* LusorResponsePayload.m in Sources */ = {isa = PBXBuildFile; fileRef = 324E420E94C1849B268537A6 /* LusorResponsePayload.m */; };
+		040294A5C215AC007A04504C /* LusorSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 40F34BB36311519EB1DDB876 /* LusorSettings.m */; };
+		61200BFA4A2ABBE0A9AF82FD /* XCUIApplicationMonitor-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 100F88CC697C688B7444D5BB /* XCUIApplicationMonitor-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		621D40459C5780A1721B2C55 /* LusorAgentConfiguration.m in Sources */ = {isa = PBXBuildFile; fileRef = 6A824C179328797C76C8315E /* LusorAgentConfiguration.m */; };
+		63CCF91221ECE4C700E94ABD /* FBImageProcessor.h in Headers */ = {isa = PBXBuildFile; fileRef = 63CCF91021ECE4C700E94ABD /* FBImageProcessor.h */; };
+		63CCF91321ECE4C700E94ABD /* FBImageProcessor.m in Sources */ = {isa = PBXBuildFile; fileRef = 63CCF91121ECE4C700E94ABD /* FBImageProcessor.m */; };
+		648C10AB22AAAD9C00B81B9A /* UIKeyboardImpl.h in Headers */ = {isa = PBXBuildFile; fileRef = 648C10AA22AAAD9C00B81B9A /* UIKeyboardImpl.h */; };
+		648C10AF22AAAE4000B81B9A /* TIPreferencesController.h in Headers */ = {isa = PBXBuildFile; fileRef = 648C10AE22AAAE4000B81B9A /* TIPreferencesController.h */; };
+		6496A5D9230D6EB30087F8CB /* AXSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 6496A5D8230D6EB30087F8CB /* AXSettings.h */; };
+		653D97915AD965AFFB133093 /* XCTIssueHandling-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = CD4DA0D55FD20614EDA82368 /* XCTIssueHandling-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		65EF44698BC7D1174FB8A3DA /* LusorStateBuilder.h in Headers */ = {isa = PBXBuildFile; fileRef = F52248F3AFCD027A8790D01C /* LusorStateBuilder.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		66030D36126676CD334588B3 /* XCUIApplicationProcessTracker-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 3238E68F292452D8234153F1 /* XCUIApplicationProcessTracker-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		668B1D9AFF85F0538E738675 /* XCUIElementAttributesPrivate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 8EF5BE504321321FB9320C43 /* XCUIElementAttributesPrivate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		68AD4246B4AF49AD0397A595 /* LusorDenylistFFI.m in Sources */ = {isa = PBXBuildFile; fileRef = 2BFD4BB59CDEFE1EB1028974 /* LusorDenylistFFI.m */; };
+		6B68382176E9918AF3110710 /* XCTMacCatalystStatusProviding-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 42D2B5A0C490D9698C2A87A9 /* XCTMacCatalystStatusProviding-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		6E9672EC1A999619AED1EF4D /* XCTSourceCodeContext.h in Headers */ = {isa = PBXBuildFile; fileRef = 530D925D1492C4DF826B46BB /* XCTSourceCodeContext.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		7119097C2152580600BA3C7E /* XCUIScreen.h in Headers */ = {isa = PBXBuildFile; fileRef = 7119097B2152580600BA3C7E /* XCUIScreen.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		711CD03425ED1106001C01D2 /* XCUIScreenDataSource-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 711CD03325ED1106001C01D2 /* XCUIScreenDataSource-Protocol.h */; };
+		713C6DCF1DDC772A00285B92 /* FBElementUtils.h in Headers */ = {isa = PBXBuildFile; fileRef = 713C6DCD1DDC772A00285B92 /* FBElementUtils.h */; };
+		713C6DD01DDC772A00285B92 /* FBElementUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 713C6DCE1DDC772A00285B92 /* FBElementUtils.m */; };
+		714E14B829805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.h in Headers */ = {isa = PBXBuildFile; fileRef = 714E14B629805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.h */; };
+		714E14BA29805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.m in Sources */ = {isa = PBXBuildFile; fileRef = 714E14B729805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.m */; };
+		7150348721A6DAD600A0F4BA /* FBImageUtils.h in Headers */ = {isa = PBXBuildFile; fileRef = 7150348521A6DAD600A0F4BA /* FBImageUtils.h */; };
+		7150348821A6DAD600A0F4BA /* FBImageUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 7150348621A6DAD600A0F4BA /* FBImageUtils.m */; };
+		7155B40E224D5A850042A993 /* libAccessibility.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 716C9343224D53DF004B8542 /* libAccessibility.tbd */; };
+		7155B424224D5BA10042A993 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7155B423224D5B980042A993 /* XCTest.framework */; };
+		7157B291221DADD2001C348C /* FBXCAXClientProxy.h in Headers */ = {isa = PBXBuildFile; fileRef = 7157B28F221DADD2001C348C /* FBXCAXClientProxy.h */; };
+		7157B292221DADD2001C348C /* FBXCAXClientProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = 7157B290221DADD2001C348C /* FBXCAXClientProxy.m */; };
+		715A84CF2DD92AD3007134CC /* FBElementHelpers.m in Sources */ = {isa = PBXBuildFile; fileRef = 715A84CE2DD92AD3007134CC /* FBElementHelpers.m */; };
+		715A84D02DD92AD3007134CC /* FBElementHelpers.h in Headers */ = {isa = PBXBuildFile; fileRef = 715A84CD2DD92AD3007134CC /* FBElementHelpers.h */; };
+		716C9DFA27315D21005AD475 /* FBReflectionUtils.h in Headers */ = {isa = PBXBuildFile; fileRef = 716C9DF827315D21005AD475 /* FBReflectionUtils.h */; };
+		716C9DFC27315D21005AD475 /* FBReflectionUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 716C9DF927315D21005AD475 /* FBReflectionUtils.m */; };
+		716C9E0027315EFF005AD475 /* XCUIApplication+FBUIInterruptions.h in Headers */ = {isa = PBXBuildFile; fileRef = 716C9DFE27315EFF005AD475 /* XCUIApplication+FBUIInterruptions.h */; };
+		716C9E0227315EFF005AD475 /* XCUIApplication+FBUIInterruptions.m in Sources */ = {isa = PBXBuildFile; fileRef = 716C9DFF27315EFF005AD475 /* XCUIApplication+FBUIInterruptions.m */; };
+		716F0DA12A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.h in Headers */ = {isa = PBXBuildFile; fileRef = 716F0D9F2A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.h */; };
+		716F0DA32A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.m in Sources */ = {isa = PBXBuildFile; fileRef = 716F0DA02A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.m */; };
+		718226CC2587443700661B83 /* GCDAsyncSocket.h in Headers */ = {isa = PBXBuildFile; fileRef = 718226C72587443600661B83 /* GCDAsyncSocket.h */; };
+		718226CE2587443700661B83 /* GCDAsyncSocket.m in Sources */ = {isa = PBXBuildFile; fileRef = 718226C82587443600661B83 /* GCDAsyncSocket.m */; };
+		7182A87F3CAA27F71B624AD2 /* XCTRunnerAutomationSession-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 01AF8E73DD47455B4854E470 /* XCTRunnerAutomationSession-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		71930C4220662E1F00D3AFEC /* FBPasteboard.h in Headers */ = {isa = PBXBuildFile; fileRef = 71930C4020662E1F00D3AFEC /* FBPasteboard.h */; };
+		71930C4320662E1F00D3AFEC /* FBPasteboard.m in Sources */ = {isa = PBXBuildFile; fileRef = 71930C4120662E1F00D3AFEC /* FBPasteboard.m */; };
+		71A5C67329A4F39600421C37 /* XCTIssue+FBPatcher.h in Headers */ = {isa = PBXBuildFile; fileRef = 71A5C67129A4F39600421C37 /* XCTIssue+FBPatcher.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		71A5C67529A4F39600421C37 /* XCTIssue+FBPatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 71A5C67229A4F39600421C37 /* XCTIssue+FBPatcher.m */; };
+		71AE3CF92D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.h in Headers */ = {isa = PBXBuildFile; fileRef = 71AE3CF52D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.h */; };
+		71AE3CFA2D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.m in Sources */ = {isa = PBXBuildFile; fileRef = 71AE3CF62D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.m */; };
+		71B155DA23070ECF00646AFB /* FBHTTPStatusCodes.h in Headers */ = {isa = PBXBuildFile; fileRef = 71B155D923070ECF00646AFB /* FBHTTPStatusCodes.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		71B155DC230711E900646AFB /* FBCommandStatus.m in Sources */ = {isa = PBXBuildFile; fileRef = 71B155DB230711E900646AFB /* FBCommandStatus.m */; };
+		71B49EC71ED1A58100D51AD6 /* XCUIElement+FBUID.h in Headers */ = {isa = PBXBuildFile; fileRef = 71B49EC51ED1A58100D51AD6 /* XCUIElement+FBUID.h */; };
+		71B49EC81ED1A58100D51AD6 /* XCUIElement+FBUID.m in Sources */ = {isa = PBXBuildFile; fileRef = 71B49EC61ED1A58100D51AD6 /* XCUIElement+FBUID.m */; };
+		71C8E55125399A6B008572C1 /* XCUIApplication+FBQuiescence.h in Headers */ = {isa = PBXBuildFile; fileRef = 71C8E54F25399A6B008572C1 /* XCUIApplication+FBQuiescence.h */; };
+		71C8E55325399A6B008572C1 /* XCUIApplication+FBQuiescence.m in Sources */ = {isa = PBXBuildFile; fileRef = 71C8E55025399A6B008572C1 /* XCUIApplication+FBQuiescence.m */; };
+		71C9EAAC25E8415A00470CD8 /* FBScreenshot.h in Headers */ = {isa = PBXBuildFile; fileRef = 71C9EAAA25E8415A00470CD8 /* FBScreenshot.h */; };
+		71C9EAAE25E8415A00470CD8 /* FBScreenshot.m in Sources */ = {isa = PBXBuildFile; fileRef = 71C9EAAB25E8415A00470CD8 /* FBScreenshot.m */; };
+		71D04DC825356C43008A052C /* XCUIElement+FBCaching.h in Headers */ = {isa = PBXBuildFile; fileRef = 71D04DC625356C43008A052C /* XCUIElement+FBCaching.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		71D04DCA25356C43008A052C /* XCUIElement+FBCaching.m in Sources */ = {isa = PBXBuildFile; fileRef = 71D04DC725356C43008A052C /* XCUIElement+FBCaching.m */; };
+		71D3B3D5267FC7260076473D /* XCUIElement+FBResolve.h in Headers */ = {isa = PBXBuildFile; fileRef = 71D3B3D3267FC7260076473D /* XCUIElement+FBResolve.h */; };
+		71D3B3D7267FC7260076473D /* XCUIElement+FBResolve.m in Sources */ = {isa = PBXBuildFile; fileRef = 71D3B3D4267FC7260076473D /* XCUIElement+FBResolve.m */; };
+		71D475C22538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.h in Headers */ = {isa = PBXBuildFile; fileRef = 71D475C02538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.h */; };
+		71D475C42538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.m in Sources */ = {isa = PBXBuildFile; fileRef = 71D475C12538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.m */; };
+		71E75E6D254824230099FC87 /* XCUIElementQuery+FBHelpers.h in Headers */ = {isa = PBXBuildFile; fileRef = 71E75E6B254824230099FC87 /* XCUIElementQuery+FBHelpers.h */; };
+		71E75E6F254824230099FC87 /* XCUIElementQuery+FBHelpers.m in Sources */ = {isa = PBXBuildFile; fileRef = 71E75E6C254824230099FC87 /* XCUIElementQuery+FBHelpers.m */; };
+		71F3E7D425417FF400E0C22B /* FBSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 71F3E7D225417FF400E0C22B /* FBSettings.h */; };
+		71F3E7D625417FF400E0C22B /* FBSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 71F3E7D325417FF400E0C22B /* FBSettings.m */; };
+		71F5BE4F252F14EB00EE9EBA /* FBExceptions.h in Headers */ = {isa = PBXBuildFile; fileRef = 71F5BE4D252F14EB00EE9EBA /* FBExceptions.h */; };
+		71F5BE51252F14EB00EE9EBA /* FBExceptions.m in Sources */ = {isa = PBXBuildFile; fileRef = 71F5BE4E252F14EB00EE9EBA /* FBExceptions.m */; };
+		75C826873B52331693682180 /* XCTIssue.h in Headers */ = {isa = PBXBuildFile; fileRef = ACB055BCA9CCEAB3DECD1A74 /* XCTIssue.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		7A2822942A7A435177674385 /* XCTMessagingRole_SiriAutomation-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = FCD1815F2BF21CA0936B04E1 /* XCTMessagingRole_SiriAutomation-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		7AF7867A7C01AD420A4B8006 /* XCUIAXNotificationHandling-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = EA96C2FEDE73CB5148BA4949 /* XCUIAXNotificationHandling-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		7B915C6285B9E84989FCB3D9 /* XCTMessagingRole_ScreenRecording-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = F0D85EFE3ACAC48EEE0F8348 /* XCTMessagingRole_ScreenRecording-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		7E8A58D4008272867717EC09 /* XCUIElementEventTarget-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 0DC62BF635704E9C72AF533E /* XCUIElementEventTarget-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		8CB293E6451EB1A6D1240BAA /* XCTElementSetTransformer-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 1BA7DD8C206D694B007C7C26 /* XCTElementSetTransformer-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		914D7116A5BF672ACC7F1CE6 /* XCUIInterruptionMonitoring-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 44019CB45CF491B5FDAB8213 /* XCUIInterruptionMonitoring-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		9BA84EFA8B38F6C71FACF811 /* LusorGestureSynthesizer.h in Headers */ = {isa = PBXBuildFile; fileRef = D3494AA281CDFDC35A131A30 /* LusorGestureSynthesizer.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		9D806BE84EDEFF2B9BC6F729 /* XCTCapabilities.h in Headers */ = {isa = PBXBuildFile; fileRef = DB5400B170F08C71779CCD0E /* XCTCapabilities.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		A14687C1A2FC70A2356B7839 /* XCUIApplicationImplReporter-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 221BC403F42F61DDB1F11DD0 /* XCUIApplicationImplReporter-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		A1B2C3D4E5F600000000001B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001A /* Assets.xcassets */; };
+		A1CB92379D590821A4D15953 /* XCUIRemoteDeviceRunner-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = F2034DFA5DEC7D26F32590EF /* XCUIRemoteDeviceRunner-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		AD35D06C1CF1C35500870A75 /* WebDriverAgentLib.framework in Copy frameworks */ = {isa = PBXBuildFile; fileRef = EE158A991CBD452B00A3E3F0 /* WebDriverAgentLib.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		AD6C26981CF2481700F8B5FF /* XCUIDevice+FBHelpers.h in Headers */ = {isa = PBXBuildFile; fileRef = AD6C26961CF2481700F8B5FF /* XCUIDevice+FBHelpers.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		AD6C26991CF2481700F8B5FF /* XCUIDevice+FBHelpers.m in Sources */ = {isa = PBXBuildFile; fileRef = AD6C26971CF2481700F8B5FF /* XCUIDevice+FBHelpers.m */; };
+		AD6C269C1CF2494200F8B5FF /* XCUIApplication+FBHelpers.h in Headers */ = {isa = PBXBuildFile; fileRef = AD6C269A1CF2494200F8B5FF /* XCUIApplication+FBHelpers.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		AD6C269D1CF2494200F8B5FF /* XCUIApplication+FBHelpers.m in Sources */ = {isa = PBXBuildFile; fileRef = AD6C269B1CF2494200F8B5FF /* XCUIApplication+FBHelpers.m */; };
+		AD76723D1D6B7CC000610457 /* XCUIElement+FBTyping.h in Headers */ = {isa = PBXBuildFile; fileRef = AD76723B1D6B7CC000610457 /* XCUIElement+FBTyping.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		AD76723E1D6B7CC000610457 /* XCUIElement+FBTyping.m in Sources */ = {isa = PBXBuildFile; fileRef = AD76723C1D6B7CC000610457 /* XCUIElement+FBTyping.m */; };
+		B316351C2DDF0CF5007D9317 /* FBAccessibilityTraits.m in Sources */ = {isa = PBXBuildFile; fileRef = B316351B2DDF0CF5007D9317 /* FBAccessibilityTraits.m */; };
+		B31635202DDF0D0B007D9317 /* FBAccessibilityTraits.h in Headers */ = {isa = PBXBuildFile; fileRef = B316351E2DDF0D0B007D9317 /* FBAccessibilityTraits.h */; };
+		B6AB97EF303CCF15017EB07A /* XCUIApplicationProcessDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 43FCB89739438814F43BCA24 /* XCUIApplicationProcessDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		BBB48B112970D60C5DBF4A79 /* XCUIElementTypeQueryProvider_Private-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = AF208CBAC82CDFF8B6F88867 /* XCUIElementTypeQueryProvider_Private-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		BE63FC311D9DD0A98874568B /* XCUIApplicationManaging-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 00834B3220005AD5A5ABEF7C /* XCUIApplicationManaging-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C07F140AF96143A0A5CAA2B0 /* XCTestCaseDiscoveryUIAutomationDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = E29888B75A756D1CCD21604C /* XCTestCaseDiscoveryUIAutomationDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C1414C29C836902466C4D6DB /* XCTestCastMethodNamesUIAutomationDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = A80A1C12FA9899367D316E8C /* XCTestCastMethodNamesUIAutomationDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C3E6942879518EC529341A25 /* XCTRemoteSignpostListenerProxy-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 8E47AA1A44A4A3C6EDCB6804 /* XCTRemoteSignpostListenerProxy-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C3FAD491D46BA2655FDD5861 /* XCUIDeviceAutomationModeInterface-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 5CF2F53B94CC13C628FC7760 /* XCUIDeviceAutomationModeInterface-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C47007FD2047EBF580060870 /* XCTMessagingChannel_RunnerToDaemon-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = A2793FE9DE63C687BB6E2D37 /* XCTMessagingChannel_RunnerToDaemon-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C6D271F7B0C019C71E4C44FB /* XCTMessagingRole_EventSynthesis-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 2E2F8B9A21359AC98424DDE0 /* XCTMessagingRole_EventSynthesis-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C6E2082385DCBBF0D9E5F1DC /* XCTMessagingRole_CapabilityExchange-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 62A682C55077710D1D90ABC3 /* XCTMessagingRole_CapabilityExchange-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C8350994D5FE05F8BE659171 /* XCTSignpostListener-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 6F9351F7A43851CA5DFF47CD /* XCTSignpostListener-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C95A47089F89DF9BA2B98C49 /* LusorResponsePayload.h in Headers */ = {isa = PBXBuildFile; fileRef = E0C04F3DB9389043E49356F1 /* LusorResponsePayload.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		F8CB3F1AC2C3A0979F596ED7 /* LusorSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = E7624F7E78BD3665A4AA139D /* LusorSettings.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		D1684BCE92A228DF852FF19A /* LusorCompressedTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 04744D51BFDEC54FD8E70F8F /* LusorCompressedTree.m */; };
+		D234E390A449065FA22F28EF /* XCUIAccessibilityInterface-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = D47DD8BF27FE639742EA2E3E /* XCUIAccessibilityInterface-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		DE5F4B1B917609944E4E35B4 /* LusorCompressedTree.h in Headers */ = {isa = PBXBuildFile; fileRef = 8AA3417694D744109710F46C /* LusorCompressedTree.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		DF0FF8388E4C4CFDD1746BF7 /* XCTRunnerIDESessionDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 8A5EC96F8F1C3888B9E24FAA /* XCTRunnerIDESessionDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		E1F9DBCDED4574CBF53450BE /* XCUIApplicationAutomationSessionProviding-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 603D97F0F9A5B9D4E6442BF2 /* XCUIApplicationAutomationSessionProviding-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		E444DC67249131890060D7EB /* HTTPDataResponse.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC5B249131880060D7EB /* HTTPDataResponse.m */; };
+		E444DC6C249131890060D7EB /* HTTPDataResponse.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC60249131890060D7EB /* HTTPDataResponse.h */; };
+		E444DC81249131B10060D7EB /* DDRange.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC7B249131B00060D7EB /* DDRange.h */; };
+		E444DC83249131B10060D7EB /* DDNumber.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC7D249131B00060D7EB /* DDNumber.h */; };
+		E444DC84249131B10060D7EB /* DDRange.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC7E249131B00060D7EB /* DDRange.m */; };
+		E444DC85249131B10060D7EB /* DDNumber.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC7F249131B00060D7EB /* DDNumber.m */; };
+		E444DC93249131D40060D7EB /* HTTPMessage.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC87249131D30060D7EB /* HTTPMessage.h */; };
+		E444DC95249131D40060D7EB /* HTTPConnection.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC89249131D30060D7EB /* HTTPConnection.h */; };
+		E444DC97249131D40060D7EB /* HTTPServer.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC8B249131D30060D7EB /* HTTPServer.h */; };
+		E444DC98249131D40060D7EB /* HTTPConnection.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC8C249131D30060D7EB /* HTTPConnection.m */; };
+		E444DC99249131D40060D7EB /* HTTPLogging.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC8D249131D30060D7EB /* HTTPLogging.h */; };
+		E444DC9B249131D40060D7EB /* HTTPResponse.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DC8F249131D40060D7EB /* HTTPResponse.h */; };
+		E444DC9C249131D40060D7EB /* HTTPServer.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC90249131D40060D7EB /* HTTPServer.m */; };
+		E444DC9D249131D40060D7EB /* HTTPMessage.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC91249131D40060D7EB /* HTTPMessage.m */; };
+		E444DCAB24913C220060D7EB /* HTTPResponseProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DC9F24913C210060D7EB /* HTTPResponseProxy.m */; };
+		E444DCAC24913C220060D7EB /* Route.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DCA024913C210060D7EB /* Route.m */; };
+		E444DCAD24913C220060D7EB /* RouteResponse.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DCA124913C210060D7EB /* RouteResponse.h */; };
+		E444DCAE24913C220060D7EB /* HTTPResponseProxy.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DCA224913C210060D7EB /* HTTPResponseProxy.h */; };
+		E444DCAF24913C220060D7EB /* Route.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DCA324913C210060D7EB /* Route.h */; };
+		E444DCB024913C220060D7EB /* RouteResponse.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DCA424913C210060D7EB /* RouteResponse.m */; };
+		E444DCB124913C220060D7EB /* RoutingConnection.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DCA524913C210060D7EB /* RoutingConnection.h */; };
+		E444DCB224913C220060D7EB /* RoutingConnection.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DCA624913C210060D7EB /* RoutingConnection.m */; };
+		E444DCB324913C220060D7EB /* RoutingHTTPServer.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DCA724913C210060D7EB /* RoutingHTTPServer.h */; };
+		E444DCB424913C220060D7EB /* RoutingHTTPServer.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DCA824913C220060D7EB /* RoutingHTTPServer.m */; };
+		E444DCB524913C220060D7EB /* RouteRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = E444DCA924913C220060D7EB /* RouteRequest.m */; };
+		E444DCB624913C220060D7EB /* RouteRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = E444DCAA24913C220060D7EB /* RouteRequest.h */; };
+		E951C9DC61A9C5B886B758C7 /* XCTSourceCodeLocation.h in Headers */ = {isa = PBXBuildFile; fileRef = 81BB54ECBFB5B7B680BB5D4F /* XCTSourceCodeLocation.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		E974ABEF5CF3E0EF12867E4B /* XCUIApplicationProcessManaging-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 3C710FE3AB9E9C22BD2A9E84 /* XCUIApplicationProcessManaging-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		E9D0AEDEF6071D720A134E36 /* XCTestCaseUIAutomationDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 49D8AC825D239A4A1D834F62 /* XCTestCaseUIAutomationDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE0D1F611EBCDCF7006A3123 /* NSString+FBVisualLength.h in Headers */ = {isa = PBXBuildFile; fileRef = EE0D1F5F1EBCDCF7006A3123 /* NSString+FBVisualLength.h */; };
+		EE0D1F621EBCDCF7006A3123 /* NSString+FBVisualLength.m in Sources */ = {isa = PBXBuildFile; fileRef = EE0D1F601EBCDCF7006A3123 /* NSString+FBVisualLength.m */; };
+		EE158AAE1CBD456F00A3E3F0 /* XCUIElement+FBAccessibility.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7451CAEDF0C008C271F /* XCUIElement+FBAccessibility.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AAF1CBD456F00A3E3F0 /* XCUIElement+FBAccessibility.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7461CAEDF0C008C271F /* XCUIElement+FBAccessibility.m */; };
+		EE158AB01CBD456F00A3E3F0 /* XCUIElement+FBIsVisible.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7471CAEDF0C008C271F /* XCUIElement+FBIsVisible.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AB11CBD456F00A3E3F0 /* XCUIElement+FBIsVisible.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7481CAEDF0C008C271F /* XCUIElement+FBIsVisible.m */; };
+		EE158AB21CBD456F00A3E3F0 /* XCUIElement+FBScrolling.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7491CAEDF0C008C271F /* XCUIElement+FBScrolling.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AB31CBD456F00A3E3F0 /* XCUIElement+FBScrolling.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB74A1CAEDF0C008C271F /* XCUIElement+FBScrolling.m */; };
+		EE158ACC1CBD456F00A3E3F0 /* FBUnknownCommands.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7641CAEDF0C008C271F /* FBUnknownCommands.h */; };
+		EE158ACD1CBD456F00A3E3F0 /* FBUnknownCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7651CAEDF0C008C271F /* FBUnknownCommands.m */; };
+		EE158ACE1CBD456F00A3E3F0 /* FBCommandHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7751CAEDF0C008C271F /* FBCommandHandler.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158ACF1CBD456F00A3E3F0 /* FBCommandStatus.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7761CAEDF0C008C271F /* FBCommandStatus.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AD01CBD456F00A3E3F0 /* FBElement.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7791CAEDF0C008C271F /* FBElement.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AD41CBD456F00A3E3F0 /* FBExceptionHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = EEC088E61CB56DA400B65968 /* FBExceptionHandler.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AD51CBD456F00A3E3F0 /* FBExceptionHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = EEC088E71CB56DA400B65968 /* FBExceptionHandler.m */; };
+		EE158ADA1CBD456F00A3E3F0 /* FBResponseJSONPayload.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7801CAEDF0C008C271F /* FBResponseJSONPayload.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158ADB1CBD456F00A3E3F0 /* FBResponseJSONPayload.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7811CAEDF0C008C271F /* FBResponseJSONPayload.m */; };
+		EE158ADC1CBD456F00A3E3F0 /* FBResponsePayload.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7821CAEDF0C008C271F /* FBResponsePayload.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158ADD1CBD456F00A3E3F0 /* FBResponsePayload.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7831CAEDF0C008C271F /* FBResponsePayload.m */; };
+		EE158ADE1CBD456F00A3E3F0 /* FBRoute.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7841CAEDF0C008C271F /* FBRoute.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158ADF1CBD456F00A3E3F0 /* FBRoute.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7851CAEDF0C008C271F /* FBRoute.m */; };
+		EE158AE01CBD456F00A3E3F0 /* FBRouteRequest-Private.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7861CAEDF0C008C271F /* FBRouteRequest-Private.h */; };
+		EE158AE11CBD456F00A3E3F0 /* FBRouteRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7871CAEDF0C008C271F /* FBRouteRequest.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AE21CBD456F00A3E3F0 /* FBRouteRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7881CAEDF0C008C271F /* FBRouteRequest.m */; };
+		EE158AE61CBD456F00A3E3F0 /* FBWebServer.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB78C1CAEDF0C008C271F /* FBWebServer.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AE71CBD456F00A3E3F0 /* FBWebServer.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB78D1CAEDF0C008C271F /* FBWebServer.m */; };
+		EE158AE81CBD456F00A3E3F0 /* FBElementTypeTransformer.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB78F1CAEDF0C008C271F /* FBElementTypeTransformer.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AE91CBD456F00A3E3F0 /* FBElementTypeTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7901CAEDF0C008C271F /* FBElementTypeTransformer.m */; };
+		EE158AEA1CBD456F00A3E3F0 /* FBRuntimeUtils.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9AB7911CAEDF0C008C271F /* FBRuntimeUtils.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE158AEB1CBD456F00A3E3F0 /* FBRuntimeUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7921CAEDF0C008C271F /* FBRuntimeUtils.m */; };
+		EE158B5A1CBD462100A3E3F0 /* WebDriverAgentLib.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE158A991CBD452B00A3E3F0 /* WebDriverAgentLib.framework */; };
+		EE158B5F1CBD47A000A3E3F0 /* WebDriverAgentLib.h in Headers */ = {isa = PBXBuildFile; fileRef = EE158B5E1CBD47A000A3E3F0 /* WebDriverAgentLib.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE18883A1DA661C400307AA8 /* FBMathUtils.h in Headers */ = {isa = PBXBuildFile; fileRef = EE1888381DA661C400307AA8 /* FBMathUtils.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE18883B1DA661C400307AA8 /* FBMathUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = EE1888391DA661C400307AA8 /* FBMathUtils.m */; };
+		EE35AD151E3B77D600A02D78 /* CDStructures.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACA41E3B77D600A02D78 /* CDStructures.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD291E3B77D600A02D78 /* XCAXClient_iOS.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACB81E3B77D600A02D78 /* XCAXClient_iOS.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD2A1E3B77D600A02D78 /* XCDebugLogDelegate-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACB91E3B77D600A02D78 /* XCDebugLogDelegate-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD331E3B77D600A02D78 /* XCPointerEvent.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACC21E3B77D600A02D78 /* XCPointerEvent.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD341E3B77D600A02D78 /* XCPointerEventPath.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACC31E3B77D600A02D78 /* XCPointerEventPath.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD3A1E3B77D600A02D78 /* XCSynthesizedEventRecord.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACC91E3B77D600A02D78 /* XCSynthesizedEventRecord.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD401E3B77D600A02D78 /* XCTest.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACCF1E3B77D600A02D78 /* XCTest.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD411E3B77D600A02D78 /* XCTestCase.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACD01E3B77D600A02D78 /* XCTestCase.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD441E3B77D600A02D78 /* XCTestConfiguration.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACD31E3B77D600A02D78 /* XCTestConfiguration.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD471E3B77D600A02D78 /* XCTestDriver.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACD61E3B77D600A02D78 /* XCTestDriver.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD5D1E3B77D600A02D78 /* XCTNSPredicateExpectationObject-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACEC1E3B77D600A02D78 /* XCTNSPredicateExpectationObject-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD601E3B77D600A02D78 /* XCTRunnerDaemonSession.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACEF1E3B77D600A02D78 /* XCTRunnerDaemonSession.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD6A1E3B77D600A02D78 /* XCUIApplication.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACF91E3B77D600A02D78 /* XCUIApplication.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD6B1E3B77D600A02D78 /* XCUIApplicationImpl.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACFA1E3B77D600A02D78 /* XCUIApplicationImpl.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD6C1E3B77D600A02D78 /* XCUIApplicationProcess.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACFB1E3B77D600A02D78 /* XCUIApplicationProcess.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD6D1E3B77D600A02D78 /* XCUICoordinate.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACFC1E3B77D600A02D78 /* XCUICoordinate.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD6E1E3B77D600A02D78 /* XCUIDevice.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACFD1E3B77D600A02D78 /* XCUIDevice.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD6F1E3B77D600A02D78 /* XCUIElement.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35ACFE1E3B77D600A02D78 /* XCUIElement.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD731E3B77D600A02D78 /* XCUIElementQuery.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35AD021E3B77D600A02D78 /* XCUIElementQuery.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE35AD7B1E3B80C000A02D78 /* FBXCTestDaemonsProxy.h in Headers */ = {isa = PBXBuildFile; fileRef = EE35AD791E3B80C000A02D78 /* FBXCTestDaemonsProxy.h */; };
+		EE35AD7C1E3B80C000A02D78 /* FBXCTestDaemonsProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = EE35AD7A1E3B80C000A02D78 /* FBXCTestDaemonsProxy.m */; };
+		EE3A18621CDE618F00DE4205 /* FBErrorBuilder.h in Headers */ = {isa = PBXBuildFile; fileRef = EE3A18601CDE618F00DE4205 /* FBErrorBuilder.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE3A18631CDE618F00DE4205 /* FBErrorBuilder.m in Sources */ = {isa = PBXBuildFile; fileRef = EE3A18611CDE618F00DE4205 /* FBErrorBuilder.m */; };
+		EE3A18661CDE734B00DE4205 /* FBKeyboard.h in Headers */ = {isa = PBXBuildFile; fileRef = EE3A18641CDE734B00DE4205 /* FBKeyboard.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE3A18671CDE734B00DE4205 /* FBKeyboard.m in Sources */ = {isa = PBXBuildFile; fileRef = EE3A18651CDE734B00DE4205 /* FBKeyboard.m */; };
+		EE5A24421F136D360078B1D9 /* FBXCodeCompatibility.m in Sources */ = {isa = PBXBuildFile; fileRef = EE5A24411F136C8D0078B1D9 /* FBXCodeCompatibility.m */; };
+		EE6A893A1D0B38640083E92B /* FBFailureProofTestCase.h in Headers */ = {isa = PBXBuildFile; fileRef = EE6A89381D0B38640083E92B /* FBFailureProofTestCase.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE6A893B1D0B38640083E92B /* FBFailureProofTestCase.m in Sources */ = {isa = PBXBuildFile; fileRef = EE6A89391D0B38640083E92B /* FBFailureProofTestCase.m */; };
+		EE6B64FD1D0F86EF00E85F5D /* XCTestPrivateSymbols.h in Headers */ = {isa = PBXBuildFile; fileRef = EE6B64FB1D0F86EF00E85F5D /* XCTestPrivateSymbols.h */; };
+		EE6B64FE1D0F86EF00E85F5D /* XCTestPrivateSymbols.m in Sources */ = {isa = PBXBuildFile; fileRef = EE6B64FC1D0F86EF00E85F5D /* XCTestPrivateSymbols.m */; };
+		EE7E271C1D06C69F001BEC7B /* FBDebugLogDelegateDecorator.h in Headers */ = {isa = PBXBuildFile; fileRef = EE7E27181D06C69F001BEC7B /* FBDebugLogDelegateDecorator.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE7E271D1D06C69F001BEC7B /* FBDebugLogDelegateDecorator.m in Sources */ = {isa = PBXBuildFile; fileRef = EE7E27191D06C69F001BEC7B /* FBDebugLogDelegateDecorator.m */; };
+		EE9AB8011CAEE048008C271F /* UITestingUITests.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB7FD1CAEE048008C271F /* UITestingUITests.m */; };
+		EE9B76A61CF7A43900275851 /* FBConfiguration.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9B76A11CF7A43900275851 /* FBConfiguration.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE9B76A71CF7A43900275851 /* FBConfiguration.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9B76A21CF7A43900275851 /* FBConfiguration.m */; };
+		EE9B76A81CF7A43900275851 /* FBLogger.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9B76A31CF7A43900275851 /* FBLogger.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EE9B76A91CF7A43900275851 /* FBLogger.m in Sources */ = {isa = PBXBuildFile; fileRef = EE9B76A41CF7A43900275851 /* FBLogger.m */; };
+		EE9B76AA1CF7A43900275851 /* FBMacros.h in Headers */ = {isa = PBXBuildFile; fileRef = EE9B76A51CF7A43900275851 /* FBMacros.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EEE376451D59F81400ED88DD /* XCUIElement+FBUtilities.h in Headers */ = {isa = PBXBuildFile; fileRef = EEE3763F1D59F81400ED88DD /* XCUIElement+FBUtilities.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EEE376461D59F81400ED88DD /* XCUIElement+FBUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = EEE376401D59F81400ED88DD /* XCUIElement+FBUtilities.m */; };
+		EEE376491D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.h in Headers */ = {isa = PBXBuildFile; fileRef = EEE376471D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EEE3764A1D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.m in Sources */ = {isa = PBXBuildFile; fileRef = EEE376481D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.m */; };
+		EEE9B4721CD02B88009D2030 /* FBRunLoopSpinner.h in Headers */ = {isa = PBXBuildFile; fileRef = EEE9B4701CD02B88009D2030 /* FBRunLoopSpinner.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		EEE9B4731CD02B88009D2030 /* FBRunLoopSpinner.m in Sources */ = {isa = PBXBuildFile; fileRef = EEE9B4711CD02B88009D2030 /* FBRunLoopSpinner.m */; };
+		F044875736461509BDFC72B9 /* XCTMessagingRole_HIDEventRecording-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 94D7F0C1E30FBDB5D2583908 /* XCTMessagingRole_HIDEventRecording-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		F1B24731A475074B7F93EABC /* LusorAgentConfiguration.h in Headers */ = {isa = PBXBuildFile; fileRef = 205442168E5818BE4D9421D7 /* LusorAgentConfiguration.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		F49E5675DB57AA9F67C662E2 /* XCTElementSnapshotAttributeDataSource-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 38E3FC945B8BF6F6AFD73EE7 /* XCTElementSnapshotAttributeDataSource-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		F59CD6D42EF16E5E00F91287 /* XCUIElement+FBCustomActions.h in Headers */ = {isa = PBXBuildFile; fileRef = F59CD6D22EF16E5E00F91287 /* XCUIElement+FBCustomActions.h */; };
+		F59CD6D52EF16E5E00F91287 /* XCUIElement+FBCustomActions.m in Sources */ = {isa = PBXBuildFile; fileRef = F59CD6D32EF16E5E00F91287 /* XCUIElement+FBCustomActions.m */; };
+		F78C4DC78B5F10E6D694C6C8 /* LusorStateBuilder.m in Sources */ = {isa = PBXBuildFile; fileRef = 847D4372AC1A82329F256067 /* LusorStateBuilder.m */; };
+		F96243A3A6A879B1E8BD73D1 /* LusorAgentCommands.h in Headers */ = {isa = PBXBuildFile; fileRef = 7C7E428C826F76935DAF7CD6 /* LusorAgentCommands.h */; settings = {ATTRIBUTES = (Project, ); }; };
+		FB0040C2ABFA9B15B6812AF7 /* LusorAgentCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = 9E7D4F94AB1924D37E85F04F /* LusorAgentCommands.m */; };
+		FBCAFE000000000000000005 /* LusorBroadcastCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = FBCAFE000000000000000004 /* LusorBroadcastCommands.m */; };
+		FBCAFE000000000000005103 /* LusorBroadcastSampleHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = FBCAFE000000000000005102 /* LusorBroadcastSampleHandler.m */; };
+		FBCAFE000000000000005325 /* LusorBroadcastController.m in Sources */ = {isa = PBXBuildFile; fileRef = FBCAFE000000000000005321 /* LusorBroadcastController.m */; };
+		FBCAFE000000000000005333 /* LusorCaptureSession.m in Sources */ = {isa = PBXBuildFile; fileRef = FBCAFE000000000000005332 /* LusorCaptureSession.m */; };
+		FBCAFE000000000000005337 /* LusorScreenshotSource.m in Sources */ = {isa = PBXBuildFile; fileRef = FBCAFE000000000000005336 /* LusorScreenshotSource.m */; };
+		FBCAFE000000000000005345 /* LusorScreenshotStreamCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = FBCAFE000000000000005344 /* LusorScreenshotStreamCommands.m */; };
+		FC607DB5132FEF425237267B /* XCTMessagingRole_MemoryTesting-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 13D863EAE7F6F8B7E42D99B9 /* XCTMessagingRole_MemoryTesting-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		FDCF9A86C0531A1240ADAD4D /* XCTMessagingRole_UserPresence-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 036CD60C5DFA1644E3D51289 /* XCTMessagingRole_UserPresence-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		FEC3A97A4929115A192F947A /* XCUIDeviceEventAndStateInterface-Protocol.h in Headers */ = {isa = PBXBuildFile; fileRef = 003AAAB9CB5FB38E45E05F6F /* XCUIDeviceEventAndStateInterface-Protocol.h */; settings = {ATTRIBUTES = (Public, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AD8D96F01D3C12960061268E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE158A981CBD452B00A3E3F0;
+			remoteInfo = WebDriverAgentLib;
+		};
+		EE158B5B1CBD462500A3E3F0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE158A981CBD452B00A3E3F0;
+			remoteInfo = WebDriverAgentLib;
+		};
+		EE2202051ECC612200A29571 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE158A981CBD452B00A3E3F0;
+			remoteInfo = WebDriverAgentLib;
+		};
+		EE2202071ECC612200A29571 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE9B75D31CF7956C00275851;
+			remoteInfo = Eval;
+		};
+		EE5095DF1EBCC9090028E2FE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE158A981CBD452B00A3E3F0;
+			remoteInfo = WebDriverAgentLib;
+		};
+		EE5095E11EBCC9090028E2FE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE9B75D31CF7956C00275851;
+			remoteInfo = Eval;
+		};
+		EE9B75ED1CF7956C00275851 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE9B75D31CF7956C00275851;
+			remoteInfo = Eval;
+		};
+		EE9B769E1CF79C0A00275851 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE158A981CBD452B00A3E3F0;
+			remoteInfo = WebDriverAgentLib;
+		};
+		FBCAFE000000000000005009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 91F9DAE11B99DBC2001349B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBCAFE000000000000005001;
+			remoteInfo = WebDriverAgentBroadcast;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EE93CFF41CCA501300708122 /* Copy frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				AD35D06C1CF1C35500870A75 /* WebDriverAgentLib.framework in Copy frameworks */,
+			);
+			name = "Copy frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		003AAAB9CB5FB38E45E05F6F /* XCUIDeviceEventAndStateInterface-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIDeviceEventAndStateInterface-Protocol.h"; sourceTree = "<group>"; };
+		00834B3220005AD5A5ABEF7C /* XCUIApplicationManaging-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationManaging-Protocol.h"; sourceTree = "<group>"; };
+		01AF8E73DD47455B4854E470 /* XCTRunnerAutomationSession-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTRunnerAutomationSession-Protocol.h"; sourceTree = "<group>"; };
+		036CD60C5DFA1644E3D51289 /* XCTMessagingRole_UserPresence-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_UserPresence-Protocol.h"; sourceTree = "<group>"; };
+		04744D51BFDEC54FD8E70F8F /* LusorCompressedTree.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorCompressedTree.m; path = Lusor/LusorCompressedTree.m; sourceTree = SOURCE_ROOT; };
+		059F291E7D13B17580B4AD43 /* _XCTMessaging_VoidProtocol-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "_XCTMessaging_VoidProtocol-Protocol.h"; sourceTree = "<group>"; };
+		0DC62BF635704E9C72AF533E /* XCUIElementEventTarget-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIElementEventTarget-Protocol.h"; sourceTree = "<group>"; };
+		0E0413372DF1E15100AF007C /* XCUIElement+FBMinMax.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBMinMax.m"; sourceTree = "<group>"; };
+		0E04133A2DF1E15900AF007C /* XCUIElement+FBMinMax.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBMinMax.h"; sourceTree = "<group>"; };
+		100F88CC697C688B7444D5BB /* XCUIApplicationMonitor-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationMonitor-Protocol.h"; sourceTree = "<group>"; };
+		1357E295233D05240054BDB8 /* XCUIHitPointResult.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XCUIHitPointResult.h; sourceTree = "<group>"; };
+		13815F6D2328D20400CDAB61 /* FBActiveAppDetectionPoint.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBActiveAppDetectionPoint.h; sourceTree = "<group>"; };
+		13815F6E2328D20400CDAB61 /* FBActiveAppDetectionPoint.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBActiveAppDetectionPoint.m; sourceTree = "<group>"; };
+		13D863EAE7F6F8B7E42D99B9 /* XCTMessagingRole_MemoryTesting-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_MemoryTesting-Protocol.h"; sourceTree = "<group>"; };
+		13DE7A41287C2A8D003243C6 /* FBXCAccessibilityElement.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBXCAccessibilityElement.h; sourceTree = "<group>"; };
+		13DE7A42287C2A8D003243C6 /* FBXCAccessibilityElement.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBXCAccessibilityElement.m; sourceTree = "<group>"; };
+		13DE7A47287C4005003243C6 /* FBXCDeviceEvent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBXCDeviceEvent.h; sourceTree = "<group>"; };
+		13DE7A48287C4005003243C6 /* FBXCDeviceEvent.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBXCDeviceEvent.m; sourceTree = "<group>"; };
+		13DE7A4D287C46BB003243C6 /* FBXCElementSnapshot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBXCElementSnapshot.h; sourceTree = "<group>"; };
+		13DE7A4E287C46BB003243C6 /* FBXCElementSnapshot.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBXCElementSnapshot.m; sourceTree = "<group>"; };
+		13DE7A53287CA1EC003243C6 /* FBXCElementSnapshotWrapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBXCElementSnapshotWrapper.h; sourceTree = "<group>"; };
+		13DE7A54287CA1EC003243C6 /* FBXCElementSnapshotWrapper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBXCElementSnapshotWrapper.m; sourceTree = "<group>"; };
+		13DE7A59287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "FBXCElementSnapshotWrapper+Helpers.h"; sourceTree = "<group>"; };
+		13DE7A5A287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "FBXCElementSnapshotWrapper+Helpers.m"; sourceTree = "<group>"; };
+		1BA7DD8C206D694B007C7C26 /* XCTElementSetTransformer-Protocol.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCTElementSetTransformer-Protocol.h"; sourceTree = "<group>"; };
+		205442168E5818BE4D9421D7 /* LusorAgentConfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorAgentConfiguration.h; path = Lusor/LusorAgentConfiguration.h; sourceTree = SOURCE_ROOT; };
+		221BC403F42F61DDB1F11DD0 /* XCUIApplicationImplReporter-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationImplReporter-Protocol.h"; sourceTree = "<group>"; };
+		2BA6647ADE7B44F13513065A /* XCTMessagingRole_TelemetrySending-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_TelemetrySending-Protocol.h"; sourceTree = "<group>"; };
+		2BFD4BB59CDEFE1EB1028974 /* LusorDenylistFFI.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorDenylistFFI.m; path = Lusor/LusorDenylistFFI.m; sourceTree = SOURCE_ROOT; };
+		2E2F8B9A21359AC98424DDE0 /* XCTMessagingRole_EventSynthesis-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_EventSynthesis-Protocol.h"; sourceTree = "<group>"; };
+		30ABCB5051B826025F77E360 /* XCUIXcodeApplicationManaging-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIXcodeApplicationManaging-Protocol.h"; sourceTree = "<group>"; };
+		3238E68F292452D8234153F1 /* XCUIApplicationProcessTracker-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationProcessTracker-Protocol.h"; sourceTree = "<group>"; };
+		324E420E94C1849B268537A6 /* LusorResponsePayload.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorResponsePayload.m; path = Lusor/LusorResponsePayload.m; sourceTree = SOURCE_ROOT; };
+		40F34BB36311519EB1DDB876 /* LusorSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorSettings.m; path = Lusor/LusorSettings.m; sourceTree = SOURCE_ROOT; };
+		38E3FC945B8BF6F6AFD73EE7 /* XCTElementSnapshotAttributeDataSource-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTElementSnapshotAttributeDataSource-Protocol.h"; sourceTree = "<group>"; };
+		3C710FE3AB9E9C22BD2A9E84 /* XCUIApplicationProcessManaging-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationProcessManaging-Protocol.h"; sourceTree = "<group>"; };
+		3DD2F42015E89D253EA57F63 /* XCUIRemoteAccessibilityInterface-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIRemoteAccessibilityInterface-Protocol.h"; sourceTree = "<group>"; };
+		42D2B5A0C490D9698C2A87A9 /* XCTMacCatalystStatusProviding-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMacCatalystStatusProviding-Protocol.h"; sourceTree = "<group>"; };
+		43FCB89739438814F43BCA24 /* XCUIApplicationProcessDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationProcessDelegate-Protocol.h"; sourceTree = "<group>"; };
+		44019CB45CF491B5FDAB8213 /* XCUIInterruptionMonitoring-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIInterruptionMonitoring-Protocol.h"; sourceTree = "<group>"; };
+		4951F55904679A17CDFEC186 /* XCTMessagingRole_UIAutomationRunnerEventReporting-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_UIAutomationRunnerEventReporting-Protocol.h"; sourceTree = "<group>"; };
+		49D8AC825D239A4A1D834F62 /* XCTestCaseUIAutomationDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTestCaseUIAutomationDelegate-Protocol.h"; sourceTree = "<group>"; };
+		4C19CEEEC9858A106061D1F8 /* XCUIDeviceDelayedAttachmentTransferSupportInterface-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIDeviceDelayedAttachmentTransferSupportInterface-Protocol.h"; sourceTree = "<group>"; };
+		4E2F683D8A6C6EAAEC8B080A /* XCTMessagingRole_SignpostRequesting-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_SignpostRequesting-Protocol.h"; sourceTree = "<group>"; };
+		530D925D1492C4DF826B46BB /* XCTSourceCodeContext.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = XCTSourceCodeContext.h; sourceTree = "<group>"; };
+		55B3452AB887CADB7AD757A4 /* XCUIIssueDiagnosticsProviding-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIIssueDiagnosticsProviding-Protocol.h"; sourceTree = "<group>"; };
+		5CF2F53B94CC13C628FC7760 /* XCUIDeviceAutomationModeInterface-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIDeviceAutomationModeInterface-Protocol.h"; sourceTree = "<group>"; };
+		603D97F0F9A5B9D4E6442BF2 /* XCUIApplicationAutomationSessionProviding-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationAutomationSessionProviding-Protocol.h"; sourceTree = "<group>"; };
+		62A682C55077710D1D90ABC3 /* XCTMessagingRole_CapabilityExchange-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_CapabilityExchange-Protocol.h"; sourceTree = "<group>"; };
+		63CCF91021ECE4C700E94ABD /* FBImageProcessor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBImageProcessor.h; sourceTree = "<group>"; };
+		63CCF91121ECE4C700E94ABD /* FBImageProcessor.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBImageProcessor.m; sourceTree = "<group>"; };
+		63FB001C1E84011C0096E5D8 /* XCUIApplicationPlatformServicesProviderDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationPlatformServicesProviderDelegate-Protocol.h"; sourceTree = "<group>"; };
+		648C10AA22AAAD9C00B81B9A /* UIKeyboardImpl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UIKeyboardImpl.h; sourceTree = "<group>"; };
+		648C10AE22AAAE4000B81B9A /* TIPreferencesController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TIPreferencesController.h; sourceTree = "<group>"; };
+		6496A5D8230D6EB30087F8CB /* AXSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AXSettings.h; sourceTree = "<group>"; };
+		6A824C179328797C76C8315E /* LusorAgentConfiguration.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorAgentConfiguration.m; path = Lusor/LusorAgentConfiguration.m; sourceTree = SOURCE_ROOT; };
+		6F9351F7A43851CA5DFF47CD /* XCTSignpostListener-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTSignpostListener-Protocol.h"; sourceTree = "<group>"; };
+		7119097B2152580600BA3C7E /* XCUIScreen.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIScreen.h; sourceTree = "<group>"; };
+		711CD03325ED1106001C01D2 /* XCUIScreenDataSource-Protocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIScreenDataSource-Protocol.h"; sourceTree = "<group>"; };
+		713C6DCD1DDC772A00285B92 /* FBElementUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBElementUtils.h; sourceTree = "<group>"; };
+		713C6DCE1DDC772A00285B92 /* FBElementUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBElementUtils.m; sourceTree = "<group>"; };
+		714E14B629805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCAXClient_iOS+FBSnapshotReqParams.h"; sourceTree = "<group>"; };
+		714E14B729805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCAXClient_iOS+FBSnapshotReqParams.m"; sourceTree = "<group>"; };
+		7150348521A6DAD600A0F4BA /* FBImageUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBImageUtils.h; sourceTree = "<group>"; };
+		7150348621A6DAD600A0F4BA /* FBImageUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBImageUtils.m; sourceTree = "<group>"; };
+		7155B423224D5B980042A993 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
+		7157B28F221DADD2001C348C /* FBXCAXClientProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBXCAXClientProxy.h; sourceTree = "<group>"; };
+		7157B290221DADD2001C348C /* FBXCAXClientProxy.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBXCAXClientProxy.m; sourceTree = "<group>"; };
+		715A84CD2DD92AD3007134CC /* FBElementHelpers.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBElementHelpers.h; sourceTree = "<group>"; };
+		715A84CE2DD92AD3007134CC /* FBElementHelpers.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBElementHelpers.m; sourceTree = "<group>"; };
+		716C9343224D53DF004B8542 /* libAccessibility.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libAccessibility.tbd; path = usr/lib/libAccessibility.tbd; sourceTree = SDKROOT; };
+		716C9DF827315D21005AD475 /* FBReflectionUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBReflectionUtils.h; sourceTree = "<group>"; };
+		716C9DF927315D21005AD475 /* FBReflectionUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBReflectionUtils.m; sourceTree = "<group>"; };
+		716C9DFE27315EFF005AD475 /* XCUIApplication+FBUIInterruptions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIApplication+FBUIInterruptions.h"; sourceTree = "<group>"; };
+		716C9DFF27315EFF005AD475 /* XCUIApplication+FBUIInterruptions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIApplication+FBUIInterruptions.m"; sourceTree = "<group>"; };
+		716F0D9F2A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSDictionary+FBUtf8SafeDictionary.h"; sourceTree = "<group>"; };
+		716F0DA02A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "NSDictionary+FBUtf8SafeDictionary.m"; sourceTree = "<group>"; };
+		718226C72587443600661B83 /* GCDAsyncSocket.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCDAsyncSocket.h; path = WebDriverAgentLib/Vendor/CocoaAsyncSocket/GCDAsyncSocket.h; sourceTree = SOURCE_ROOT; };
+		718226C82587443600661B83 /* GCDAsyncSocket.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCDAsyncSocket.m; path = WebDriverAgentLib/Vendor/CocoaAsyncSocket/GCDAsyncSocket.m; sourceTree = SOURCE_ROOT; };
+		71930C4020662E1F00D3AFEC /* FBPasteboard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBPasteboard.h; sourceTree = "<group>"; };
+		71930C4120662E1F00D3AFEC /* FBPasteboard.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBPasteboard.m; sourceTree = "<group>"; };
+		71A5C67129A4F39600421C37 /* XCTIssue+FBPatcher.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCTIssue+FBPatcher.h"; sourceTree = "<group>"; };
+		71A5C67229A4F39600421C37 /* XCTIssue+FBPatcher.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCTIssue+FBPatcher.m"; sourceTree = "<group>"; };
+		71AE3CF52D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBVisibleFrame.h"; sourceTree = "<group>"; };
+		71AE3CF62D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBVisibleFrame.m"; sourceTree = "<group>"; };
+		71B155D923070ECF00646AFB /* FBHTTPStatusCodes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBHTTPStatusCodes.h; sourceTree = "<group>"; };
+		71B155DB230711E900646AFB /* FBCommandStatus.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBCommandStatus.m; sourceTree = "<group>"; };
+		71B49EC51ED1A58100D51AD6 /* XCUIElement+FBUID.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBUID.h"; sourceTree = "<group>"; };
+		71B49EC61ED1A58100D51AD6 /* XCUIElement+FBUID.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBUID.m"; sourceTree = "<group>"; };
+		71C8E54F25399A6B008572C1 /* XCUIApplication+FBQuiescence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIApplication+FBQuiescence.h"; sourceTree = "<group>"; };
+		71C8E55025399A6B008572C1 /* XCUIApplication+FBQuiescence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIApplication+FBQuiescence.m"; sourceTree = "<group>"; };
+		71C9EAAA25E8415A00470CD8 /* FBScreenshot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBScreenshot.h; sourceTree = "<group>"; };
+		71C9EAAB25E8415A00470CD8 /* FBScreenshot.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBScreenshot.m; sourceTree = "<group>"; };
+		71D04DC625356C43008A052C /* XCUIElement+FBCaching.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBCaching.h"; sourceTree = "<group>"; };
+		71D04DC725356C43008A052C /* XCUIElement+FBCaching.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBCaching.m"; sourceTree = "<group>"; };
+		71D3B3D3267FC7260076473D /* XCUIElement+FBResolve.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBResolve.h"; sourceTree = "<group>"; };
+		71D3B3D4267FC7260076473D /* XCUIElement+FBResolve.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBResolve.m"; sourceTree = "<group>"; };
+		71D475C02538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIApplicationProcess+FBQuiescence.h"; sourceTree = "<group>"; };
+		71D475C12538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIApplicationProcess+FBQuiescence.m"; sourceTree = "<group>"; };
+		71E75E6B254824230099FC87 /* XCUIElementQuery+FBHelpers.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIElementQuery+FBHelpers.h"; sourceTree = "<group>"; };
+		71E75E6C254824230099FC87 /* XCUIElementQuery+FBHelpers.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIElementQuery+FBHelpers.m"; sourceTree = "<group>"; };
+		71F3E7D225417FF400E0C22B /* FBSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBSettings.h; sourceTree = "<group>"; };
+		71F3E7D325417FF400E0C22B /* FBSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBSettings.m; sourceTree = "<group>"; };
+		71F5BE4D252F14EB00EE9EBA /* FBExceptions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBExceptions.h; sourceTree = "<group>"; };
+		71F5BE4E252F14EB00EE9EBA /* FBExceptions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBExceptions.m; sourceTree = "<group>"; };
+		7C7E428C826F76935DAF7CD6 /* LusorAgentCommands.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorAgentCommands.h; path = Lusor/LusorAgentCommands.h; sourceTree = SOURCE_ROOT; };
+		81BB54ECBFB5B7B680BB5D4F /* XCTSourceCodeLocation.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = XCTSourceCodeLocation.h; sourceTree = "<group>"; };
+		847D4372AC1A82329F256067 /* LusorStateBuilder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorStateBuilder.m; path = Lusor/LusorStateBuilder.m; sourceTree = SOURCE_ROOT; };
+		8A5EC96F8F1C3888B9E24FAA /* XCTRunnerIDESessionDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTRunnerIDESessionDelegate-Protocol.h"; sourceTree = "<group>"; };
+		8AA3417694D744109710F46C /* LusorCompressedTree.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorCompressedTree.h; path = Lusor/LusorCompressedTree.h; sourceTree = SOURCE_ROOT; };
+		8B069904A4086E12556F1FAB /* XCTCapabilitiesProviding-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTCapabilitiesProviding-Protocol.h"; sourceTree = "<group>"; };
+		8BB647768A906BEAB550D840 /* LusorDenylistGate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorDenylistGate.m; path = Lusor/LusorDenylistGate.m; sourceTree = SOURCE_ROOT; };
+		8E47AA1A44A4A3C6EDCB6804 /* XCTRemoteSignpostListenerProxy-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTRemoteSignpostListenerProxy-Protocol.h"; sourceTree = "<group>"; };
+		8EEB78C32D7E6DD6E4EBCD26 /* XCTMemoryCheckerDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMemoryCheckerDelegate-Protocol.h"; sourceTree = "<group>"; };
+		8EF5BE504321321FB9320C43 /* XCUIElementAttributesPrivate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIElementAttributesPrivate-Protocol.h"; sourceTree = "<group>"; };
+		94D7F0C1E30FBDB5D2583908 /* XCTMessagingRole_HIDEventRecording-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_HIDEventRecording-Protocol.h"; sourceTree = "<group>"; };
+		9A0B17F41E4461BBD09A2962 /* XCUIResetAuthorizationStatusOfProtectedResourcesInterface-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIResetAuthorizationStatusOfProtectedResourcesInterface-Protocol.h"; sourceTree = "<group>"; };
+		9E7D4F94AB1924D37E85F04F /* LusorAgentCommands.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorAgentCommands.m; path = Lusor/LusorAgentCommands.m; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F600000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = WebDriverAgentRunner/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		A2793FE9DE63C687BB6E2D37 /* XCTMessagingChannel_RunnerToDaemon-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingChannel_RunnerToDaemon-Protocol.h"; sourceTree = "<group>"; };
+		A80A1C12FA9899367D316E8C /* XCTestCastMethodNamesUIAutomationDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTestCastMethodNamesUIAutomationDelegate-Protocol.h"; sourceTree = "<group>"; };
+		AA2351C66A4616534FB81AE4 /* XCTMessagingRole_ForcePressureSupportQuerying-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_ForcePressureSupportQuerying-Protocol.h"; sourceTree = "<group>"; };
+		ACB055BCA9CCEAB3DECD1A74 /* XCTIssue.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = XCTIssue.h; sourceTree = "<group>"; };
+		AD6C26961CF2481700F8B5FF /* XCUIDevice+FBHelpers.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIDevice+FBHelpers.h"; sourceTree = "<group>"; };
+		AD6C26971CF2481700F8B5FF /* XCUIDevice+FBHelpers.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIDevice+FBHelpers.m"; sourceTree = "<group>"; };
+		AD6C269A1CF2494200F8B5FF /* XCUIApplication+FBHelpers.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIApplication+FBHelpers.h"; sourceTree = "<group>"; };
+		AD6C269B1CF2494200F8B5FF /* XCUIApplication+FBHelpers.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIApplication+FBHelpers.m"; sourceTree = "<group>"; };
+		AD76723B1D6B7CC000610457 /* XCUIElement+FBTyping.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBTyping.h"; sourceTree = "<group>"; };
+		AD76723C1D6B7CC000610457 /* XCUIElement+FBTyping.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBTyping.m"; sourceTree = "<group>"; };
+		AF208CBAC82CDFF8B6F88867 /* XCUIElementTypeQueryProvider_Private-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIElementTypeQueryProvider_Private-Protocol.h"; sourceTree = "<group>"; };
+		B316351B2DDF0CF5007D9317 /* FBAccessibilityTraits.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBAccessibilityTraits.m; sourceTree = "<group>"; };
+		B316351E2DDF0D0B007D9317 /* FBAccessibilityTraits.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBAccessibilityTraits.h; sourceTree = "<group>"; };
+		B38AC76FAF9275974F272DE9 /* XCUIEventRecording-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIEventRecording-Protocol.h"; sourceTree = "<group>"; };
+		B8A163261EFA440E42CA6AC1 /* XCTRunnerDaemonSessionUIAutomationDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTRunnerDaemonSessionUIAutomationDelegate-Protocol.h"; sourceTree = "<group>"; };
+		C928E94CBC13E262D818C28E /* XCTMessagingRole_BundleRequesting-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_BundleRequesting-Protocol.h"; sourceTree = "<group>"; };
+		CCCBEAE654102DBB1C8C22CD /* XCTMessagingRole_ProtectedResourceAuthorization-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_ProtectedResourceAuthorization-Protocol.h"; sourceTree = "<group>"; };
+		CD4DA0D55FD20614EDA82368 /* XCTIssueHandling-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTIssueHandling-Protocol.h"; sourceTree = "<group>"; };
+		CEF0467B9C65A99839E0A253 /* LusorDenylistGate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorDenylistGate.h; path = Lusor/LusorDenylistGate.h; sourceTree = SOURCE_ROOT; };
+		D3494AA281CDFDC35A131A30 /* LusorGestureSynthesizer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorGestureSynthesizer.h; path = Lusor/LusorGestureSynthesizer.h; sourceTree = SOURCE_ROOT; };
+		D47DD8BF27FE639742EA2E3E /* XCUIAccessibilityInterface-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIAccessibilityInterface-Protocol.h"; sourceTree = "<group>"; };
+		DB5400B170F08C71779CCD0E /* XCTCapabilities.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = XCTCapabilities.h; sourceTree = "<group>"; };
+		DB5797DE5A0B4E7EE3D166F7 /* XCUIAlertMonitoring-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIAlertMonitoring-Protocol.h"; sourceTree = "<group>"; };
+		E0C04F3DB9389043E49356F1 /* LusorResponsePayload.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorResponsePayload.h; path = Lusor/LusorResponsePayload.h; sourceTree = SOURCE_ROOT; };
+		E7624F7E78BD3665A4AA139D /* LusorSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorSettings.h; path = Lusor/LusorSettings.h; sourceTree = SOURCE_ROOT; };
+		E15F4688991611F3332964CF /* LusorDenylistFFI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorDenylistFFI.h; path = Lusor/LusorDenylistFFI.h; sourceTree = SOURCE_ROOT; };
+		E29888B75A756D1CCD21604C /* XCTestCaseDiscoveryUIAutomationDelegate-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTestCaseDiscoveryUIAutomationDelegate-Protocol.h"; sourceTree = "<group>"; };
+		E444DC5B249131880060D7EB /* HTTPDataResponse.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HTTPDataResponse.m; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/Responses/HTTPDataResponse.m; sourceTree = SOURCE_ROOT; };
+		E444DC60249131890060D7EB /* HTTPDataResponse.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPDataResponse.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/Responses/HTTPDataResponse.h; sourceTree = SOURCE_ROOT; };
+		E444DC7B249131B00060D7EB /* DDRange.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DDRange.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/Categories/DDRange.h; sourceTree = SOURCE_ROOT; };
+		E444DC7D249131B00060D7EB /* DDNumber.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DDNumber.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/Categories/DDNumber.h; sourceTree = SOURCE_ROOT; };
+		E444DC7E249131B00060D7EB /* DDRange.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DDRange.m; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/Categories/DDRange.m; sourceTree = SOURCE_ROOT; };
+		E444DC7F249131B00060D7EB /* DDNumber.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DDNumber.m; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/Categories/DDNumber.m; sourceTree = SOURCE_ROOT; };
+		E444DC87249131D30060D7EB /* HTTPMessage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPMessage.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPMessage.h; sourceTree = SOURCE_ROOT; };
+		E444DC89249131D30060D7EB /* HTTPConnection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPConnection.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPConnection.h; sourceTree = SOURCE_ROOT; };
+		E444DC8B249131D30060D7EB /* HTTPServer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPServer.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPServer.h; sourceTree = SOURCE_ROOT; };
+		E444DC8C249131D30060D7EB /* HTTPConnection.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HTTPConnection.m; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPConnection.m; sourceTree = SOURCE_ROOT; };
+		E444DC8D249131D30060D7EB /* HTTPLogging.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPLogging.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPLogging.h; sourceTree = SOURCE_ROOT; };
+		E444DC8F249131D40060D7EB /* HTTPResponse.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPResponse.h; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPResponse.h; sourceTree = SOURCE_ROOT; };
+		E444DC90249131D40060D7EB /* HTTPServer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HTTPServer.m; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPServer.m; sourceTree = SOURCE_ROOT; };
+		E444DC91249131D40060D7EB /* HTTPMessage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HTTPMessage.m; path = WebDriverAgentLib/Vendor/CocoaHTTPServer/HTTPMessage.m; sourceTree = SOURCE_ROOT; };
+		E444DC9F24913C210060D7EB /* HTTPResponseProxy.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HTTPResponseProxy.m; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/HTTPResponseProxy.m; sourceTree = SOURCE_ROOT; };
+		E444DCA024913C210060D7EB /* Route.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = Route.m; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/Route.m; sourceTree = SOURCE_ROOT; };
+		E444DCA124913C210060D7EB /* RouteResponse.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = RouteResponse.h; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RouteResponse.h; sourceTree = SOURCE_ROOT; };
+		E444DCA224913C210060D7EB /* HTTPResponseProxy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HTTPResponseProxy.h; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/HTTPResponseProxy.h; sourceTree = SOURCE_ROOT; };
+		E444DCA324913C210060D7EB /* Route.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Route.h; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/Route.h; sourceTree = SOURCE_ROOT; };
+		E444DCA424913C210060D7EB /* RouteResponse.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = RouteResponse.m; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RouteResponse.m; sourceTree = SOURCE_ROOT; };
+		E444DCA524913C210060D7EB /* RoutingConnection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = RoutingConnection.h; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RoutingConnection.h; sourceTree = SOURCE_ROOT; };
+		E444DCA624913C210060D7EB /* RoutingConnection.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = RoutingConnection.m; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RoutingConnection.m; sourceTree = SOURCE_ROOT; };
+		E444DCA724913C210060D7EB /* RoutingHTTPServer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = RoutingHTTPServer.h; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RoutingHTTPServer.h; sourceTree = SOURCE_ROOT; };
+		E444DCA824913C220060D7EB /* RoutingHTTPServer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = RoutingHTTPServer.m; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RoutingHTTPServer.m; sourceTree = SOURCE_ROOT; };
+		E444DCA924913C220060D7EB /* RouteRequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = RouteRequest.m; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RouteRequest.m; sourceTree = SOURCE_ROOT; };
+		E444DCAA24913C220060D7EB /* RouteRequest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = RouteRequest.h; path = WebDriverAgentLib/Vendor/RoutingHTTPServer/RouteRequest.h; sourceTree = SOURCE_ROOT; };
+		EA24F4BE52B2520874E09BEF /* XCTMessagingRole_SystemConfiguration-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_SystemConfiguration-Protocol.h"; sourceTree = "<group>"; };
+		EA96C2FEDE73CB5148BA4949 /* XCUIAXNotificationHandling-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIAXNotificationHandling-Protocol.h"; sourceTree = "<group>"; };
+		EC8B17452E38AA1AE03AE251 /* XCTElementSnapshotProvider-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTElementSnapshotProvider-Protocol.h"; sourceTree = "<group>"; };
+		EE0D1F5F1EBCDCF7006A3123 /* NSString+FBVisualLength.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSString+FBVisualLength.h"; sourceTree = "<group>"; };
+		EE0D1F601EBCDCF7006A3123 /* NSString+FBVisualLength.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSString+FBVisualLength.m"; sourceTree = "<group>"; };
+		EE158A991CBD452B00A3E3F0 /* WebDriverAgentLib.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = WebDriverAgentLib.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE158B5E1CBD47A000A3E3F0 /* WebDriverAgentLib.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = WebDriverAgentLib.h; path = WebDriverAgentLib/WebDriverAgentLib.h; sourceTree = SOURCE_ROOT; };
+		EE1888381DA661C400307AA8 /* FBMathUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBMathUtils.h; sourceTree = "<group>"; };
+		EE1888391DA661C400307AA8 /* FBMathUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBMathUtils.m; sourceTree = "<group>"; };
+		EE35ACA41E3B77D600A02D78 /* CDStructures.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CDStructures.h; sourceTree = "<group>"; };
+		EE35ACB81E3B77D600A02D78 /* XCAXClient_iOS.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCAXClient_iOS.h; sourceTree = "<group>"; };
+		EE35ACB91E3B77D600A02D78 /* XCDebugLogDelegate-Protocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCDebugLogDelegate-Protocol.h"; sourceTree = "<group>"; };
+		EE35ACC21E3B77D600A02D78 /* XCPointerEvent.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCPointerEvent.h; sourceTree = "<group>"; };
+		EE35ACC31E3B77D600A02D78 /* XCPointerEventPath.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCPointerEventPath.h; sourceTree = "<group>"; };
+		EE35ACC91E3B77D600A02D78 /* XCSynthesizedEventRecord.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCSynthesizedEventRecord.h; sourceTree = "<group>"; };
+		EE35ACCF1E3B77D600A02D78 /* XCTest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCTest.h; sourceTree = "<group>"; };
+		EE35ACD01E3B77D600A02D78 /* XCTestCase.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCTestCase.h; sourceTree = "<group>"; };
+		EE35ACD31E3B77D600A02D78 /* XCTestConfiguration.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCTestConfiguration.h; sourceTree = "<group>"; };
+		EE35ACD61E3B77D600A02D78 /* XCTestDriver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCTestDriver.h; sourceTree = "<group>"; };
+		EE35ACEC1E3B77D600A02D78 /* XCTNSPredicateExpectationObject-Protocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCTNSPredicateExpectationObject-Protocol.h"; sourceTree = "<group>"; };
+		EE35ACEF1E3B77D600A02D78 /* XCTRunnerDaemonSession.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCTRunnerDaemonSession.h; sourceTree = "<group>"; };
+		EE35ACF91E3B77D600A02D78 /* XCUIApplication.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIApplication.h; sourceTree = "<group>"; };
+		EE35ACFA1E3B77D600A02D78 /* XCUIApplicationImpl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIApplicationImpl.h; sourceTree = "<group>"; };
+		EE35ACFB1E3B77D600A02D78 /* XCUIApplicationProcess.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIApplicationProcess.h; sourceTree = "<group>"; };
+		EE35ACFC1E3B77D600A02D78 /* XCUICoordinate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUICoordinate.h; sourceTree = "<group>"; };
+		EE35ACFD1E3B77D600A02D78 /* XCUIDevice.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIDevice.h; sourceTree = "<group>"; };
+		EE35ACFE1E3B77D600A02D78 /* XCUIElement.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIElement.h; sourceTree = "<group>"; };
+		EE35AD021E3B77D600A02D78 /* XCUIElementQuery.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCUIElementQuery.h; sourceTree = "<group>"; };
+		EE35AD791E3B80C000A02D78 /* FBXCTestDaemonsProxy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBXCTestDaemonsProxy.h; sourceTree = "<group>"; };
+		EE35AD7A1E3B80C000A02D78 /* FBXCTestDaemonsProxy.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBXCTestDaemonsProxy.m; sourceTree = "<group>"; };
+		EE3A18601CDE618F00DE4205 /* FBErrorBuilder.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBErrorBuilder.h; sourceTree = "<group>"; };
+		EE3A18611CDE618F00DE4205 /* FBErrorBuilder.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBErrorBuilder.m; sourceTree = "<group>"; };
+		EE3A18641CDE734B00DE4205 /* FBKeyboard.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = FBKeyboard.h; path = WebDriverAgentLib/Utilities/FBKeyboard.h; sourceTree = SOURCE_ROOT; };
+		EE3A18651CDE734B00DE4205 /* FBKeyboard.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = FBKeyboard.m; path = WebDriverAgentLib/Utilities/FBKeyboard.m; sourceTree = SOURCE_ROOT; };
+		EE5A24401F136C8D0078B1D9 /* FBXCodeCompatibility.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FBXCodeCompatibility.h; sourceTree = "<group>"; };
+		EE5A24411F136C8D0078B1D9 /* FBXCodeCompatibility.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FBXCodeCompatibility.m; sourceTree = "<group>"; };
+		EE6A89381D0B38640083E92B /* FBFailureProofTestCase.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBFailureProofTestCase.h; sourceTree = "<group>"; };
+		EE6A89391D0B38640083E92B /* FBFailureProofTestCase.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBFailureProofTestCase.m; sourceTree = "<group>"; };
+		EE6B64FB1D0F86EF00E85F5D /* XCTestPrivateSymbols.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XCTestPrivateSymbols.h; sourceTree = "<group>"; };
+		EE6B64FC1D0F86EF00E85F5D /* XCTestPrivateSymbols.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XCTestPrivateSymbols.m; sourceTree = "<group>"; };
+		EE7E27181D06C69F001BEC7B /* FBDebugLogDelegateDecorator.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBDebugLogDelegateDecorator.h; sourceTree = "<group>"; };
+		EE7E27191D06C69F001BEC7B /* FBDebugLogDelegateDecorator.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBDebugLogDelegateDecorator.m; sourceTree = "<group>"; };
+		EE9AB7451CAEDF0C008C271F /* XCUIElement+FBAccessibility.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBAccessibility.h"; sourceTree = "<group>"; };
+		EE9AB7461CAEDF0C008C271F /* XCUIElement+FBAccessibility.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBAccessibility.m"; sourceTree = "<group>"; };
+		EE9AB7471CAEDF0C008C271F /* XCUIElement+FBIsVisible.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBIsVisible.h"; sourceTree = "<group>"; };
+		EE9AB7481CAEDF0C008C271F /* XCUIElement+FBIsVisible.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBIsVisible.m"; sourceTree = "<group>"; };
+		EE9AB7491CAEDF0C008C271F /* XCUIElement+FBScrolling.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBScrolling.h"; sourceTree = "<group>"; };
+		EE9AB74A1CAEDF0C008C271F /* XCUIElement+FBScrolling.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBScrolling.m"; sourceTree = "<group>"; };
+		EE9AB7641CAEDF0C008C271F /* FBUnknownCommands.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBUnknownCommands.h; sourceTree = "<group>"; };
+		EE9AB7651CAEDF0C008C271F /* FBUnknownCommands.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBUnknownCommands.m; sourceTree = "<group>"; };
+		EE9AB7751CAEDF0C008C271F /* FBCommandHandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBCommandHandler.h; sourceTree = "<group>"; };
+		EE9AB7761CAEDF0C008C271F /* FBCommandStatus.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBCommandStatus.h; sourceTree = "<group>"; };
+		EE9AB7791CAEDF0C008C271F /* FBElement.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBElement.h; sourceTree = "<group>"; };
+		EE9AB7801CAEDF0C008C271F /* FBResponseJSONPayload.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBResponseJSONPayload.h; sourceTree = "<group>"; };
+		EE9AB7811CAEDF0C008C271F /* FBResponseJSONPayload.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBResponseJSONPayload.m; sourceTree = "<group>"; };
+		EE9AB7821CAEDF0C008C271F /* FBResponsePayload.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBResponsePayload.h; sourceTree = "<group>"; };
+		EE9AB7831CAEDF0C008C271F /* FBResponsePayload.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBResponsePayload.m; sourceTree = "<group>"; };
+		EE9AB7841CAEDF0C008C271F /* FBRoute.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBRoute.h; sourceTree = "<group>"; };
+		EE9AB7851CAEDF0C008C271F /* FBRoute.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBRoute.m; sourceTree = "<group>"; };
+		EE9AB7861CAEDF0C008C271F /* FBRouteRequest-Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "FBRouteRequest-Private.h"; sourceTree = "<group>"; };
+		EE9AB7871CAEDF0C008C271F /* FBRouteRequest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBRouteRequest.h; sourceTree = "<group>"; };
+		EE9AB7881CAEDF0C008C271F /* FBRouteRequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBRouteRequest.m; sourceTree = "<group>"; };
+		EE9AB78C1CAEDF0C008C271F /* FBWebServer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBWebServer.h; sourceTree = "<group>"; };
+		EE9AB78D1CAEDF0C008C271F /* FBWebServer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBWebServer.m; sourceTree = "<group>"; };
+		EE9AB78F1CAEDF0C008C271F /* FBElementTypeTransformer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBElementTypeTransformer.h; sourceTree = "<group>"; };
+		EE9AB7901CAEDF0C008C271F /* FBElementTypeTransformer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBElementTypeTransformer.m; sourceTree = "<group>"; };
+		EE9AB7911CAEDF0C008C271F /* FBRuntimeUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBRuntimeUtils.h; sourceTree = "<group>"; };
+		EE9AB7921CAEDF0C008C271F /* FBRuntimeUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBRuntimeUtils.m; sourceTree = "<group>"; };
+		EE9AB7FD1CAEE048008C271F /* UITestingUITests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = UITestingUITests.m; path = WebDriverAgentRunner/UITestingUITests.m; sourceTree = SOURCE_ROOT; };
+		EE9B76A11CF7A43900275851 /* FBConfiguration.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; path = FBConfiguration.h; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
+		EE9B76A21CF7A43900275851 /* FBConfiguration.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBConfiguration.m; sourceTree = "<group>"; };
+		EE9B76A31CF7A43900275851 /* FBLogger.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBLogger.h; sourceTree = "<group>"; };
+		EE9B76A41CF7A43900275851 /* FBLogger.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBLogger.m; sourceTree = "<group>"; };
+		EE9B76A51CF7A43900275851 /* FBMacros.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBMacros.h; sourceTree = "<group>"; };
+		EEC088E61CB56DA400B65968 /* FBExceptionHandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBExceptionHandler.h; sourceTree = "<group>"; };
+		EEC088E71CB56DA400B65968 /* FBExceptionHandler.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBExceptionHandler.m; sourceTree = "<group>"; };
+		EEE3763F1D59F81400ED88DD /* XCUIElement+FBUtilities.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBUtilities.h"; sourceTree = "<group>"; };
+		EEE376401D59F81400ED88DD /* XCUIElement+FBUtilities.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBUtilities.m"; sourceTree = "<group>"; };
+		EEE376471D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBWebDriverAttributes.h"; sourceTree = "<group>"; };
+		EEE376481D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBWebDriverAttributes.m"; sourceTree = "<group>"; };
+		EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = IOSSettings.xcconfig; sourceTree = "<group>"; };
+		EEE9B4701CD02B88009D2030 /* FBRunLoopSpinner.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FBRunLoopSpinner.h; sourceTree = "<group>"; };
+		EEE9B4711CD02B88009D2030 /* FBRunLoopSpinner.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FBRunLoopSpinner.m; sourceTree = "<group>"; };
+		EEF9882A1C486603005CA669 /* WebDriverAgentRunner.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WebDriverAgentRunner.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0D85EFE3ACAC48EEE0F8348 /* XCTMessagingRole_ScreenRecording-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_ScreenRecording-Protocol.h"; sourceTree = "<group>"; };
+		F2034DFA5DEC7D26F32590EF /* XCUIRemoteDeviceRunner-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCUIRemoteDeviceRunner-Protocol.h"; sourceTree = "<group>"; };
+		F453430CB9D2DFC5623CD1C3 /* LusorGestureSynthesizer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LusorGestureSynthesizer.m; path = Lusor/LusorGestureSynthesizer.m; sourceTree = SOURCE_ROOT; };
+		F52248F3AFCD027A8790D01C /* LusorStateBuilder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LusorStateBuilder.h; path = Lusor/LusorStateBuilder.h; sourceTree = SOURCE_ROOT; };
+		F59CD6D22EF16E5E00F91287 /* XCUIElement+FBCustomActions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "XCUIElement+FBCustomActions.h"; sourceTree = "<group>"; };
+		F59CD6D32EF16E5E00F91287 /* XCUIElement+FBCustomActions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "XCUIElement+FBCustomActions.m"; sourceTree = "<group>"; };
+		FCD1815F2BF21CA0936B04E1 /* XCTMessagingRole_SiriAutomation-Protocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "XCTMessagingRole_SiriAutomation-Protocol.h"; sourceTree = "<group>"; };
+		FBCAFE000000000000000001 /* LusorBroadcastCommands.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LusorBroadcastCommands.h; sourceTree = "<group>"; };
+		FBCAFE000000000000000004 /* LusorBroadcastCommands.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LusorBroadcastCommands.m; sourceTree = "<group>"; };
+		FBCAFE000000000000005002 /* WebDriverAgentBroadcast.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WebDriverAgentBroadcast.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBCAFE00000000000000500C /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FBCAFE000000000000005101 /* LusorBroadcastSampleHandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LusorBroadcastSampleHandler.h; sourceTree = "<group>"; };
+		FBCAFE000000000000005102 /* LusorBroadcastSampleHandler.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LusorBroadcastSampleHandler.m; sourceTree = "<group>"; };
+		FBCAFE000000000000005320 /* LusorBroadcastController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LusorBroadcastController.h; sourceTree = "<group>"; };
+		FBCAFE000000000000005321 /* LusorBroadcastController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LusorBroadcastController.m; sourceTree = "<group>"; };
+		FBCAFE000000000000005330 /* LusorCaptureSession.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LusorCaptureSession.h; sourceTree = "<group>"; };
+		FBCAFE000000000000005332 /* LusorCaptureSession.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LusorCaptureSession.m; sourceTree = "<group>"; };
+		FBCAFE000000000000005334 /* LusorScreenshotSource.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LusorScreenshotSource.h; sourceTree = "<group>"; };
+		FBCAFE000000000000005336 /* LusorScreenshotSource.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LusorScreenshotSource.m; sourceTree = "<group>"; };
+		FBCAFE000000000000005340 /* LusorScreenshotStreamCommands.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LusorScreenshotStreamCommands.h; sourceTree = "<group>"; };
+		FBCAFE000000000000005344 /* LusorScreenshotStreamCommands.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LusorScreenshotStreamCommands.m; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EE158A951CBD452B00A3E3F0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7155B40E224D5A850042A993 /* libAccessibility.tbd in Frameworks */,
+				7155B424224D5BA10042A993 /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EEF988271C486603005CA669 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE158B5A1CBD462100A3E3F0 /* WebDriverAgentLib.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBCAFE000000000000005007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		498495C81BB2E6FA009CC848 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		648C10A922AAAD7600B81B9A /* UIKitCore */ = {
+			isa = PBXGroup;
+			children = (
+				648C10AA22AAAD9C00B81B9A /* UIKeyboardImpl.h */,
+			);
+			path = UIKitCore;
+			sourceTree = "<group>";
+		};
+		648C10AD22AAAE2400B81B9A /* TextInput */ = {
+			isa = PBXGroup;
+			children = (
+				648C10AE22AAAE4000B81B9A /* TIPreferencesController.h */,
+			);
+			path = TextInput;
+			sourceTree = "<group>";
+		};
+		6496A5D7230D6E9D0087F8CB /* AccessibilityUtilities */ = {
+			isa = PBXGroup;
+			children = (
+				6496A5D8230D6EB30087F8CB /* AXSettings.h */,
+			);
+			path = AccessibilityUtilities;
+			sourceTree = "<group>";
+		};
+		716C9341224D5369004B8542 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				7155B423224D5B980042A993 /* XCTest.framework */,
+				716C9343224D53DF004B8542 /* libAccessibility.tbd */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		7182268F2587432E00661B83 /* CocoaAsyncSocket */ = {
+			isa = PBXGroup;
+			children = (
+				718226C72587443600661B83 /* GCDAsyncSocket.h */,
+				718226C82587443600661B83 /* GCDAsyncSocket.m */,
+			);
+			name = CocoaAsyncSocket;
+			sourceTree = "<group>";
+		};
+		91F9DAE01B99DBC2001349B2 = {
+			isa = PBXGroup;
+			children = (
+				EEE5CABE1C80361500CBBDD9 /* Configurations */,
+				91F9DB731B99DDD8001349B2 /* PrivateHeaders */,
+				498495C81BB2E6FA009CC848 /* Resources */,
+				EEC288F81BF0ED2500B4DC79 /* WebDriverAgentLib */,
+				EEF988341C486655005CA669 /* WebDriverAgentRunner */,
+				FBCAFE00000000000000500B /* WebDriverAgentBroadcast */,
+				EE9AB8021CAEE182008C271F /* Scripts */,
+				91F9DAEA1B99DBC2001349B2 /* Products */,
+				B6E83A410C45944B036B6B0F /* Frameworks */,
+				AD42DD291CF121E600806E5D /* Modules */,
+				F1D241D3B882E0C59526964D /* Lusor */,
+			);
+			indentWidth = 2;
+			sourceTree = "<group>";
+			tabWidth = 2;
+			usesTabs = 0;
+		};
+		91F9DAEA1B99DBC2001349B2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EEF9882A1C486603005CA669 /* WebDriverAgentRunner.xctest */,
+				EE158A991CBD452B00A3E3F0 /* WebDriverAgentLib.framework */,
+				FBCAFE000000000000005002 /* WebDriverAgentBroadcast.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		91F9DB731B99DDD8001349B2 /* PrivateHeaders */ = {
+			isa = PBXGroup;
+			children = (
+				6496A5D7230D6E9D0087F8CB /* AccessibilityUtilities */,
+				C8FB547222D3948300B69954 /* MobileCoreServices */,
+				648C10AD22AAAE2400B81B9A /* TextInput */,
+				648C10A922AAAD7600B81B9A /* UIKitCore */,
+				EED030DB1BFA3461007EDC1D /* XCTest */,
+			);
+			path = PrivateHeaders;
+			sourceTree = "<group>";
+		};
+		AD42DD291CF121E600806E5D /* Modules */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Modules;
+			sourceTree = "<group>";
+		};
+		B6E83A410C45944B036B6B0F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				716C9341224D5369004B8542 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C8FB547222D3948300B69954 /* MobileCoreServices */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = MobileCoreServices;
+			sourceTree = "<group>";
+		};
+		E444DC4A24912EC40060D7EB /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				7182268F2587432E00661B83 /* CocoaAsyncSocket */,
+				E444DC9E24913C080060D7EB /* RoutingHTTPServer */,
+				E444DC52249131050060D7EB /* CocoaHTTPServer */,
+			);
+			name = Vendor;
+			sourceTree = "<group>";
+		};
+		E444DC52249131050060D7EB /* CocoaHTTPServer */ = {
+			isa = PBXGroup;
+			children = (
+				E444DC89249131D30060D7EB /* HTTPConnection.h */,
+				E444DC8C249131D30060D7EB /* HTTPConnection.m */,
+				E444DC8D249131D30060D7EB /* HTTPLogging.h */,
+				E444DC87249131D30060D7EB /* HTTPMessage.h */,
+				E444DC91249131D40060D7EB /* HTTPMessage.m */,
+				E444DC8F249131D40060D7EB /* HTTPResponse.h */,
+				E444DC8B249131D30060D7EB /* HTTPServer.h */,
+				E444DC90249131D40060D7EB /* HTTPServer.m */,
+				E444DC55249131740060D7EB /* Responses */,
+				E444DC53249131640060D7EB /* Categories */,
+			);
+			name = CocoaHTTPServer;
+			sourceTree = "<group>";
+		};
+		E444DC53249131640060D7EB /* Categories */ = {
+			isa = PBXGroup;
+			children = (
+				E444DC7D249131B00060D7EB /* DDNumber.h */,
+				E444DC7F249131B00060D7EB /* DDNumber.m */,
+				E444DC7B249131B00060D7EB /* DDRange.h */,
+				E444DC7E249131B00060D7EB /* DDRange.m */,
+			);
+			name = Categories;
+			sourceTree = "<group>";
+		};
+		E444DC55249131740060D7EB /* Responses */ = {
+			isa = PBXGroup;
+			children = (
+				E444DC60249131890060D7EB /* HTTPDataResponse.h */,
+				E444DC5B249131880060D7EB /* HTTPDataResponse.m */,
+			);
+			name = Responses;
+			sourceTree = "<group>";
+		};
+		E444DC9E24913C080060D7EB /* RoutingHTTPServer */ = {
+			isa = PBXGroup;
+			children = (
+				E444DCA224913C210060D7EB /* HTTPResponseProxy.h */,
+				E444DC9F24913C210060D7EB /* HTTPResponseProxy.m */,
+				E444DCA324913C210060D7EB /* Route.h */,
+				E444DCA024913C210060D7EB /* Route.m */,
+				E444DCAA24913C220060D7EB /* RouteRequest.h */,
+				E444DCA924913C220060D7EB /* RouteRequest.m */,
+				E444DCA124913C210060D7EB /* RouteResponse.h */,
+				E444DCA424913C210060D7EB /* RouteResponse.m */,
+				E444DCA524913C210060D7EB /* RoutingConnection.h */,
+				E444DCA624913C210060D7EB /* RoutingConnection.m */,
+				E444DCA724913C210060D7EB /* RoutingHTTPServer.h */,
+				E444DCA824913C220060D7EB /* RoutingHTTPServer.m */,
+			);
+			name = RoutingHTTPServer;
+			sourceTree = "<group>";
+		};
+		EE9AB73E1CAEDF0C008C271F /* Categories */ = {
+			isa = PBXGroup;
+			children = (
+				716F0D9F2A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.h */,
+				716F0DA02A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.m */,
+				EE0D1F5F1EBCDCF7006A3123 /* NSString+FBVisualLength.h */,
+				EE0D1F601EBCDCF7006A3123 /* NSString+FBVisualLength.m */,
+				714E14B629805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.h */,
+				714E14B729805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.m */,
+				71A5C67129A4F39600421C37 /* XCTIssue+FBPatcher.h */,
+				71A5C67229A4F39600421C37 /* XCTIssue+FBPatcher.m */,
+				AD6C269A1CF2494200F8B5FF /* XCUIApplication+FBHelpers.h */,
+				AD6C269B1CF2494200F8B5FF /* XCUIApplication+FBHelpers.m */,
+				71C8E54F25399A6B008572C1 /* XCUIApplication+FBQuiescence.h */,
+				71C8E55025399A6B008572C1 /* XCUIApplication+FBQuiescence.m */,
+				716C9DFE27315EFF005AD475 /* XCUIApplication+FBUIInterruptions.h */,
+				716C9DFF27315EFF005AD475 /* XCUIApplication+FBUIInterruptions.m */,
+				71D475C02538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.h */,
+				71D475C12538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.m */,
+				AD6C26961CF2481700F8B5FF /* XCUIDevice+FBHelpers.h */,
+				AD6C26971CF2481700F8B5FF /* XCUIDevice+FBHelpers.m */,
+				EE9AB7451CAEDF0C008C271F /* XCUIElement+FBAccessibility.h */,
+				EE9AB7461CAEDF0C008C271F /* XCUIElement+FBAccessibility.m */,
+				71D04DC625356C43008A052C /* XCUIElement+FBCaching.h */,
+				71D04DC725356C43008A052C /* XCUIElement+FBCaching.m */,
+				EE9AB7471CAEDF0C008C271F /* XCUIElement+FBIsVisible.h */,
+				EE9AB7481CAEDF0C008C271F /* XCUIElement+FBIsVisible.m */,
+				0E04133A2DF1E15900AF007C /* XCUIElement+FBMinMax.h */,
+				0E0413372DF1E15100AF007C /* XCUIElement+FBMinMax.m */,
+				71D3B3D3267FC7260076473D /* XCUIElement+FBResolve.h */,
+				71D3B3D4267FC7260076473D /* XCUIElement+FBResolve.m */,
+				EE9AB7491CAEDF0C008C271F /* XCUIElement+FBScrolling.h */,
+				EE9AB74A1CAEDF0C008C271F /* XCUIElement+FBScrolling.m */,
+				AD76723B1D6B7CC000610457 /* XCUIElement+FBTyping.h */,
+				AD76723C1D6B7CC000610457 /* XCUIElement+FBTyping.m */,
+				71B49EC51ED1A58100D51AD6 /* XCUIElement+FBUID.h */,
+				71B49EC61ED1A58100D51AD6 /* XCUIElement+FBUID.m */,
+				EEE3763F1D59F81400ED88DD /* XCUIElement+FBUtilities.h */,
+				EEE376401D59F81400ED88DD /* XCUIElement+FBUtilities.m */,
+				71AE3CF52D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.h */,
+				71AE3CF62D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.m */,
+				EEE376471D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.h */,
+				EEE376481D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.m */,
+				71E75E6B254824230099FC87 /* XCUIElementQuery+FBHelpers.h */,
+				71E75E6C254824230099FC87 /* XCUIElementQuery+FBHelpers.m */,
+				13DE7A59287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.h */,
+				13DE7A5A287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.m */,
+				F59CD6D22EF16E5E00F91287 /* XCUIElement+FBCustomActions.h */,
+				F59CD6D32EF16E5E00F91287 /* XCUIElement+FBCustomActions.m */,
+			);
+			name = Categories;
+			path = WebDriverAgentLib/Categories;
+			sourceTree = SOURCE_ROOT;
+		};
+		EE9AB74F1CAEDF0C008C271F /* Commands */ = {
+			isa = PBXGroup;
+			children = (
+				EE9AB7641CAEDF0C008C271F /* FBUnknownCommands.h */,
+				EE9AB7651CAEDF0C008C271F /* FBUnknownCommands.m */,
+				FBCAFE000000000000000001 /* LusorBroadcastCommands.h */,
+				FBCAFE000000000000000004 /* LusorBroadcastCommands.m */,
+				FBCAFE000000000000005340 /* LusorScreenshotStreamCommands.h */,
+				FBCAFE000000000000005344 /* LusorScreenshotStreamCommands.m */,
+			);
+			name = Commands;
+			path = WebDriverAgentLib/Commands;
+			sourceTree = SOURCE_ROOT;
+		};
+		EE9AB7721CAEDF0C008C271F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Resources;
+			path = WebDriverAgentLib/Resources;
+			sourceTree = SOURCE_ROOT;
+		};
+		EE9AB7741CAEDF0C008C271F /* Routing */ = {
+			isa = PBXGroup;
+			children = (
+				EE9AB7751CAEDF0C008C271F /* FBCommandHandler.h */,
+				EE9AB7761CAEDF0C008C271F /* FBCommandStatus.h */,
+				71B155DB230711E900646AFB /* FBCommandStatus.m */,
+				EE9AB7791CAEDF0C008C271F /* FBElement.h */,
+				713C6DCD1DDC772A00285B92 /* FBElementUtils.h */,
+				713C6DCE1DDC772A00285B92 /* FBElementUtils.m */,
+				71F5BE4D252F14EB00EE9EBA /* FBExceptions.h */,
+				71F5BE4E252F14EB00EE9EBA /* FBExceptions.m */,
+				EEC088E61CB56DA400B65968 /* FBExceptionHandler.h */,
+				EEC088E71CB56DA400B65968 /* FBExceptionHandler.m */,
+				71B155D923070ECF00646AFB /* FBHTTPStatusCodes.h */,
+				EE9AB7801CAEDF0C008C271F /* FBResponseJSONPayload.h */,
+				EE9AB7811CAEDF0C008C271F /* FBResponseJSONPayload.m */,
+				EE9AB7821CAEDF0C008C271F /* FBResponsePayload.h */,
+				EE9AB7831CAEDF0C008C271F /* FBResponsePayload.m */,
+				EE9AB7841CAEDF0C008C271F /* FBRoute.h */,
+				EE9AB7851CAEDF0C008C271F /* FBRoute.m */,
+				EE9AB7861CAEDF0C008C271F /* FBRouteRequest-Private.h */,
+				EE9AB7871CAEDF0C008C271F /* FBRouteRequest.h */,
+				EE9AB7881CAEDF0C008C271F /* FBRouteRequest.m */,
+				EE9AB78C1CAEDF0C008C271F /* FBWebServer.h */,
+				EE9AB78D1CAEDF0C008C271F /* FBWebServer.m */,
+				13DE7A41287C2A8D003243C6 /* FBXCAccessibilityElement.h */,
+				13DE7A42287C2A8D003243C6 /* FBXCAccessibilityElement.m */,
+				13DE7A47287C4005003243C6 /* FBXCDeviceEvent.h */,
+				13DE7A48287C4005003243C6 /* FBXCDeviceEvent.m */,
+				13DE7A4D287C46BB003243C6 /* FBXCElementSnapshot.h */,
+				13DE7A4E287C46BB003243C6 /* FBXCElementSnapshot.m */,
+				13DE7A53287CA1EC003243C6 /* FBXCElementSnapshotWrapper.h */,
+				13DE7A54287CA1EC003243C6 /* FBXCElementSnapshotWrapper.m */,
+			);
+			name = Routing;
+			path = WebDriverAgentLib/Routing;
+			sourceTree = SOURCE_ROOT;
+		};
+		EE9AB78E1CAEDF0C008C271F /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				13815F6D2328D20400CDAB61 /* FBActiveAppDetectionPoint.h */,
+				13815F6E2328D20400CDAB61 /* FBActiveAppDetectionPoint.m */,
+				EE9B76A11CF7A43900275851 /* FBConfiguration.h */,
+				EE9B76A21CF7A43900275851 /* FBConfiguration.m */,
+				EE7E27181D06C69F001BEC7B /* FBDebugLogDelegateDecorator.h */,
+				EE7E27191D06C69F001BEC7B /* FBDebugLogDelegateDecorator.m */,
+				715A84CD2DD92AD3007134CC /* FBElementHelpers.h */,
+				715A84CE2DD92AD3007134CC /* FBElementHelpers.m */,
+				EE9AB78F1CAEDF0C008C271F /* FBElementTypeTransformer.h */,
+				EE9AB7901CAEDF0C008C271F /* FBElementTypeTransformer.m */,
+				EE3A18601CDE618F00DE4205 /* FBErrorBuilder.h */,
+				EE3A18611CDE618F00DE4205 /* FBErrorBuilder.m */,
+				EE6A89381D0B38640083E92B /* FBFailureProofTestCase.h */,
+				EE6A89391D0B38640083E92B /* FBFailureProofTestCase.m */,
+				63CCF91021ECE4C700E94ABD /* FBImageProcessor.h */,
+				63CCF91121ECE4C700E94ABD /* FBImageProcessor.m */,
+				7150348521A6DAD600A0F4BA /* FBImageUtils.h */,
+				7150348621A6DAD600A0F4BA /* FBImageUtils.m */,
+				EE9B76A31CF7A43900275851 /* FBLogger.h */,
+				EE9B76A41CF7A43900275851 /* FBLogger.m */,
+				EE9B76A51CF7A43900275851 /* FBMacros.h */,
+				EE1888381DA661C400307AA8 /* FBMathUtils.h */,
+				EE1888391DA661C400307AA8 /* FBMathUtils.m */,
+				71930C4020662E1F00D3AFEC /* FBPasteboard.h */,
+				71930C4120662E1F00D3AFEC /* FBPasteboard.m */,
+				716C9DF827315D21005AD475 /* FBReflectionUtils.h */,
+				716C9DF927315D21005AD475 /* FBReflectionUtils.m */,
+				EEE9B4701CD02B88009D2030 /* FBRunLoopSpinner.h */,
+				EEE9B4711CD02B88009D2030 /* FBRunLoopSpinner.m */,
+				EE9AB7911CAEDF0C008C271F /* FBRuntimeUtils.h */,
+				EE9AB7921CAEDF0C008C271F /* FBRuntimeUtils.m */,
+				71F3E7D225417FF400E0C22B /* FBSettings.h */,
+				71F3E7D325417FF400E0C22B /* FBSettings.m */,
+				71C9EAAA25E8415A00470CD8 /* FBScreenshot.h */,
+				71C9EAAB25E8415A00470CD8 /* FBScreenshot.m */,
+				7157B28F221DADD2001C348C /* FBXCAXClientProxy.h */,
+				7157B290221DADD2001C348C /* FBXCAXClientProxy.m */,
+				EE5A24401F136C8D0078B1D9 /* FBXCodeCompatibility.h */,
+				EE5A24411F136C8D0078B1D9 /* FBXCodeCompatibility.m */,
+				EE35AD791E3B80C000A02D78 /* FBXCTestDaemonsProxy.h */,
+				EE35AD7A1E3B80C000A02D78 /* FBXCTestDaemonsProxy.m */,
+				EE6B64FB1D0F86EF00E85F5D /* XCTestPrivateSymbols.h */,
+				EE6B64FC1D0F86EF00E85F5D /* XCTestPrivateSymbols.m */,
+				B316351B2DDF0CF5007D9317 /* FBAccessibilityTraits.m */,
+				B316351E2DDF0D0B007D9317 /* FBAccessibilityTraits.h */,
+				FBCAFE000000000000005320 /* LusorBroadcastController.h */,
+				FBCAFE000000000000005321 /* LusorBroadcastController.m */,
+				FBCAFE000000000000005330 /* LusorCaptureSession.h */,
+				FBCAFE000000000000005332 /* LusorCaptureSession.m */,
+				FBCAFE000000000000005334 /* LusorScreenshotSource.h */,
+				FBCAFE000000000000005336 /* LusorScreenshotSource.m */,
+			);
+			name = Utilities;
+			path = WebDriverAgentLib/Utilities;
+			sourceTree = SOURCE_ROOT;
+		};
+		EE9AB8021CAEE182008C271F /* Scripts */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Scripts;
+			sourceTree = "<group>";
+		};
+		EEC288F81BF0ED2500B4DC79 /* WebDriverAgentLib */ = {
+			isa = PBXGroup;
+			children = (
+				E444DC4A24912EC40060D7EB /* Vendor */,
+				EE9AB73E1CAEDF0C008C271F /* Categories */,
+				EE9AB74F1CAEDF0C008C271F /* Commands */,
+				EE9AB7721CAEDF0C008C271F /* Resources */,
+				EE9AB7741CAEDF0C008C271F /* Routing */,
+				EE9AB78E1CAEDF0C008C271F /* Utilities */,
+				EE158B5E1CBD47A000A3E3F0 /* WebDriverAgentLib.h */,
+				EE3A18641CDE734B00DE4205 /* FBKeyboard.h */,
+				EE3A18651CDE734B00DE4205 /* FBKeyboard.m */,
+			);
+			name = WebDriverAgentLib;
+			path = XCTWebDriverAgentLib;
+			sourceTree = "<group>";
+		};
+		EED030DB1BFA3461007EDC1D /* XCTest */ = {
+			isa = PBXGroup;
+			children = (
+				EE35ACA41E3B77D600A02D78 /* CDStructures.h */,
+				EE35ACB81E3B77D600A02D78 /* XCAXClient_iOS.h */,
+				EE35ACB91E3B77D600A02D78 /* XCDebugLogDelegate-Protocol.h */,
+				EE35ACC21E3B77D600A02D78 /* XCPointerEvent.h */,
+				EE35ACC31E3B77D600A02D78 /* XCPointerEventPath.h */,
+				EE35ACC91E3B77D600A02D78 /* XCSynthesizedEventRecord.h */,
+				EE35ACCF1E3B77D600A02D78 /* XCTest.h */,
+				EE35ACD01E3B77D600A02D78 /* XCTestCase.h */,
+				EE35ACD31E3B77D600A02D78 /* XCTestConfiguration.h */,
+				EE35ACD61E3B77D600A02D78 /* XCTestDriver.h */,
+				EE35ACEC1E3B77D600A02D78 /* XCTNSPredicateExpectationObject-Protocol.h */,
+				EE35ACEF1E3B77D600A02D78 /* XCTRunnerDaemonSession.h */,
+				EE35ACF91E3B77D600A02D78 /* XCUIApplication.h */,
+				EE35ACFA1E3B77D600A02D78 /* XCUIApplicationImpl.h */,
+				EE35ACFB1E3B77D600A02D78 /* XCUIApplicationProcess.h */,
+				EE35ACFC1E3B77D600A02D78 /* XCUICoordinate.h */,
+				EE35ACFD1E3B77D600A02D78 /* XCUIDevice.h */,
+				EE35ACFE1E3B77D600A02D78 /* XCUIElement.h */,
+				EE35AD021E3B77D600A02D78 /* XCUIElementQuery.h */,
+				1357E295233D05240054BDB8 /* XCUIHitPointResult.h */,
+				1BA7DD8C206D694B007C7C26 /* XCTElementSetTransformer-Protocol.h */,
+				7119097B2152580600BA3C7E /* XCUIScreen.h */,
+				711CD03325ED1106001C01D2 /* XCUIScreenDataSource-Protocol.h */,
+				DB5400B170F08C71779CCD0E /* XCTCapabilities.h */,
+				8B069904A4086E12556F1FAB /* XCTCapabilitiesProviding-Protocol.h */,
+				38E3FC945B8BF6F6AFD73EE7 /* XCTElementSnapshotAttributeDataSource-Protocol.h */,
+				EC8B17452E38AA1AE03AE251 /* XCTElementSnapshotProvider-Protocol.h */,
+				ACB055BCA9CCEAB3DECD1A74 /* XCTIssue.h */,
+				CD4DA0D55FD20614EDA82368 /* XCTIssueHandling-Protocol.h */,
+				42D2B5A0C490D9698C2A87A9 /* XCTMacCatalystStatusProviding-Protocol.h */,
+				8EEB78C32D7E6DD6E4EBCD26 /* XCTMemoryCheckerDelegate-Protocol.h */,
+				A2793FE9DE63C687BB6E2D37 /* XCTMessagingChannel_RunnerToDaemon-Protocol.h */,
+				C928E94CBC13E262D818C28E /* XCTMessagingRole_BundleRequesting-Protocol.h */,
+				62A682C55077710D1D90ABC3 /* XCTMessagingRole_CapabilityExchange-Protocol.h */,
+				2E2F8B9A21359AC98424DDE0 /* XCTMessagingRole_EventSynthesis-Protocol.h */,
+				AA2351C66A4616534FB81AE4 /* XCTMessagingRole_ForcePressureSupportQuerying-Protocol.h */,
+				94D7F0C1E30FBDB5D2583908 /* XCTMessagingRole_HIDEventRecording-Protocol.h */,
+				13D863EAE7F6F8B7E42D99B9 /* XCTMessagingRole_MemoryTesting-Protocol.h */,
+				CCCBEAE654102DBB1C8C22CD /* XCTMessagingRole_ProtectedResourceAuthorization-Protocol.h */,
+				F0D85EFE3ACAC48EEE0F8348 /* XCTMessagingRole_ScreenRecording-Protocol.h */,
+				4E2F683D8A6C6EAAEC8B080A /* XCTMessagingRole_SignpostRequesting-Protocol.h */,
+				FCD1815F2BF21CA0936B04E1 /* XCTMessagingRole_SiriAutomation-Protocol.h */,
+				EA24F4BE52B2520874E09BEF /* XCTMessagingRole_SystemConfiguration-Protocol.h */,
+				2BA6647ADE7B44F13513065A /* XCTMessagingRole_TelemetrySending-Protocol.h */,
+				4951F55904679A17CDFEC186 /* XCTMessagingRole_UIAutomationRunnerEventReporting-Protocol.h */,
+				036CD60C5DFA1644E3D51289 /* XCTMessagingRole_UserPresence-Protocol.h */,
+				8E47AA1A44A4A3C6EDCB6804 /* XCTRemoteSignpostListenerProxy-Protocol.h */,
+				01AF8E73DD47455B4854E470 /* XCTRunnerAutomationSession-Protocol.h */,
+				B8A163261EFA440E42CA6AC1 /* XCTRunnerDaemonSessionUIAutomationDelegate-Protocol.h */,
+				8A5EC96F8F1C3888B9E24FAA /* XCTRunnerIDESessionDelegate-Protocol.h */,
+				6F9351F7A43851CA5DFF47CD /* XCTSignpostListener-Protocol.h */,
+				530D925D1492C4DF826B46BB /* XCTSourceCodeContext.h */,
+				81BB54ECBFB5B7B680BB5D4F /* XCTSourceCodeLocation.h */,
+				E29888B75A756D1CCD21604C /* XCTestCaseDiscoveryUIAutomationDelegate-Protocol.h */,
+				49D8AC825D239A4A1D834F62 /* XCTestCaseUIAutomationDelegate-Protocol.h */,
+				A80A1C12FA9899367D316E8C /* XCTestCastMethodNamesUIAutomationDelegate-Protocol.h */,
+				EA96C2FEDE73CB5148BA4949 /* XCUIAXNotificationHandling-Protocol.h */,
+				D47DD8BF27FE639742EA2E3E /* XCUIAccessibilityInterface-Protocol.h */,
+				DB5797DE5A0B4E7EE3D166F7 /* XCUIAlertMonitoring-Protocol.h */,
+				603D97F0F9A5B9D4E6442BF2 /* XCUIApplicationAutomationSessionProviding-Protocol.h */,
+				221BC403F42F61DDB1F11DD0 /* XCUIApplicationImplReporter-Protocol.h */,
+				00834B3220005AD5A5ABEF7C /* XCUIApplicationManaging-Protocol.h */,
+				100F88CC697C688B7444D5BB /* XCUIApplicationMonitor-Protocol.h */,
+				63FB001C1E84011C0096E5D8 /* XCUIApplicationPlatformServicesProviderDelegate-Protocol.h */,
+				43FCB89739438814F43BCA24 /* XCUIApplicationProcessDelegate-Protocol.h */,
+				3C710FE3AB9E9C22BD2A9E84 /* XCUIApplicationProcessManaging-Protocol.h */,
+				3238E68F292452D8234153F1 /* XCUIApplicationProcessTracker-Protocol.h */,
+				5CF2F53B94CC13C628FC7760 /* XCUIDeviceAutomationModeInterface-Protocol.h */,
+				4C19CEEEC9858A106061D1F8 /* XCUIDeviceDelayedAttachmentTransferSupportInterface-Protocol.h */,
+				003AAAB9CB5FB38E45E05F6F /* XCUIDeviceEventAndStateInterface-Protocol.h */,
+				8EF5BE504321321FB9320C43 /* XCUIElementAttributesPrivate-Protocol.h */,
+				0DC62BF635704E9C72AF533E /* XCUIElementEventTarget-Protocol.h */,
+				AF208CBAC82CDFF8B6F88867 /* XCUIElementTypeQueryProvider_Private-Protocol.h */,
+				B38AC76FAF9275974F272DE9 /* XCUIEventRecording-Protocol.h */,
+				44019CB45CF491B5FDAB8213 /* XCUIInterruptionMonitoring-Protocol.h */,
+				55B3452AB887CADB7AD757A4 /* XCUIIssueDiagnosticsProviding-Protocol.h */,
+				3DD2F42015E89D253EA57F63 /* XCUIRemoteAccessibilityInterface-Protocol.h */,
+				F2034DFA5DEC7D26F32590EF /* XCUIRemoteDeviceRunner-Protocol.h */,
+				9A0B17F41E4461BBD09A2962 /* XCUIResetAuthorizationStatusOfProtectedResourcesInterface-Protocol.h */,
+				30ABCB5051B826025F77E360 /* XCUIXcodeApplicationManaging-Protocol.h */,
+				059F291E7D13B17580B4AD43 /* _XCTMessaging_VoidProtocol-Protocol.h */,
+			);
+			path = XCTest;
+			sourceTree = "<group>";
+		};
+		EEE5CABE1C80361500CBBDD9 /* Configurations */ = {
+			isa = PBXGroup;
+			children = (
+				EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */,
+			);
+			path = Configurations;
+			sourceTree = "<group>";
+		};
+		EEF988341C486655005CA669 /* WebDriverAgentRunner */ = {
+			isa = PBXGroup;
+			children = (
+				EE9AB7FD1CAEE048008C271F /* UITestingUITests.m */,
+				A1B2C3D4E5F600000000001A /* Assets.xcassets */,
+			);
+			name = WebDriverAgentRunner;
+			path = XCTUITestRunner;
+			sourceTree = SOURCE_ROOT;
+		};
+		F1D241D3B882E0C59526964D /* Lusor */ = {
+			isa = PBXGroup;
+			children = (
+				9E7D4F94AB1924D37E85F04F /* LusorAgentCommands.m */,
+				7C7E428C826F76935DAF7CD6 /* LusorAgentCommands.h */,
+				6A824C179328797C76C8315E /* LusorAgentConfiguration.m */,
+				205442168E5818BE4D9421D7 /* LusorAgentConfiguration.h */,
+				04744D51BFDEC54FD8E70F8F /* LusorCompressedTree.m */,
+				8AA3417694D744109710F46C /* LusorCompressedTree.h */,
+				2BFD4BB59CDEFE1EB1028974 /* LusorDenylistFFI.m */,
+				E15F4688991611F3332964CF /* LusorDenylistFFI.h */,
+				8BB647768A906BEAB550D840 /* LusorDenylistGate.m */,
+				CEF0467B9C65A99839E0A253 /* LusorDenylistGate.h */,
+				F453430CB9D2DFC5623CD1C3 /* LusorGestureSynthesizer.m */,
+				D3494AA281CDFDC35A131A30 /* LusorGestureSynthesizer.h */,
+				324E420E94C1849B268537A6 /* LusorResponsePayload.m */,
+				E0C04F3DB9389043E49356F1 /* LusorResponsePayload.h */,
+				40F34BB36311519EB1DDB876 /* LusorSettings.m */,
+				E7624F7E78BD3665A4AA139D /* LusorSettings.h */,
+				847D4372AC1A82329F256067 /* LusorStateBuilder.m */,
+				F52248F3AFCD027A8790D01C /* LusorStateBuilder.h */,
+			);
+			name = Lusor;
+			path = Lusor;
+			sourceTree = "<group>";
+		};
+		FBCAFE00000000000000500B /* WebDriverAgentBroadcast */ = {
+			isa = PBXGroup;
+			children = (
+				FBCAFE00000000000000500C /* Info.plist */,
+				FBCAFE000000000000005101 /* LusorBroadcastSampleHandler.h */,
+				FBCAFE000000000000005102 /* LusorBroadcastSampleHandler.m */,
+			);
+			path = WebDriverAgentBroadcast;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		015926D657880CF9D0F58092 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE158A961CBD452B00A3E3F0 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EEE376491D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.h in Headers */,
+				EE6B64FD1D0F86EF00E85F5D /* XCTestPrivateSymbols.h in Headers */,
+				AD76723D1D6B7CC000610457 /* XCUIElement+FBTyping.h in Headers */,
+				EEE376451D59F81400ED88DD /* XCUIElement+FBUtilities.h in Headers */,
+				EE158AB21CBD456F00A3E3F0 /* XCUIElement+FBScrolling.h in Headers */,
+				EE35AD341E3B77D600A02D78 /* XCPointerEventPath.h in Headers */,
+				EE158AE11CBD456F00A3E3F0 /* FBRouteRequest.h in Headers */,
+				71F5BE4F252F14EB00EE9EBA /* FBExceptions.h in Headers */,
+				648C10AB22AAAD9C00B81B9A /* UIKeyboardImpl.h in Headers */,
+				EE35AD401E3B77D600A02D78 /* XCTest.h in Headers */,
+				716C9E0027315EFF005AD475 /* XCUIApplication+FBUIInterruptions.h in Headers */,
+				13DE7A55287CA1EC003243C6 /* FBXCElementSnapshotWrapper.h in Headers */,
+				F59CD6D42EF16E5E00F91287 /* XCUIElement+FBCustomActions.h in Headers */,
+				EE35AD6A1E3B77D600A02D78 /* XCUIApplication.h in Headers */,
+				7119097C2152580600BA3C7E /* XCUIScreen.h in Headers */,
+				EE158AE01CBD456F00A3E3F0 /* FBRouteRequest-Private.h in Headers */,
+				E444DCB124913C220060D7EB /* RoutingConnection.h in Headers */,
+				EE35AD601E3B77D600A02D78 /* XCTRunnerDaemonSession.h in Headers */,
+				6496A5D9230D6EB30087F8CB /* AXSettings.h in Headers */,
+				EE35AD5D1E3B77D600A02D78 /* XCTNSPredicateExpectationObject-Protocol.h in Headers */,
+				714E14B829805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.h in Headers */,
+				EE158B5F1CBD47A000A3E3F0 /* WebDriverAgentLib.h in Headers */,
+				71D475C22538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.h in Headers */,
+				EE158AE61CBD456F00A3E3F0 /* FBWebServer.h in Headers */,
+				EE0D1F611EBCDCF7006A3123 /* NSString+FBVisualLength.h in Headers */,
+				EE35AD7B1E3B80C000A02D78 /* FBXCTestDaemonsProxy.h in Headers */,
+				13DE7A4F287C46BB003243C6 /* FBXCElementSnapshot.h in Headers */,
+				71C9EAAC25E8415A00470CD8 /* FBScreenshot.h in Headers */,
+				EE158AB01CBD456F00A3E3F0 /* XCUIElement+FBIsVisible.h in Headers */,
+				EE158ADC1CBD456F00A3E3F0 /* FBResponsePayload.h in Headers */,
+				13815F6F2328D20400CDAB61 /* FBActiveAppDetectionPoint.h in Headers */,
+				EE158ACC1CBD456F00A3E3F0 /* FBUnknownCommands.h in Headers */,
+				EE35AD411E3B77D600A02D78 /* XCTestCase.h in Headers */,
+				EE35AD6B1E3B77D600A02D78 /* XCUIApplicationImpl.h in Headers */,
+				71D3B3D5267FC7260076473D /* XCUIElement+FBResolve.h in Headers */,
+				EE18883A1DA661C400307AA8 /* FBMathUtils.h in Headers */,
+				13DE7A49287C4005003243C6 /* FBXCDeviceEvent.h in Headers */,
+				71B155DA23070ECF00646AFB /* FBHTTPStatusCodes.h in Headers */,
+				713C6DCF1DDC772A00285B92 /* FBElementUtils.h in Headers */,
+				EE35AD6D1E3B77D600A02D78 /* XCUICoordinate.h in Headers */,
+				71AE3CF92D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.h in Headers */,
+				E444DC97249131D40060D7EB /* HTTPServer.h in Headers */,
+				E444DCAE24913C220060D7EB /* HTTPResponseProxy.h in Headers */,
+				1357E296233D05240054BDB8 /* XCUIHitPointResult.h in Headers */,
+				711CD03425ED1106001C01D2 /* XCUIScreenDataSource-Protocol.h in Headers */,
+				EE158AAE1CBD456F00A3E3F0 /* XCUIElement+FBAccessibility.h in Headers */,
+				EE35AD441E3B77D600A02D78 /* XCTestConfiguration.h in Headers */,
+				715A84D02DD92AD3007134CC /* FBElementHelpers.h in Headers */,
+				EE158AE81CBD456F00A3E3F0 /* FBElementTypeTransformer.h in Headers */,
+				7157B291221DADD2001C348C /* FBXCAXClientProxy.h in Headers */,
+				EE158ADA1CBD456F00A3E3F0 /* FBResponseJSONPayload.h in Headers */,
+				EE158AD01CBD456F00A3E3F0 /* FBElement.h in Headers */,
+				EE158AD41CBD456F00A3E3F0 /* FBExceptionHandler.h in Headers */,
+				EE158ADE1CBD456F00A3E3F0 /* FBRoute.h in Headers */,
+				E444DC81249131B10060D7EB /* DDRange.h in Headers */,
+				EE35AD471E3B77D600A02D78 /* XCTestDriver.h in Headers */,
+				E444DC93249131D40060D7EB /* HTTPMessage.h in Headers */,
+				EE35AD3A1E3B77D600A02D78 /* XCSynthesizedEventRecord.h in Headers */,
+				E444DCAD24913C220060D7EB /* RouteResponse.h in Headers */,
+				13DE7A5B287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.h in Headers */,
+				E444DC83249131B10060D7EB /* DDNumber.h in Headers */,
+				71A5C67329A4F39600421C37 /* XCTIssue+FBPatcher.h in Headers */,
+				716F0DA12A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.h in Headers */,
+				EE158AEA1CBD456F00A3E3F0 /* FBRuntimeUtils.h in Headers */,
+				E444DCB324913C220060D7EB /* RoutingHTTPServer.h in Headers */,
+				71B49EC71ED1A58100D51AD6 /* XCUIElement+FBUID.h in Headers */,
+				EE35AD6E1E3B77D600A02D78 /* XCUIDevice.h in Headers */,
+				EE158ACE1CBD456F00A3E3F0 /* FBCommandHandler.h in Headers */,
+				71C8E55125399A6B008572C1 /* XCUIApplication+FBQuiescence.h in Headers */,
+				63CCF91221ECE4C700E94ABD /* FBImageProcessor.h in Headers */,
+				EE158ACF1CBD456F00A3E3F0 /* FBCommandStatus.h in Headers */,
+				EE35AD291E3B77D600A02D78 /* XCAXClient_iOS.h in Headers */,
+				648C10AF22AAAE4000B81B9A /* TIPreferencesController.h in Headers */,
+				E444DC6C249131890060D7EB /* HTTPDataResponse.h in Headers */,
+				EE35AD731E3B77D600A02D78 /* XCUIElementQuery.h in Headers */,
+				EE35AD331E3B77D600A02D78 /* XCPointerEvent.h in Headers */,
+				71D04DC825356C43008A052C /* XCUIElement+FBCaching.h in Headers */,
+				E444DC99249131D40060D7EB /* HTTPLogging.h in Headers */,
+				E444DC9B249131D40060D7EB /* HTTPResponse.h in Headers */,
+				EEE9B4721CD02B88009D2030 /* FBRunLoopSpinner.h in Headers */,
+				EE3A18621CDE618F00DE4205 /* FBErrorBuilder.h in Headers */,
+				0E04133B2DF1E15900AF007C /* XCUIElement+FBMinMax.h in Headers */,
+				EE3A18661CDE734B00DE4205 /* FBKeyboard.h in Headers */,
+				AD6C269C1CF2494200F8B5FF /* XCUIApplication+FBHelpers.h in Headers */,
+				AD6C26981CF2481700F8B5FF /* XCUIDevice+FBHelpers.h in Headers */,
+				EE9B76AA1CF7A43900275851 /* FBMacros.h in Headers */,
+				71F3E7D425417FF400E0C22B /* FBSettings.h in Headers */,
+				13DE7A43287C2A8D003243C6 /* FBXCAccessibilityElement.h in Headers */,
+				EE9B76A61CF7A43900275851 /* FBConfiguration.h in Headers */,
+				B31635202DDF0D0B007D9317 /* FBAccessibilityTraits.h in Headers */,
+				EE35AD2A1E3B77D600A02D78 /* XCDebugLogDelegate-Protocol.h in Headers */,
+				7150348721A6DAD600A0F4BA /* FBImageUtils.h in Headers */,
+				E444DCAF24913C220060D7EB /* Route.h in Headers */,
+				EE9B76A81CF7A43900275851 /* FBLogger.h in Headers */,
+				EE35AD6F1E3B77D600A02D78 /* XCUIElement.h in Headers */,
+				71930C4220662E1F00D3AFEC /* FBPasteboard.h in Headers */,
+				EE7E271C1D06C69F001BEC7B /* FBDebugLogDelegateDecorator.h in Headers */,
+				EE35AD6C1E3B77D600A02D78 /* XCUIApplicationProcess.h in Headers */,
+				EE35AD151E3B77D600A02D78 /* CDStructures.h in Headers */,
+				71E75E6D254824230099FC87 /* XCUIElementQuery+FBHelpers.h in Headers */,
+				716C9DFA27315D21005AD475 /* FBReflectionUtils.h in Headers */,
+				E444DCB624913C220060D7EB /* RouteRequest.h in Headers */,
+				718226CC2587443700661B83 /* GCDAsyncSocket.h in Headers */,
+				EE6A893A1D0B38640083E92B /* FBFailureProofTestCase.h in Headers */,
+				E444DC95249131D40060D7EB /* HTTPConnection.h in Headers */,
+				9D806BE84EDEFF2B9BC6F729 /* XCTCapabilities.h in Headers */,
+				2B9D1292546083ACA2E34DB4 /* XCTCapabilitiesProviding-Protocol.h in Headers */,
+				F49E5675DB57AA9F67C662E2 /* XCTElementSnapshotAttributeDataSource-Protocol.h in Headers */,
+				24BB9F6DBFBCEB5839984180 /* XCTElementSnapshotProvider-Protocol.h in Headers */,
+				75C826873B52331693682180 /* XCTIssue.h in Headers */,
+				653D97915AD965AFFB133093 /* XCTIssueHandling-Protocol.h in Headers */,
+				6B68382176E9918AF3110710 /* XCTMacCatalystStatusProviding-Protocol.h in Headers */,
+				528747420DE2B33940204B98 /* XCTMemoryCheckerDelegate-Protocol.h in Headers */,
+				C47007FD2047EBF580060870 /* XCTMessagingChannel_RunnerToDaemon-Protocol.h in Headers */,
+				17847B7E3336DD878EC33908 /* XCTMessagingRole_BundleRequesting-Protocol.h in Headers */,
+				C6E2082385DCBBF0D9E5F1DC /* XCTMessagingRole_CapabilityExchange-Protocol.h in Headers */,
+				C6D271F7B0C019C71E4C44FB /* XCTMessagingRole_EventSynthesis-Protocol.h in Headers */,
+				5D8922D8CA1104F424884038 /* XCTMessagingRole_ForcePressureSupportQuerying-Protocol.h in Headers */,
+				F044875736461509BDFC72B9 /* XCTMessagingRole_HIDEventRecording-Protocol.h in Headers */,
+				FC607DB5132FEF425237267B /* XCTMessagingRole_MemoryTesting-Protocol.h in Headers */,
+				2238B4FC5C7DCD4B4215444D /* XCTMessagingRole_ProtectedResourceAuthorization-Protocol.h in Headers */,
+				7B915C6285B9E84989FCB3D9 /* XCTMessagingRole_ScreenRecording-Protocol.h in Headers */,
+				317B37A91569F67DE9B2EACD /* XCTMessagingRole_SignpostRequesting-Protocol.h in Headers */,
+				7A2822942A7A435177674385 /* XCTMessagingRole_SiriAutomation-Protocol.h in Headers */,
+				33114F7BD00543F50F3BA4C8 /* XCTMessagingRole_SystemConfiguration-Protocol.h in Headers */,
+				059D8E55BE9C5231DA354B0B /* XCTMessagingRole_TelemetrySending-Protocol.h in Headers */,
+				1E668A3BF614D719AE5B4450 /* XCTMessagingRole_UIAutomationRunnerEventReporting-Protocol.h in Headers */,
+				FDCF9A86C0531A1240ADAD4D /* XCTMessagingRole_UserPresence-Protocol.h in Headers */,
+				C3E6942879518EC529341A25 /* XCTRemoteSignpostListenerProxy-Protocol.h in Headers */,
+				7182A87F3CAA27F71B624AD2 /* XCTRunnerAutomationSession-Protocol.h in Headers */,
+				07D0D478F000C48B33956E9A /* XCTRunnerDaemonSessionUIAutomationDelegate-Protocol.h in Headers */,
+				DF0FF8388E4C4CFDD1746BF7 /* XCTRunnerIDESessionDelegate-Protocol.h in Headers */,
+				C8350994D5FE05F8BE659171 /* XCTSignpostListener-Protocol.h in Headers */,
+				6E9672EC1A999619AED1EF4D /* XCTSourceCodeContext.h in Headers */,
+				E951C9DC61A9C5B886B758C7 /* XCTSourceCodeLocation.h in Headers */,
+				C07F140AF96143A0A5CAA2B0 /* XCTestCaseDiscoveryUIAutomationDelegate-Protocol.h in Headers */,
+				E9D0AEDEF6071D720A134E36 /* XCTestCaseUIAutomationDelegate-Protocol.h in Headers */,
+				C1414C29C836902466C4D6DB /* XCTestCastMethodNamesUIAutomationDelegate-Protocol.h in Headers */,
+				7AF7867A7C01AD420A4B8006 /* XCUIAXNotificationHandling-Protocol.h in Headers */,
+				D234E390A449065FA22F28EF /* XCUIAccessibilityInterface-Protocol.h in Headers */,
+				05AD9DFEC97A6E9BDF798CDF /* XCUIAlertMonitoring-Protocol.h in Headers */,
+				E1F9DBCDED4574CBF53450BE /* XCUIApplicationAutomationSessionProviding-Protocol.h in Headers */,
+				A14687C1A2FC70A2356B7839 /* XCUIApplicationImplReporter-Protocol.h in Headers */,
+				BE63FC311D9DD0A98874568B /* XCUIApplicationManaging-Protocol.h in Headers */,
+				61200BFA4A2ABBE0A9AF82FD /* XCUIApplicationMonitor-Protocol.h in Headers */,
+				02BFEE1B0BF7B6532A9D1BFD /* XCUIApplicationPlatformServicesProviderDelegate-Protocol.h in Headers */,
+				B6AB97EF303CCF15017EB07A /* XCUIApplicationProcessDelegate-Protocol.h in Headers */,
+				E974ABEF5CF3E0EF12867E4B /* XCUIApplicationProcessManaging-Protocol.h in Headers */,
+				66030D36126676CD334588B3 /* XCUIApplicationProcessTracker-Protocol.h in Headers */,
+				C3FAD491D46BA2655FDD5861 /* XCUIDeviceAutomationModeInterface-Protocol.h in Headers */,
+				35C087E005C82F9642F8A76C /* XCUIDeviceDelayedAttachmentTransferSupportInterface-Protocol.h in Headers */,
+				FEC3A97A4929115A192F947A /* XCUIDeviceEventAndStateInterface-Protocol.h in Headers */,
+				668B1D9AFF85F0538E738675 /* XCUIElementAttributesPrivate-Protocol.h in Headers */,
+				7E8A58D4008272867717EC09 /* XCUIElementEventTarget-Protocol.h in Headers */,
+				BBB48B112970D60C5DBF4A79 /* XCUIElementTypeQueryProvider_Private-Protocol.h in Headers */,
+				5E6CDEC88D7F31EEDA3B11FC /* XCUIEventRecording-Protocol.h in Headers */,
+				914D7116A5BF672ACC7F1CE6 /* XCUIInterruptionMonitoring-Protocol.h in Headers */,
+				0EFF39CC188B42E85D258F5A /* XCUIIssueDiagnosticsProviding-Protocol.h in Headers */,
+				45857453287A5CCEEFDCEE02 /* XCUIRemoteAccessibilityInterface-Protocol.h in Headers */,
+				A1CB92379D590821A4D15953 /* XCUIRemoteDeviceRunner-Protocol.h in Headers */,
+				09C9A6DCF11987546931BE57 /* XCUIResetAuthorizationStatusOfProtectedResourcesInterface-Protocol.h in Headers */,
+				36635A59A5AEDDEFC2FC01E3 /* XCUIXcodeApplicationManaging-Protocol.h in Headers */,
+				2F75D210958556EFE6DEBB53 /* _XCTMessaging_VoidProtocol-Protocol.h in Headers */,
+				8CB293E6451EB1A6D1240BAA /* XCTElementSetTransformer-Protocol.h in Headers */,
+				F96243A3A6A879B1E8BD73D1 /* LusorAgentCommands.h in Headers */,
+				F1B24731A475074B7F93EABC /* LusorAgentConfiguration.h in Headers */,
+				DE5F4B1B917609944E4E35B4 /* LusorCompressedTree.h in Headers */,
+				39C749ACB6821FCC90F98B72 /* LusorDenylistFFI.h in Headers */,
+				46D6479081716B1B744FEC04 /* LusorDenylistGate.h in Headers */,
+				9BA84EFA8B38F6C71FACF811 /* LusorGestureSynthesizer.h in Headers */,
+				C95A47089F89DF9BA2B98C49 /* LusorResponsePayload.h in Headers */,
+				F8CB3F1AC2C3A0979F596ED7 /* LusorSettings.h in Headers */,
+				65EF44698BC7D1174FB8A3DA /* LusorStateBuilder.h in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		EE158A981CBD452B00A3E3F0 /* WebDriverAgentLib */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE158AA01CBD452B00A3E3F0 /* Build configuration list for PBXNativeTarget "WebDriverAgentLib" */;
+			buildPhases = (
+				A10950000000000000000002 /* Build Rust broadcast pipeline */,
+				EE158A941CBD452B00A3E3F0 /* Sources */,
+				EE158A951CBD452B00A3E3F0 /* Frameworks */,
+				EE158A961CBD452B00A3E3F0 /* Headers */,
+				EE158A971CBD452B00A3E3F0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WebDriverAgentLib;
+			productName = WebDriverAgentLib_;
+			productReference = EE158A991CBD452B00A3E3F0 /* WebDriverAgentLib.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		EEF988291C486603005CA669 /* WebDriverAgentRunner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EEF988311C486604005CA669 /* Build configuration list for PBXNativeTarget "WebDriverAgentRunner" */;
+			buildPhases = (
+				EEF988261C486603005CA669 /* Sources */,
+				EEF988271C486603005CA669 /* Frameworks */,
+				EEF988281C486603005CA669 /* Resources */,
+				EE93CFF41CCA501300708122 /* Copy frameworks */,
+				015926D657880CF9D0F58092 /* Headers */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE158B5C1CBD462500A3E3F0 /* PBXTargetDependency */,
+				FBCAFE00000000000000500A /* PBXTargetDependency */,
+			);
+			name = WebDriverAgentRunner;
+			productName = XCTUITestRunner;
+			productReference = EEF9882A1C486603005CA669 /* WebDriverAgentRunner.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		FBCAFE000000000000005001 /* WebDriverAgentBroadcast */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FBCAFE000000000000005003 /* Build configuration list for PBXNativeTarget "WebDriverAgentBroadcast" */;
+			buildPhases = (
+				A10950000000000000000001 /* Build Rust broadcast pipeline */,
+				FBCAFE000000000000005006 /* Sources */,
+				FBCAFE000000000000005007 /* Frameworks */,
+				FBCAFE000000000000005008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WebDriverAgentBroadcast;
+			productName = WebDriverAgentBroadcast;
+			productReference = FBCAFE000000000000005002 /* WebDriverAgentBroadcast.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		91F9DAE11B99DBC2001349B2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1020;
+				LastUpgradeCheck = 2600;
+				ORGANIZATIONNAME = Facebook;
+				TargetAttributes = {
+					641EE2D92240BBE300173FCB = {
+						CreatedOnToolsVersion = 10.1;
+					};
+					641EE5D52240C5CA00173FCB = {
+						ProvisioningStyle = Manual;
+					};
+					64B264F8228C50E0002A5025 = {
+						CreatedOnToolsVersion = 10.2.1;
+					};
+					7C3BE5A1B1A6022529590D15 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					DE52ACA4B43F527189E374EE = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = 7C3BE5A1B1A6022529590D15;
+					};
+					EE158A981CBD452B00A3E3F0 = {
+						CreatedOnToolsVersion = 7.3;
+					};
+					EE836C011C0F118600D87246 = {
+						CreatedOnToolsVersion = 7.1.1;
+					};
+					EE9B75D31CF7956C00275851 = {
+						CreatedOnToolsVersion = 7.3.1;
+					};
+					EE9B75EB1CF7956C00275851 = {
+						CreatedOnToolsVersion = 7.3.1;
+						TestTargetID = EE9B75D31CF7956C00275851;
+					};
+					EEF988291C486603005CA669 = {
+						CreatedOnToolsVersion = 7.2;
+					};
+					FBCAFE000000000000005001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 91F9DAE41B99DBC2001349B2 /* Build configuration list for PBXProject "WebDriverAgentLib" */;
+			compatibilityVersion = "Xcode 12.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 91F9DAE01B99DBC2001349B2;
+			productRefGroup = 91F9DAEA1B99DBC2001349B2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EE158A981CBD452B00A3E3F0 /* WebDriverAgentLib */,
+				EEF988291C486603005CA669 /* WebDriverAgentRunner */,
+				FBCAFE000000000000005001 /* WebDriverAgentBroadcast */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EE158A971CBD452B00A3E3F0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EEF988281C486603005CA669 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F600000000001B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBCAFE000000000000005008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A10950000000000000000001 /* Build Rust broadcast pipeline */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Scripts/build-broadcast-pipeline.sh",
+				"$(SRCROOT)/LusorBroadcastPipeline/Cargo.toml",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/apple.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/audio.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/frame_probe.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/framing.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/lib.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/secret_hold.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/sps.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/transport.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/video.rs",
+			);
+			name = "Build Rust broadcast pipeline";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/liblusor_broadcast_pipeline.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/Scripts/build-broadcast-pipeline.sh\"\n";
+		};
+		A10950000000000000000002 /* Build Rust broadcast pipeline */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Scripts/build-broadcast-pipeline.sh",
+				"$(SRCROOT)/LusorBroadcastPipeline/Cargo.toml",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/apple.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/audio.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/frame_probe.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/framing.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/lib.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/secret_hold.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/sps.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/transport.rs",
+				"$(SRCROOT)/LusorBroadcastPipeline/src/video.rs",
+			);
+			name = "Build Rust broadcast pipeline";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/liblusor_broadcast_pipeline.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/Scripts/build-broadcast-pipeline.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EE158A941CBD452B00A3E3F0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E444DC98249131D40060D7EB /* HTTPConnection.m in Sources */,
+				E444DC84249131B10060D7EB /* DDRange.m in Sources */,
+				71A5C67529A4F39600421C37 /* XCTIssue+FBPatcher.m in Sources */,
+				13DE7A45287C2A8D003243C6 /* FBXCAccessibilityElement.m in Sources */,
+				0E0413382DF1E15100AF007C /* XCUIElement+FBMinMax.m in Sources */,
+				EE158AE71CBD456F00A3E3F0 /* FBWebServer.m in Sources */,
+				EE3A18631CDE618F00DE4205 /* FBErrorBuilder.m in Sources */,
+				AD6C269D1CF2494200F8B5FF /* XCUIApplication+FBHelpers.m in Sources */,
+				EE3A18671CDE734B00DE4205 /* FBKeyboard.m in Sources */,
+				E444DCAC24913C220060D7EB /* Route.m in Sources */,
+				713C6DD01DDC772A00285B92 /* FBElementUtils.m in Sources */,
+				EE6A893B1D0B38640083E92B /* FBFailureProofTestCase.m in Sources */,
+				EE158AB11CBD456F00A3E3F0 /* XCUIElement+FBIsVisible.m in Sources */,
+				71AE3CFA2D38EE8E0039FC36 /* XCUIElement+FBVisibleFrame.m in Sources */,
+				EE158ADD1CBD456F00A3E3F0 /* FBResponsePayload.m in Sources */,
+				B316351C2DDF0CF5007D9317 /* FBAccessibilityTraits.m in Sources */,
+				E444DCB524913C220060D7EB /* RouteRequest.m in Sources */,
+				EE158ADF1CBD456F00A3E3F0 /* FBRoute.m in Sources */,
+				EE0D1F621EBCDCF7006A3123 /* NSString+FBVisualLength.m in Sources */,
+				EEE9B4731CD02B88009D2030 /* FBRunLoopSpinner.m in Sources */,
+				13DE7A51287C46BB003243C6 /* FBXCElementSnapshot.m in Sources */,
+				E444DC85249131B10060D7EB /* DDNumber.m in Sources */,
+				13815F712328D20400CDAB61 /* FBActiveAppDetectionPoint.m in Sources */,
+				71B49EC81ED1A58100D51AD6 /* XCUIElement+FBUID.m in Sources */,
+				EE158AE21CBD456F00A3E3F0 /* FBRouteRequest.m in Sources */,
+				EE158ADB1CBD456F00A3E3F0 /* FBResponseJSONPayload.m in Sources */,
+				E444DCB424913C220060D7EB /* RoutingHTTPServer.m in Sources */,
+				EEE3764A1D59FAE900ED88DD /* XCUIElement+FBWebDriverAttributes.m in Sources */,
+				63CCF91321ECE4C700E94ABD /* FBImageProcessor.m in Sources */,
+				71F5BE51252F14EB00EE9EBA /* FBExceptions.m in Sources */,
+				EE158ACD1CBD456F00A3E3F0 /* FBUnknownCommands.m in Sources */,
+				716F0DA32A16CA1000CDD977 /* NSDictionary+FBUtf8SafeDictionary.m in Sources */,
+				71D475C42538F5A8008D9401 /* XCUIApplicationProcess+FBQuiescence.m in Sources */,
+				71E75E6F254824230099FC87 /* XCUIElementQuery+FBHelpers.m in Sources */,
+				F59CD6D52EF16E5E00F91287 /* XCUIElement+FBCustomActions.m in Sources */,
+				71D04DCA25356C43008A052C /* XCUIElement+FBCaching.m in Sources */,
+				EE158AEB1CBD456F00A3E3F0 /* FBRuntimeUtils.m in Sources */,
+				EEE376461D59F81400ED88DD /* XCUIElement+FBUtilities.m in Sources */,
+				EE9B76A91CF7A43900275851 /* FBLogger.m in Sources */,
+				AD6C26991CF2481700F8B5FF /* XCUIDevice+FBHelpers.m in Sources */,
+				716C9E0227315EFF005AD475 /* XCUIApplication+FBUIInterruptions.m in Sources */,
+				EE6B64FE1D0F86EF00E85F5D /* XCTestPrivateSymbols.m in Sources */,
+				AD76723E1D6B7CC000610457 /* XCUIElement+FBTyping.m in Sources */,
+				EE158AAF1CBD456F00A3E3F0 /* XCUIElement+FBAccessibility.m in Sources */,
+				714E14BA29805CAE00375DD7 /* XCAXClient_iOS+FBSnapshotReqParams.m in Sources */,
+				7150348821A6DAD600A0F4BA /* FBImageUtils.m in Sources */,
+				E444DCAB24913C220060D7EB /* HTTPResponseProxy.m in Sources */,
+				71C9EAAE25E8415A00470CD8 /* FBScreenshot.m in Sources */,
+				E444DCB224913C220060D7EB /* RoutingConnection.m in Sources */,
+				EE7E271D1D06C69F001BEC7B /* FBDebugLogDelegateDecorator.m in Sources */,
+				716C9DFC27315D21005AD475 /* FBReflectionUtils.m in Sources */,
+				71C8E55325399A6B008572C1 /* XCUIApplication+FBQuiescence.m in Sources */,
+				71F3E7D625417FF400E0C22B /* FBSettings.m in Sources */,
+				13DE7A57287CA1EC003243C6 /* FBXCElementSnapshotWrapper.m in Sources */,
+				EE158AB31CBD456F00A3E3F0 /* XCUIElement+FBScrolling.m in Sources */,
+				718226CE2587443700661B83 /* GCDAsyncSocket.m in Sources */,
+				715A84CF2DD92AD3007134CC /* FBElementHelpers.m in Sources */,
+				EE9B76A71CF7A43900275851 /* FBConfiguration.m in Sources */,
+				E444DC9C249131D40060D7EB /* HTTPServer.m in Sources */,
+				E444DC67249131890060D7EB /* HTTPDataResponse.m in Sources */,
+				71930C4320662E1F00D3AFEC /* FBPasteboard.m in Sources */,
+				13DE7A5D287CA444003243C6 /* FBXCElementSnapshotWrapper+Helpers.m in Sources */,
+				13DE7A4B287C4005003243C6 /* FBXCDeviceEvent.m in Sources */,
+				EE158AD51CBD456F00A3E3F0 /* FBExceptionHandler.m in Sources */,
+				EE5A24421F136D360078B1D9 /* FBXCodeCompatibility.m in Sources */,
+				EE158AE91CBD456F00A3E3F0 /* FBElementTypeTransformer.m in Sources */,
+				E444DC9D249131D40060D7EB /* HTTPMessage.m in Sources */,
+				E444DCB024913C220060D7EB /* RouteResponse.m in Sources */,
+				71D3B3D7267FC7260076473D /* XCUIElement+FBResolve.m in Sources */,
+				71B155DC230711E900646AFB /* FBCommandStatus.m in Sources */,
+				EE35AD7C1E3B80C000A02D78 /* FBXCTestDaemonsProxy.m in Sources */,
+				EE18883B1DA661C400307AA8 /* FBMathUtils.m in Sources */,
+				7157B292221DADD2001C348C /* FBXCAXClientProxy.m in Sources */,
+				FBCAFE000000000000000005 /* LusorBroadcastCommands.m in Sources */,
+				FBCAFE000000000000005345 /* LusorScreenshotStreamCommands.m in Sources */,
+				FBCAFE000000000000005325 /* LusorBroadcastController.m in Sources */,
+				FBCAFE000000000000005333 /* LusorCaptureSession.m in Sources */,
+				FBCAFE000000000000005337 /* LusorScreenshotSource.m in Sources */,
+				FB0040C2ABFA9B15B6812AF7 /* LusorAgentCommands.m in Sources */,
+				621D40459C5780A1721B2C55 /* LusorAgentConfiguration.m in Sources */,
+				D1684BCE92A228DF852FF19A /* LusorCompressedTree.m in Sources */,
+				68AD4246B4AF49AD0397A595 /* LusorDenylistFFI.m in Sources */,
+				2CCF4079978C3B3EF92B17A8 /* LusorDenylistGate.m in Sources */,
+				3ADE45D1978CE2BF5B9B688A /* LusorGestureSynthesizer.m in Sources */,
+				607749599CC0C5FC6CE07541 /* LusorResponsePayload.m in Sources */,
+				040294A5C215AC007A04504C /* LusorSettings.m in Sources */,
+				F78C4DC78B5F10E6D694C6C8 /* LusorStateBuilder.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EEF988261C486603005CA669 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE9AB8011CAEE048008C271F /* UITestingUITests.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBCAFE000000000000005006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBCAFE000000000000005103 /* LusorBroadcastSampleHandler.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EE158B5C1CBD462500A3E3F0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE158A981CBD452B00A3E3F0 /* WebDriverAgentLib */;
+			targetProxy = EE158B5B1CBD462500A3E3F0 /* PBXContainerItemProxy */;
+		};
+		FBCAFE00000000000000500A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBCAFE000000000000005001 /* WebDriverAgentBroadcast */;
+			targetProxy = FBCAFE000000000000005009 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		91F9DB0A1B99DBC2001349B2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Modules",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+
+				VALIDATE_WORKSPACE = NO;
+			};
+			name = Debug;
+		};
+		91F9DB0B1B99DBC2001349B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=0";
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Modules",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+
+				VALIDATE_PRODUCT = YES;
+				VALIDATE_WORKSPACE = NO;
+			};
+			name = Release;
+		};
+		EE158A9E1CBD452B00A3E3F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */;
+			buildSettings = {
+				CLANG_STATIC_ANALYZER_MODE = deep;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEFINES_MODULE = NO;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_TESTING_SEARCH_PATHS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(PLATFORM_DIR)/Developer/Library/Frameworks",
+					"$(PLATFORM_DIR)/Developer/Library/PrivateFrameworks",
+				);
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				HEADER_SEARCH_PATHS = (
+					"\"$(SRCROOT)/../shared-adb-lib/include\"",
+					"$(SRCROOT)/LusorBroadcastPipeline/include",
+				);
+				INFOPLIST_FILE = WebDriverAgentLib/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+					/Developer/Library/Frameworks,
+					/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/Frameworks,
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/device\"",
+					"$(DERIVED_FILE_DIR)",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/simulator\"",
+					"$(DERIVED_FILE_DIR)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lshared_adb_lib",
+					"-llusor_broadcast_pipeline",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					CoreMedia,
+					"-framework",
+					CoreVideo,
+					"-framework",
+					VideoToolbox,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.lusor.driver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+				WARNING_CFLAGS = (
+					"$(inherited)",
+					"-Weverything",
+					"-Wno-objc-missing-property-synthesis",
+					"-Wno-unused-macros",
+					"-Wno-disabled-macro-expansion",
+					"-Wno-gnu-statement-expression",
+					"-Wno-language-extension-token",
+					"-Wno-overriding-method-mismatch",
+					"-Wno-missing-variable-declarations",
+					"-Rno-module-build",
+					"-Wno-auto-import",
+					"-Wno-objc-interface-ivars",
+					"-Wno-documentation-unknown-command",
+					"-Wno-reserved-id-macro",
+					"-Wno-unused-parameter",
+					"-Wno-gnu-conditional-omitted-operand",
+					"-Wno-explicit-ownership-type",
+					"-Wno-date-time",
+					"-Wno-cast-align",
+					"-Wno-cstring-format-directive",
+					"-Wno-double-promotion",
+					"-Wno-partial-availability",
+					"-Wno-objc-messaging-id",
+					"-Wno-direct-ivar-access",
+					"-Wno-cast-qual",
+					"-Wno-declaration-after-statement",
+				);
+			};
+			name = Debug;
+		};
+		EE158A9F1CBD452B00A3E3F0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */;
+			buildSettings = {
+				CLANG_STATIC_ANALYZER_MODE = deep;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_TESTING_SEARCH_PATHS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(PLATFORM_DIR)/Developer/Library/Frameworks",
+					"$(PLATFORM_DIR)/Developer/Library/PrivateFrameworks",
+				);
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				HEADER_SEARCH_PATHS = (
+					"\"$(SRCROOT)/../shared-adb-lib/include\"",
+					"$(SRCROOT)/LusorBroadcastPipeline/include",
+				);
+				INFOPLIST_FILE = WebDriverAgentLib/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+					/Developer/Library/Frameworks,
+					/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/Frameworks,
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/device\"",
+					"$(DERIVED_FILE_DIR)",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/simulator\"",
+					"$(DERIVED_FILE_DIR)",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lshared_adb_lib",
+					"-llusor_broadcast_pipeline",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					CoreMedia,
+					"-framework",
+					CoreVideo,
+					"-framework",
+					VideoToolbox,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.lusor.driver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+				WARNING_CFLAGS = (
+					"$(inherited)",
+					"-Weverything",
+					"-Wno-objc-missing-property-synthesis",
+					"-Wno-unused-macros",
+					"-Wno-disabled-macro-expansion",
+					"-Wno-gnu-statement-expression",
+					"-Wno-language-extension-token",
+					"-Wno-overriding-method-mismatch",
+					"-Wno-missing-variable-declarations",
+					"-Rno-module-build",
+					"-Wno-auto-import",
+					"-Wno-objc-interface-ivars",
+					"-Wno-documentation-unknown-command",
+					"-Wno-reserved-id-macro",
+					"-Wno-unused-parameter",
+					"-Wno-gnu-conditional-omitted-operand",
+					"-Wno-explicit-ownership-type",
+					"-Wno-date-time",
+					"-Wno-cast-align",
+					"-Wno-cstring-format-directive",
+					"-Wno-double-promotion",
+					"-Wno-partial-availability",
+					"-Wno-objc-messaging-id",
+					"-Wno-direct-ivar-access",
+					"-Wno-cast-qual",
+					"-Wno-declaration-after-statement",
+				);
+			};
+			name = Release;
+		};
+		EEF988321C486604005CA669 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_STATIC_ANALYZER_MODE = deep;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTING_SEARCH_PATHS = YES;
+				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
+				INFOPLIST_FILE = WebDriverAgentRunner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+					/Developer/Library/Frameworks,
+					/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/Frameworks,
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/device\"";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/simulator\"";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-all_load",
+					"-lshared_adb_lib",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.lusor.driver.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				USES_XCTRUNNER = YES;
+				WARNING_CFLAGS = (
+					"$(inherited)",
+					"-Weverything",
+					"-Wno-objc-missing-property-synthesis",
+					"-Wno-unused-macros",
+					"-Wno-disabled-macro-expansion",
+					"-Wno-gnu-statement-expression",
+					"-Wno-language-extension-token",
+					"-Wno-overriding-method-mismatch",
+					"-Wno-missing-variable-declarations",
+					"-Rno-module-build",
+					"-Wno-auto-import",
+					"-Wno-objc-interface-ivars",
+					"-Wno-documentation-unknown-command",
+					"-Wno-reserved-id-macro",
+					"-Wno-unused-parameter",
+					"-Wno-gnu-conditional-omitted-operand",
+					"-Wno-explicit-ownership-type",
+					"-Wno-date-time",
+					"-Wno-cast-align",
+					"-Wno-cstring-format-directive",
+					"-Wno-double-promotion",
+					"-Wno-partial-availability",
+					"-Wno-cast-qual",
+				);
+			};
+			name = Debug;
+		};
+		EEF988331C486604005CA669 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_STATIC_ANALYZER_MODE = deep;
+				ENABLE_TESTING_SEARCH_PATHS = YES;
+				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
+				INFOPLIST_FILE = WebDriverAgentRunner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+					/Developer/Library/Frameworks,
+					/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/PrivateFrameworks,
+					/System/Developer/Library/Frameworks,
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/device\"";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "\"$(SRCROOT)/Lusor/Vendor/shared-adb-lib/simulator\"";
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-all_load",
+					"-lshared_adb_lib",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.lusor.driver.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				USES_XCTRUNNER = YES;
+				WARNING_CFLAGS = (
+					"$(inherited)",
+					"-Weverything",
+					"-Wno-objc-missing-property-synthesis",
+					"-Wno-unused-macros",
+					"-Wno-disabled-macro-expansion",
+					"-Wno-gnu-statement-expression",
+					"-Wno-language-extension-token",
+					"-Wno-overriding-method-mismatch",
+					"-Wno-missing-variable-declarations",
+					"-Rno-module-build",
+					"-Wno-auto-import",
+					"-Wno-objc-interface-ivars",
+					"-Wno-documentation-unknown-command",
+					"-Wno-reserved-id-macro",
+					"-Wno-unused-parameter",
+					"-Wno-gnu-conditional-omitted-operand",
+					"-Wno-explicit-ownership-type",
+					"-Wno-date-time",
+					"-Wno-cast-align",
+					"-Wno-cstring-format-directive",
+					"-Wno-double-promotion",
+					"-Wno-partial-availability",
+					"-Wno-cast-qual",
+				);
+			};
+			name = Release;
+		};
+		FBCAFE000000000000005004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/LusorBroadcastPipeline/include";
+				INFOPLIST_FILE = WebDriverAgentBroadcast/Info.plist;
+				LIBRARY_SEARCH_PATHS = "$(DERIVED_FILE_DIR)";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-llusor_broadcast_pipeline",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					CoreMedia,
+					"-framework",
+					CoreVideo,
+					"-framework",
+					VideoToolbox,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.lusor.driver.UITests.xctrunner.broadcast;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FBCAFE000000000000005005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEE5CABF1C80361500CBBDD9 /* IOSSettings.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/LusorBroadcastPipeline/include";
+				INFOPLIST_FILE = WebDriverAgentBroadcast/Info.plist;
+				LIBRARY_SEARCH_PATHS = "$(DERIVED_FILE_DIR)";
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-llusor_broadcast_pipeline",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					CoreMedia,
+					"-framework",
+					CoreVideo,
+					"-framework",
+					VideoToolbox,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.lusor.driver.UITests.xctrunner.broadcast;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		91F9DAE41B99DBC2001349B2 /* Build configuration list for PBXProject "WebDriverAgentLib" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				91F9DB0A1B99DBC2001349B2 /* Debug */,
+				91F9DB0B1B99DBC2001349B2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EE158AA01CBD452B00A3E3F0 /* Build configuration list for PBXNativeTarget "WebDriverAgentLib" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE158A9E1CBD452B00A3E3F0 /* Debug */,
+				EE158A9F1CBD452B00A3E3F0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EEF988311C486604005CA669 /* Build configuration list for PBXNativeTarget "WebDriverAgentRunner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EEF988321C486604005CA669 /* Debug */,
+				EEF988331C486604005CA669 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FBCAFE000000000000005003 /* Build configuration list for PBXNativeTarget "WebDriverAgentBroadcast" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBCAFE000000000000005004 /* Debug */,
+				FBCAFE000000000000005005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 91F9DAE11B99DBC2001349B2 /* Project object */;
+}

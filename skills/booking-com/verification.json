@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search Booking.com as a guest for stays in Chicago, check the Sort, Filter and Map controls, and report the first property's title and review score without booking",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "71.6"
+    }
+  ]
+}

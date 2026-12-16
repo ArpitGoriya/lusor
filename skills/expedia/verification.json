@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Search Expedia as a guest for stays in Seattle, check the Sort & Filter sheet, and report the categories and listing layout without booking",
+      "platform": "android",
+      "device": "Samsung SM-A166P",
+      "os_version": "Android 15",
+      "app_version": "2026.49.1"
+    }
+  ]
+}

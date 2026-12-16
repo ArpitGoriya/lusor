@@ -4,8 +4,8 @@
  * An action with no fields. `clear` empties the focused field
  * (Android), `back` goes back, `home` goes to the home screen, `recent`
  * opens the app switcher (Android), `screenshot` returns the screen's
- * picture, and `state` returns the screen's numbered elements for
- * `tap` by `index`.
+ * picture, and `state` returns the screen's snapshot `seq` and elements
+ * (each with generational `ref` `e0..eN`) for `tap` and `fill`.
  */
 export interface DirectPlainAction {
     type: DirectPlainAction.Type;

@@ -21,7 +21,7 @@ export interface CrawlTaskInput {
      * `POST /v1/scrape` takes it (`app://settings/general`).
      */
     url: string;
-    /** The most pages to return, the start page included. Defaults to 10. */
+    /** The most pages to return, the start page included. Defaults to 10. There is no maximum. */
     limit?: number;
     /**
      * How many steps from the start page to open pages, a row or a
@@ -49,8 +49,8 @@ export interface CrawlTaskInput {
      * with no path also moves the first screen to its top). `true`: the
      * app is stopped and launched cold,
      * so the open starts on its first screen with no backing out and no
-     * move to the top, then follows the path. Where the phone cannot stop
-     * an app (an Android phone without privileged access) it backs out as
+     * move to the top, then follows the path. When the phone cannot stop
+     * the app, or the stop fails or is refused, the open backs out as
      * with `false`. The crawl still proves its list's top before it
      * opens a row.
      */

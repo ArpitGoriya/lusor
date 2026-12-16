@@ -104,9 +104,10 @@ export async function makePassthroughRequest(
 
     // Merge headers: SDK default headers -> auth headers -> user-provided headers
     const mergedHeaders: Record<string, string> = {};
+    const toBaseUrl = targetsBaseUrl(fullUrl, baseUrl);
 
     // Apply SDK default headers (resolve suppliers)
-    if (clientOptions.headers != null) {
+    if (clientOptions.headers != null && toBaseUrl) {
         for (const [key, value] of Object.entries(clientOptions.headers)) {
             const resolved = await EndpointSupplier.get(value, { endpointMetadata: {} });
             if (resolved != null) {
@@ -118,7 +119,7 @@ export async function makePassthroughRequest(
     // Apply auth headers, but only when the resolved URL targets the configured base URL.
     // This prevents the SDK's credentials from leaking to an unrelated host when a caller
     // passes an absolute cross-origin URL into the passthrough fetch escape hatch.
-    if (clientOptions.getAuthHeaders != null && targetsBaseUrl(fullUrl, baseUrl)) {
+    if (clientOptions.getAuthHeaders != null && toBaseUrl) {
         const authHeaders = await clientOptions.getAuthHeaders();
         for (const [key, value] of Object.entries(authHeaders)) {
             mergedHeaders[key.toLowerCase()] = value;
@@ -180,6 +181,11 @@ export async function makePassthroughRequest(
                 effectiveInit?.credentials === "include",
                 undefined, // duplex
                 false, // disableCache
+                effectiveInit?.redirect !== undefined
+                    ? effectiveInit.redirect
+                    : input instanceof Request
+                      ? input.redirect
+                      : undefined,
             ),
         maxRetries,
     );

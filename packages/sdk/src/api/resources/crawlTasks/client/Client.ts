@@ -50,7 +50,9 @@ export class CrawlTasksClient {
      * close stops the crawl. With `haltOnInterruption: true` the crawl
      * stops at the first one instead, and nothing on it is pressed. With
      * `freshLaunch: true` the app is stopped and launched cold before the
-     * start page is opened.
+     * start page is opened. When the phone cannot stop the app, or the stop
+     * fails or is refused, the app opens where it was left and the crawl
+     * backs out as by default.
      *
      * A crawl that stopped answers `stoppedAt: { url, handle }`, and every
      * page carries its row's `metadata.handle`. Pass a handle as
@@ -67,7 +69,7 @@ export class CrawlTasksClient {
      * crawl it resumed.
      *
      * `maxDiscoveryDepth` is 0 to 2: 1 opens the start page's rows and
-     * its tabs, 2 also each tab's rows. `limit` is at most 50. Pages are returned as `markdown`
+     * its tabs, 2 also each tab's rows. `limit` has no maximum. Pages are returned as `markdown`
      * only. Any other format, and any Firecrawl option crawl does not run
      * (`webhook` and the rest), is refused with a `400` that names it,
      * before a phone is chosen, as is a path pattern that is not a

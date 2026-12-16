@@ -1,0 +1,27 @@
+[package]
+name = "shared-adb-lib"
+version = "0.1.0"
+edition = "2021"
+description = "Shared ADB command parsing, validation, and execution library for Android (JNI) and server"
+license = "MIT"
+
+[lib]
+# rlib    — Rust consumers (agent worker)
+# cdylib  — Android JNI (.so loaded by the Lusor Android app)
+# staticlib — iOS FFI (.a linked into the Lusor Driver XCTest bundle)
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+# iOS cross-compile targets (Mac only — Apple SDK required):
+#   rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+#   cargo build --release --target aarch64-apple-ios       # device
+#   cargo build --release --target aarch64-apple-ios-sim   # simulator (Apple Silicon)
+#   cargo build --release --target x86_64-apple-ios        # simulator (Intel)
+# apps/ios-wda/Scripts/build-denylist-lib.sh runs these and lipo's the
+# simulator archives into the layout the Xcode project links against.
+
+[dependencies]
+jni = { version = "0.21", optional = true }
+
+[features]
+default = []
+android = ["jni"]

@@ -5048,7 +5048,12 @@ paths:
         With `direct`, `url` is optional: without it the actions run on the
         screen the phone shows, and `freshLaunch` is a `400 bad_request`.
         `direct` runs one action or a list of them in order, with no model
-        and no script runner.
+        and no script runner. `state` returns snapshot `seq` and element
+        `ref`s (`e0..eN`), `tap` and `fill` accept `{ ref, seq? }` or
+        declarative selectors (failing with `stale_ref` and a fresh `screen`
+        when a ref is stale), and `code` scripts have `page.snapshot()`,
+        `page.getByRef(ref, seq?)`, `page.tap({ ref })`, `page.longTap`, and
+        `page.fill` alongside `page.getBy*` locators.
 
         Opening the address is not charged. The turn is charged as a turn:
         a script by its runner minutes, a prompt by the AI it uses, and
@@ -5233,7 +5238,13 @@ paths:
         is rendered as JSON text unless it is already text; no value returns
         `null`. An agent answer with a `schema` is also rendered as JSON text.
         A `direct` turn answers its action results as JSON text: one
-        `DirectActionResult` for one action, a list for a list. A
+        `DirectActionResult` for one action, a list for a list. A `state`
+        result carries `seq` and `elements` with per-element generational
+        `ref` (`e0`, `e1`, …) for `tap` and `fill`. When a `direct` turn
+        fails on `stale_ref`, `error` starts with `stale_ref:` and `output`
+        carries the failed `DirectActionResult` JSON (including `code`,
+        `ref`, `expectedSeq`, `currentSeq`, and fresh `screen`) so you can
+        retry without an extra `state` call. A
         `screenshot` result's picture is an `https` link valid for up to 24
         hours, or an inline `data:image/png;base64,…` URL.
         `error` says why the latest turn failed. `recordingUrl` is the original
@@ -9095,7 +9106,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20000
-          description: JavaScript for the screen the task left open, with access to `page`.
+          description: |
+            JavaScript for the screen the task left open, with access to `page`
+            (`page.snapshot()`, `page.getByRef(ref, seq?)`, `page.tap(target)`,
+            `page.longTap(target)`, `page.fill(target, value)`, and declarative
+            `page.getBy*` locators).
         direct:
           $ref: "#/components/schemas/InteractDirect"
         formats:
@@ -9204,7 +9219,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20000
-          description: JavaScript for the screen the address reaches, with access to `page`.
+          description: |
+            JavaScript for the screen the address reaches, with access to `page`
+            (`page.snapshot()`, `page.getByRef(ref, seq?)`, `page.tap(target)`,
+            `page.longTap(target)`, `page.fill(target, value)`, and declarative
+            `page.getBy*` locators).
         direct:
           $ref: "#/components/schemas/InteractDirect"
         read:
@@ -9287,8 +9306,13 @@ components:
     DirectAction:
       description: One phone action. `type` names it; each takes only its own fields.
       oneOf:
+        - $ref: "#/components/schemas/DirectTapRef"
+        - $ref: "#/components/schemas/DirectTapText"
+        - $ref: "#/components/schemas/DirectTapDesc"
+        - $ref: "#/components/schemas/DirectTapRes"
         - $ref: "#/components/schemas/DirectTap"
-        - $ref: "#/components/schemas/DirectTapIndex"
+        - $ref: "#/components/schemas/DirectFillRef"
+        - $ref: "#/components/schemas/DirectFillSelector"
         - $ref: "#/components/schemas/DirectSwipe"
         - $ref: "#/components/schemas/DirectTypeText"
         - $ref: "#/components/schemas/DirectKey"
@@ -9321,28 +9345,220 @@ components:
         stealth:
           type: boolean
           description: Send the tap as human-like input, where the phone supports it.
-    DirectTapIndex:
+    DirectTapRef:
       type: object
       additionalProperties: false
       required:
         - type
-        - index
+        - ref
       description: |
-        Tap the centre of the element `state` lists at `index`. Reuses the
-        last `state` read until the screen may have changed, else reads the
-        screen again first.
+        Tap the element identified by generational snapshot `ref` (`e0`, `@e0`,
+        or `s<seq>:e0`) from the latest `state` read. Taps box centre directly
+        without an extra screen check; if `seq` is stale or the snapshot was
+        invalidated, nothing is tapped and the turn fails with `stale_ref`
+        carrying the fresh `screen`.
       properties:
         type:
           type: string
           enum:
             - tap
-        index:
+        ref:
+          type: string
+          pattern: ^@?(?:s(?:0|[1-9][0-9]*):)?e(?:0|[1-9][0-9]*)$
+          description: Snapshot element ref such as `e0`, `@e0`, or `s1:e0`.
+        seq:
           type: integer
-          minimum: 1
+          minimum: 0
           maximum: 9007199254740991
+          description: Optional expected snapshot `seq`; must match if `ref` also carries an inline `s<seq>:` prefix.
         stealth:
           type: boolean
           description: Send the tap as human-like input, where the phone supports it.
+    DirectTapText:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - text
+      description: |
+        Tap an element matched by visible `text`. Optional 0-based `index`
+        picks the `N`th matching element.
+      properties:
+        type:
+          type: string
+          enum:
+            - tap
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '.*\S.*'
+          description: Visible text of the element to tap.
+        index:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Optional 0-based match index when multiple elements share the selector.
+        stealth:
+          type: boolean
+          description: Send the tap as human-like input, where the phone supports it.
+    DirectTapDesc:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - desc
+      description: |
+        Tap an element matched by accessibility label or content description
+        (`desc`). Optional 0-based `index` picks the `N`th matching element.
+      properties:
+        type:
+          type: string
+          enum:
+            - tap
+        desc:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '.*\S.*'
+          description: Accessibility label or content description of the element to tap.
+        index:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Optional 0-based match index when multiple elements share the selector.
+        stealth:
+          type: boolean
+          description: Send the tap as human-like input, where the phone supports it.
+    DirectTapRes:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - res
+      description: |
+        Tap an element matched by Android resource id or iOS accessibility
+        identifier (`res`). Optional 0-based `index` picks the `N`th matching
+        element.
+      properties:
+        type:
+          type: string
+          enum:
+            - tap
+        res:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '.*\S.*'
+          description: Android resource id or iOS accessibility identifier of the element to tap.
+        index:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Optional 0-based match index when multiple elements share the selector.
+        stealth:
+          type: boolean
+          description: Send the tap as human-like input, where the phone supports it.
+    DirectSelector:
+      type: object
+      additionalProperties: false
+      description: |
+        Declarative element selector for `fill`. Send exactly one of `text`,
+        `desc`, or `res`, plus optional 0-based `index`.
+      oneOf:
+        - required:
+            - text
+        - required:
+            - desc
+        - required:
+            - res
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '.*\S.*'
+          description: Visible text of the element.
+        desc:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '.*\S.*'
+          description: Accessibility label or content description of the element.
+        res:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '.*\S.*'
+          description: Android resource id or iOS accessibility identifier of the element.
+        index:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Optional 0-based match index when multiple elements share the selector.
+    DirectFillRef:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - ref
+        - text
+      description: |
+        Focus the element identified by generational snapshot `ref` (`e0`,
+        `@e0`, or `s<seq>:e0`) and type `text`. Clears the field first by
+        default (`clear: true`). When the ref is stale, nothing is tapped or
+        typed and the turn fails with `stale_ref` carrying the fresh `screen`.
+      properties:
+        type:
+          type: string
+          enum:
+            - fill
+        ref:
+          type: string
+          pattern: ^@?(?:s(?:0|[1-9][0-9]*):)?e(?:0|[1-9][0-9]*)$
+          description: Snapshot element ref such as `e0`, `@e0`, or `s1:e0`.
+        seq:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Optional expected snapshot `seq`; must match if `ref` also carries an inline `s<seq>:` prefix.
+        text:
+          type: string
+          minLength: 1
+          maxLength: 8192
+        clear:
+          type: boolean
+          description: Clear the field before typing. Defaults to true.
+        stealth:
+          type: boolean
+          description: Focus and type as human-like input, where the phone supports it.
+    DirectFillSelector:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - selector
+        - text
+      description: |
+        Focus an element matched by declarative `selector` and type `text`.
+        Clears the field first by default (`clear: true`).
+      properties:
+        type:
+          type: string
+          enum:
+            - fill
+        selector:
+          $ref: "#/components/schemas/DirectSelector"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 8192
+        clear:
+          type: boolean
+          description: Clear the field before typing. Defaults to true.
+        stealth:
+          type: boolean
+          description: Focus and type as human-like input, where the phone supports it.
     DirectSwipe:
       type: object
       additionalProperties: false
@@ -9504,8 +9720,8 @@ components:
         An action with no fields. `clear` empties the focused field
         (Android), `back` goes back, `home` goes to the home screen, `recent`
         opens the app switcher (Android), `screenshot` returns the screen's
-        picture, and `state` returns the screen's numbered elements for
-        `tap` by `index`.
+        picture, and `state` returns the screen's snapshot `seq` and elements
+        (each with generational `ref` `e0..eN`) for `tap` and `fill`.
       properties:
         type:
           type: string
@@ -9599,6 +9815,56 @@ components:
                 maxLength: 1024
               - type: number
               - type: boolean
+    DirectStateElement:
+      type: object
+      required:
+        - frame
+      description: One element listed by a `state` action or inside a `stale_ref` fresh `screen`.
+      properties:
+        ref:
+          type: string
+          description: Generational snapshot ref (`e0`, `e1`, …) bound to the snapshot's `seq`.
+        frame:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: number
+          description: Element bounds `[x, y, width, height]` in tap coordinates.
+        text:
+          type: string
+        desc:
+          type: string
+        id:
+          type: string
+        class:
+          type: string
+        value:
+          type: string
+    DirectStateSnapshot:
+      type: object
+      required:
+        - seq
+        - elements
+        - elementCount
+      description: |
+        Fresh screen snapshot attached as `screen` when a `tap` or `fill` by
+        `ref` fails with `stale_ref`.
+      properties:
+        seq:
+          type: integer
+          minimum: 0
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectStateElement"
+        elementCount:
+          type: integer
+          minimum: 0
+        screenWidth:
+          type: integer
+        screenHeight:
+          type: integer
     DirectActionResult:
       type: object
       required:
@@ -9608,16 +9874,20 @@ components:
       additionalProperties: true
       description: |
         One action's result, as `output` of a `direct` turn carries it. Beside
-        these fields, `tap` returns the `x` and `y` it tapped, `screenshot`
-        returns `screenshot` (a link or an inline data URL), `mimeType`,
-        `width` and `height`, and `state` returns `elements` (`index`, `frame`
-        and, when the screen has them, `text`, `desc`, `id`, `class` and
-        `value`), `elementCount`, `screenWidth` and `screenHeight`.
+        these fields, `tap` and `fill` return the `x`, `y` and (when targeted
+        by ref or matched element) `ref` they acted on; `screenshot` returns
+        `screenshot` (a link or an inline data URL), `mimeType`, `width` and
+        `height`; `state` returns `seq`, `elements` (`ref`, `frame`,
+        and when present `text`, `desc`, `id`, `class`, `value`),
+        `elementCount`, `screenWidth` and `screenHeight`. On a stale snapshot
+        ref, a failed `tap` or `fill` returns `ok: false`, `code: "stale_ref"`,
+        `ref`, `expectedSeq`, `currentSeq`, and fresh `screen`.
       properties:
         type:
           type: string
           enum:
             - tap
+            - fill
             - swipe
             - type
             - key
@@ -9638,6 +9908,38 @@ components:
           type: integer
         error:
           type: string
+        x:
+          type: number
+        y:
+          type: number
+        ref:
+          type: string
+        seq:
+          type: integer
+          minimum: 0
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectStateElement"
+        elementCount:
+          type: integer
+          minimum: 0
+        screenWidth:
+          type: integer
+        screenHeight:
+          type: integer
+        code:
+          type: string
+          description: Machine-readable action failure code such as `stale_ref`.
+        expectedSeq:
+          type:
+            - integer
+            - "null"
+        currentSeq:
+          type: integer
+          minimum: 0
+        screen:
+          $ref: "#/components/schemas/DirectStateSnapshot"
     InteractTaskStarted:
       type: object
       required:
@@ -9688,7 +9990,9 @@ components:
             - "null"
           description: |
             A completed turn's answer as text. A task that ran with a
-            `schema` answers that object as JSON text.
+            `schema` answers that object as JSON text. When a `direct` turn
+            fails on `stale_ref`, `output` carries the failed
+            `DirectActionResult` JSON including the fresh `screen`.
         data:
           $ref: "#/components/schemas/InteractDocument"
         recordingUrl:

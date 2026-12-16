@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Slack signed out, follow the intro to the workspace sign-in screen, and report its controls without signing in",
+      "platform": "android",
+      "device": "Samsung SM-S9310",
+      "os_version": "Android 15",
+      "app_version": "26.12.10.0"
+    }
+  ]
+}

@@ -19,4 +19,6 @@ export interface UpdateSkillsRequest {
     folder?: string | null;
     /** Monotonic client revision for update ordering. */
     clientRevision?: number;
+    /** Enable or disable this skill globally for all agents and stateless runs without changing per-agent `skillsOff` entries. */
+    enabled?: boolean;
 }

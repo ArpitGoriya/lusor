@@ -1,0 +1,9 @@
+
+[agent]
+model = "deepseek/deepseek-flash"
+
+thinking = "low"
+
+[verifier]
+model = "deepseek/deepseek-flash"
+thinking = "low"

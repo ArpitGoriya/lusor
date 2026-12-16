@@ -1,15 +1,8 @@
-// Hand-written, not generated: `generate.ts` copies this file into the SDK tree and adds the three methods below to the
-// generated client, so `lusor.scrape()`, `lusor.startScrape()` and `lusor.getScrapeStatus()` survive regeneration.
-//
-// A scrape is a task: `POST /v1/scrape` opens an app, follows an `app://` address with fixed rules and reads the screen;
-// `GET /v1/scrape/{id}` answers the document. `scrape()` is the two together, awaited, which is what most callers want.
+import { pause } from "./agent.js";
 import type * as Lusor from "./api/index.js";
 import type { ScrapeTasksClient } from "./api/resources/scrapeTasks/client/Client.js";
 import type { BaseRequestOptions } from "./BaseClient.js";
 import { LusorError, LusorTimeoutError } from "./errors/index.js";
-
-/** A status the task will never leave: polling stops here. */
-const FINISHED: ReadonlySet<string> = new Set(["completed", "failed", "cancelled"]);
 
 export interface ScrapeWaitOptions extends BaseRequestOptions {
     /** Seconds between status reads. Default 2. */
@@ -64,7 +57,6 @@ export async function waitForScrape(
                     `Scrape ${id} ended ${status.status}; read it with getScrapeStatus(${JSON.stringify(id)}).`,
             });
         }
-        if (FINISHED.has(status.status)) return status as unknown as ScrapeDocument;
         if (deadlineMs !== null && Date.now() + intervalMs > deadlineMs) {
             throw new LusorTimeoutError(
                 `Scrape ${id} is still ${status.status} after ${timeoutSeconds}s; read it with getScrapeStatus(${JSON.stringify(id)}).`,
@@ -83,21 +75,4 @@ export async function runScrape(
 ): Promise<ScrapeDocument> {
     const started = await scrape.create({ ...request, url }, options);
     return waitForScrape(scrape, started.id, options);
-}
-
-/**
- * Sleep between status reads. An aborted signal ends the sleep rather than the wait, so the next read reports the abort
- * the way every other request does.
- */
-function pause(ms: number, signal: AbortSignal | undefined): Promise<void> {
-    return new Promise((resolve) => {
-        if (signal?.aborted) return resolve();
-        const done = () => {
-            clearTimeout(timer);
-            signal?.removeEventListener("abort", done);
-            resolve();
-        };
-        const timer = setTimeout(done, ms);
-        signal?.addEventListener("abort", done, { once: true });
-    });
 }

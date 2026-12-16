@@ -35,9 +35,30 @@ export class ScrapeTasksClient {
      * different screen. Only the `{type: "json", schema}` format asks a
      * model to read fields off the screen.
      *
+     * Two addresses read the phone itself instead of a screen.
+     * `app://clipboard` returns the clipboard's text, and
+     * `app://notifications` lists the notifications the phone shows,
+     * newest first; `app://notifications/<app>` keeps one app's, named by
+     * its Lusor name or package (`app://notifications/com.whatsapp`). No
+     * app opens and no screen is read. They take `markdown`, `json` or
+     * both, and any other format is a `400 unsupported_format`. `json`
+     * returns a fixed object, `{text}` for the clipboard and
+     * `{notifications, truncated}` for notifications, calls no model and
+     * takes no `schema` or `prompt`. A system read costs no AI credits and
+     * adds none of the 4 credits of a `json` scrape; phone time is charged
+     * as for any task. It is not recorded, so its start returns no
+     * `liveViewUrl` and its result no `recordingUrl`. `app`, `freshLaunch`
+     * and `maxScreens` are a `400 bad_request`. An iPhone or a full-access
+     * Android phone reads its clipboard. Notifications are Android only:
+     * on an iPhone they are a `400 unsupported_address`. A phone that
+     * cannot answer fails the task with `not_supported`, and nothing is
+     * charged.
+     *
      * The app opens wherever it was left and is backed out to its first
      * screen. With `freshLaunch: true` it is stopped and launched cold
-     * instead, which skips the backing out.
+     * instead, which skips the backing out. When the phone cannot stop the
+     * app, or the stop fails or is refused, the scrape backs out as by
+     * default.
      *
      * The phone is the workspace's only phone when it has one. A workspace
      * with several phones passes `device`; without it the request is a

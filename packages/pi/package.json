@@ -1,0 +1,75 @@
+{
+  "name": "@lusor/pi-phone-use",
+  "version": "0.2.2",
+  "description": "Phone use for Pi. Scrape, crawl and interact with mobile app data on iOS and Android devices through Lusor.",
+  "homepage": "https://docs.lusor.ai",
+  "bugs": {
+    "email": "support@lusor.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lusor-ai/lusor.git",
+    "directory": "packages/pi"
+  },
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "phone",
+    "mobile",
+    "iphone",
+    "ios",
+    "android",
+    "phone-use",
+    "mobile-use",
+    "scrape",
+    "crawl",
+    "ai-agent",
+    "lusor"
+  ],
+  "files": [
+    "src",
+    "skills",
+    "assets",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "image": "https://unpkg.com/@lusor/pi-phone-use/assets/preview.png"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && npm pack --dry-run"
+  },
+  "dependencies": {
+    "@lusor/sdk": "^2.0.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "^1.9.0",
+    "@earendil-works/pi-coding-agent": "^1.9.0",
+    "@earendil-works/pi-tui": "^1.9.0",
+    "@types/node": "^22.15.0",
+    "typebox": "^1.4.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

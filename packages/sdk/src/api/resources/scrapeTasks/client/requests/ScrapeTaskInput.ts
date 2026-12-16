@@ -23,8 +23,10 @@ export interface ScrapeTaskInput {
      * with dashes (`app://settings/general/about`). An `http://` or
      * `https://` address is opened in Chrome on an Android phone and the
      * page is read like any screen; on an iPhone it is a
-     * `400 unsupported_address`. Any other address, a deep link
-     * included, is a `400 bad_request`.
+     * `400 unsupported_address`. `app://clipboard`,
+     * `app://notifications` and `app://notifications/<app>` read the
+     * phone itself instead of a screen, as the operation describes. Any
+     * other address, a deep link included, is a `400 bad_request`.
      */
     url: string;
     /**
@@ -47,7 +49,10 @@ export interface ScrapeTaskInput {
      * What to return. Defaults to `["markdown"]`. Supported in this
      * step: `markdown`, `screenshot` (or `{type: "screenshot",
      * fullPage: true}`), and `{type: "json", schema}`; anything else
-     * is a `400 unsupported_format`.
+     * is a `400 unsupported_format`. `app://clipboard` and
+     * `app://notifications[/<app>]` take only `markdown` and `json`:
+     * bare `json` returns their fixed object and takes no schema.
+     * Fields read off a screen take `{type: "json", schema}`.
      */
     formats?: Lusor.ScrapeFormat[];
     /**
@@ -56,8 +61,8 @@ export interface ScrapeTaskInput {
      * with no path also moves the first screen to its top). `true`: the
      * app is stopped and launched cold,
      * so the open starts on its first screen with no backing out and no
-     * move to the top, then follows the path. Where the phone cannot stop
-     * an app (an Android phone without privileged access) it backs out as
+     * move to the top, then follows the path. When the phone cannot stop
+     * the app, or the stop fails or is refused, the open backs out as
      * with `false`. A web address opens as before.
      */
     freshLaunch?: boolean;

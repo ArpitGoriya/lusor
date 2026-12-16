@@ -1,0 +1,22 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Threads signed out and report the login screen and its options without signing in or creating an account",
+      "platform": "android",
+      "device": "Samsung SM-S9310",
+      "os_version": "Android 15",
+      "app_version": "457.0.0.57.74"
+    },
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Threads signed out on iPhone and report the login screen and its options without signing in or creating an account",
+      "platform": "ios",
+      "device": "iPhone 16",
+      "os_version": "iOS 27.0.1",
+      "app_version": "458.0.0"
+    }
+  ]
+}

@@ -20,7 +20,12 @@ export interface InteractInput {
     "Idempotency-Key"?: string;
     /** The next instruction for the screen the task left open, in plain words. */
     prompt?: string;
-    /** JavaScript for the screen the task left open, with access to `page`. */
+    /**
+     * JavaScript for the screen the task left open, with access to `page`
+     * (`page.snapshot()`, `page.getByRef(ref, seq?)`, `page.tap(target)`,
+     * `page.longTap(target)`, `page.fill(target, value)`, and declarative
+     * `page.getBy*` locators).
+     */
     code?: string;
     direct?: Lusor.InteractDirect;
     /**

@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "result": "pass",
+      "task": "Open Lyft signed out, follow the welcome screen to the sign-in screen, and report its controls without signing in or requesting a ride",
+      "platform": "android",
+      "device": "Samsung SM-S9310",
+      "os_version": "Android 15",
+      "app_version": "2026.47.3.1796196371"
+    }
+  ]
+}

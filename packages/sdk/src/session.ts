@@ -20,9 +20,9 @@ export class SessionHandle {
 
     constructor(sessions: SessionsClient, id: string) {
         this.id = id;
-        const self = this as unknown as Record<string, unknown>;
         for (const [method, name] of Object.entries(SESSION_CALLS.sessions)) {
-            self[name] = handleCall(sessions, method, async (requestOptions) => ({ ids: { id }, requestOptions }));
+            const call = handleCall(sessions, method, async (requestOptions) => ({ ids: { id }, requestOptions }));
+            Object.assign(this, { [name]: call });
         }
     }
 }

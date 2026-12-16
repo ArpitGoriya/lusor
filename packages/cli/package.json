@@ -1,0 +1,65 @@
+{
+  "name": "lusor",
+  "version": "0.1.0",
+  "description": "Lusor CLI. Scrape, crawl and interact with mobile app data on iOS and Android devices from the command line, locally or on Lusor Cloud.",
+  "homepage": "https://docs.lusor.ai",
+  "bugs": {
+    "email": "support@lusor.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lusor-ai/lusor.git",
+    "directory": "packages/cli"
+  },
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "keywords": [
+    "lusor",
+    "cli",
+    "phone",
+    "android",
+    "adb",
+    "mobile automation",
+    "ai agent",
+    "phone-use",
+    "mobile-use",
+    "scrape",
+    "crawl"
+  ],
+  "bin": {
+    "lusor": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && npm pack --dry-run",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.9.1",
+    "@earendil-works/pi-codemode": "1.9.1",
+    "@earendil-works/pi-coding-agent": "1.9.1",
+    "@lusor/sdk": "2.0.0",
+    "@silvia-odwyer/photon-node": "0.3.4",
+    "re2js": "2.10.0",
+    "smol-toml": "^1.3.1",
+    "typebox": "1.3.27",
+    "yaml": "^2.8.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.10",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

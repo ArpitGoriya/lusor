@@ -1,18 +1,16 @@
 import type { BaseClientOptions, BaseRequestOptions, NormalizedClientOptionsWithAuth } from "./BaseClient.js";
+import { normalizeClientOptions } from "./BaseClient.js";
 import type * as Lusor from "./api/index.js";
-import { ForbiddenError } from "./api/errors/ForbiddenError.js";
 import { ServiceUnavailableError } from "./api/errors/ServiceUnavailableError.js";
-import { TooManyRequestsError } from "./api/errors/TooManyRequestsError.js";
-import { UnauthorizedError } from "./api/errors/UnauthorizedError.js";
 import { AppInstallsClient } from "./api/resources/appInstalls/client/Client.js";
 import { DevicesClient } from "./api/resources/devices/client/Client.js";
 import type { SessionsClient } from "./api/resources/devices/resources/sessions/client/Client.js";
+import { MeClient } from "./api/resources/me/client/Client.js";
 import { NotificationsClient } from "./api/resources/notifications/client/Client.js";
 import { pause, readBefore } from "./agent.js";
 import * as core from "./core/index.js";
-import { mergeHeaders } from "./core/headers.js";
+import { mergeHeaders, mergeOnlyDefinedHeaders } from "./core/headers.js";
 import * as environments from "./environments.js";
-import { handleNonStatusCodeError } from "./errors/handleNonStatusCodeError.js";
 import { LusorError, LusorTimeoutError } from "./errors/index.js";
 import { PHONE_CALLS, PHONE_CALLS_WITHOUT_WORKSPACE } from "./phone-calls.js";
 
@@ -21,6 +19,10 @@ interface PhoneClients {
     installs: AppInstallsClient;
     notifications: NotificationsClient;
 }
+
+type PhoneCallClients = {
+    [G in keyof typeof PHONE_CALLS]: Record<keyof (typeof PHONE_CALLS)[G], (...args: never[]) => core.HttpResponsePromise<unknown>>;
+};
 
 interface Addressed {
     workspaceId: string;
@@ -31,6 +33,8 @@ interface Phone extends PhoneClients {
     deviceId: string;
     /** Reads the call's auth and headers once. The phone's clients send them as read and add no auth of their own. */
     headers(requestOptions?: BaseRequestOptions): Promise<BaseRequestOptions>;
+    cdpHeaders(call: Record<string, string | null | undefined>): Promise<Record<string, unknown>>;
+    apiBase(): Promise<string>;
     address(requestOptions?: BaseRequestOptions): Promise<Addressed>;
 }
 
@@ -87,61 +91,171 @@ export interface RestartOptions {
     timeoutSeconds?: number;
 }
 
+/** Where the phone's Chrome DevTools Protocol socket is, and the headers that open it. */
+export interface CdpEndpoint {
+    /** The WebSocket URL. It never carries the API key. */
+    url: string;
+    /**
+     * The upgrade request's headers. For the phone's Lusor address they carry
+     * the API key as `Authorization: Bearer <key>`; for another origin, only
+     * the call's `headers`.
+     */
+    headers: Record<string, string>;
+}
+
+export interface CdpEndpointOptions {
+    /**
+     * A CDP URL to use instead of the phone's Lusor address, such as
+     * `ws://127.0.0.1:9222/devtools/browser/<id>` from `adb forward`. The
+     * client's API key and headers go only to the Lusor address's origin;
+     * another origin gets only this call's `headers`.
+     */
+    cdpUrl?: string;
+    /** Headers to add to the upgrade request. An `X-Api-Key` is sent as `Authorization: Bearer <key>`. */
+    headers?: BaseRequestOptions["headers"];
+}
+
+/** A Playwright module: `playwright-core`, `playwright`, or anything with the same `chromium.connectOverCDP`. */
+export interface PlaywrightModule<B> {
+    chromium: {
+        connectOverCDP(endpointURL: string, options?: { headers?: Record<string, string>; timeout?: number }): Promise<B>;
+    };
+}
+
+export interface BrowserOptions<B = CdpBrowser> extends CdpEndpointOptions {
+    /** The Playwright module to connect with. Default: `playwright-core`, else `playwright`, imported at the call. */
+    playwright?: PlaywrightModule<B>;
+    /** Milliseconds to wait for the connection. Default: Playwright's. */
+    timeoutMs?: number;
+}
+
+/**
+ * The part of Playwright's `Browser` that `browser()` types when no
+ * `playwright` module is passed. The value is Playwright's `Browser`; pass
+ * `playwright` or a type argument to type all of it.
+ */
+export interface CdpBrowser {
+    contexts(): CdpBrowserContext[];
+    close(): Promise<void>;
+}
+
+export interface CdpBrowserContext {
+    pages(): CdpPage[];
+    newPage(): Promise<CdpPage>;
+}
+
+export interface CdpPage {
+    goto(url: string): Promise<unknown>;
+    title(): Promise<string>;
+    url(): string;
+    close(): Promise<void>;
+}
+
+const PRODUCTION_PHONE_HOST = "wss://device.lusor.ai";
+const BEARER_TOKEN = /^Bearer\s+\S/i;
+const CREDENTIAL_HEADERS: ReadonlySet<string> = new Set(["authorization", "x-api-key"]);
+const PLAYWRIGHT_MODULES = ["playwright-core", "playwright"] as const;
+
 const RESTART_POLL_SECONDS = 5;
 const RESTART_TIMEOUT_SECONDS = 300;
-const RESTART_BACK: ReadonlySet<string> = new Set(["back", "needs_unlock"]);
-const RESTART_UNDER_WAY: ReadonlySet<string> = new Set(["accepted", "offline"]);
-const LOOKUP_REFUSALS: Partial<Record<number, new (body: never, rawResponse: core.RawResponse) => LusorError>> = {
-    401: UnauthorizedError,
-    403: ForbiddenError,
-    429: TooManyRequestsError,
-};
+const RESTART_BACK: ReadonlySet<Lusor.DeviceRestart.State> = new Set(["back", "needs_unlock"]);
+const RESTART_UNDER_WAY: ReadonlySet<Lusor.DeviceRestart.State> = new Set(["accepted", "offline"]);
+const CLEAR_DEFAULT_HEADERS = Object.fromEntries(
+    Object.keys(normalizeClientOptions<BaseClientOptions>({}).headers ?? {}).map((name) => [name, null]),
+);
 
 async function withHeadersRead(
     options: NormalizedClientOptionsWithAuth,
     requestOptions: BaseRequestOptions = {},
 ): Promise<BaseRequestOptions> {
-    const auth = await options.authProvider.getAuthRequest();
-    const headers = Object.fromEntries(
-        await Promise.all(
-            Object.entries(mergeHeaders(auth.headers, options.headers, requestOptions.headers)).map(
-                async ([name, value]) => [name, await core.Supplier.get(value as core.Supplier<string | null | undefined>)] as const,
-            ),
-        ),
+    const auth = (await options.authProvider.getAuthRequest()).headers;
+    return { ...requestOptions, headers: await readHeaders(auth, options.headers, requestOptions.headers) };
+}
+
+function readHeaders(...headers: BaseRequestOptions["headers"][]) {
+    const merged = mergeHeaders(...headers) as NonNullable<BaseRequestOptions["headers"]>;
+    return resolveHeaders(Object.entries(merged));
+}
+
+async function sameOriginCdpHeaders(
+    options: NormalizedClientOptionsWithAuth,
+    call: Record<string, string | null | undefined>,
+): Promise<Record<string, unknown>> {
+    const read = await readHeaders(options.headers, call);
+    if (read.authorization != null || read["x-api-key"] != null) return read;
+    const auth = await readHeaders((await options.authProvider.getAuthRequest()).headers);
+    for (const [name, value] of [...Object.entries(read), ...Object.entries(call)]) {
+        const insensitiveName = name.toLowerCase();
+        if (value == null && !CREDENTIAL_HEADERS.has(insensitiveName)) delete auth[insensitiveName];
+    }
+    return mergeOnlyDefinedHeaders(auth, read);
+}
+
+function readCallHeaders(headers: BaseRequestOptions["headers"]) {
+    const byName = new Map(Object.entries(headers ?? {}).map(([name, value]) => [name.toLowerCase(), value] as const));
+    return resolveHeaders([...byName]);
+}
+
+async function resolveHeaders(entries: [string, core.Supplier<string | null | undefined>][]) {
+    return Object.fromEntries(
+        await Promise.all(entries.map(async ([name, value]) => [name, await core.Supplier.get(value)] as const)),
     );
-    return { ...requestOptions, headers };
+}
+
+async function apiBase(options: NormalizedClientOptionsWithAuth): Promise<string> {
+    return (
+        (await core.Supplier.get(options.baseUrl)) ??
+        (await core.Supplier.get(options.environment)) ??
+        environments.LusorEnvironment.Production
+    );
+}
+
+function phoneSocketBase(base: string): string {
+    const url = new URL(base);
+    if (url.origin === environments.LusorEnvironment.Production) return PRODUCTION_PHONE_HOST;
+    url.protocol = url.protocol === "http:" ? "ws:" : "wss:";
+    return url.toString();
+}
+
+async function cdpHeaders(read: Record<string, unknown>, toLusor: boolean): Promise<Record<string, string>> {
+    const headers: Record<string, string> = {};
+    for (const [name, value] of Object.entries(mergeHeaders(read))) {
+        const resolved = await core.Supplier.get(value);
+        if (typeof resolved === "string") headers[name] = resolved;
+    }
+    const { "x-api-key": apiKey, authorization = apiKey && `Bearer ${apiKey}`, ...rest } = headers;
+    if (!toLusor) return authorization ? { ...rest, authorization } : rest;
+    if (!authorization || !BEARER_TOKEN.test(authorization)) {
+        throw new LusorError({
+            message: "The phone's CDP socket needs an API key, sent as Authorization: Bearer <key>, and this call has no key in that form.",
+        });
+    }
+    return { ...rest, authorization };
+}
+
+async function importPlaywright<B>(): Promise<PlaywrightModule<B>> {
+    for (const name of PLAYWRIGHT_MODULES) {
+        try {
+            return await import(name);
+        } catch (error) {
+            const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+            if (code !== "ERR_MODULE_NOT_FOUND" && code !== "MODULE_NOT_FOUND") throw error;
+        }
+    }
+    throw new LusorError({
+        message: "device.browser() requires playwright-core or playwright: install one with npm i playwright-core",
+    });
 }
 
 async function callerWorkspace(options: NormalizedClientOptionsWithAuth, requestOptions: BaseRequestOptions): Promise<string> {
-    const response = await core.fetcher({
-        url: core.url.join(
-            (await core.Supplier.get(options.baseUrl)) ??
-                (await core.Supplier.get(options.environment)) ??
-                environments.LusorEnvironment.Production,
-            "v1/me",
-        ),
-        method: "GET",
-        headers: requestOptions.headers,
-        timeoutMs: (requestOptions.timeoutInSeconds ?? options.timeoutInSeconds ?? 60) * 1000,
-        maxRetries: requestOptions.maxRetries ?? options.maxRetries,
-        abortSignal: requestOptions.abortSignal,
-        fetchFn: options.fetch,
-        logging: options.logging,
-    });
-    if (!response.ok) {
-        if (response.error.reason !== "status-code") {
-            handleNonStatusCodeError(response.error, response.rawResponse, "GET", "/v1/me");
-        }
-        const { statusCode, body } = response.error;
-        const Refusal = LOOKUP_REFUSALS[statusCode];
-        if (Refusal) throw new Refusal(body as never, response.rawResponse);
-        throw new LusorError({ statusCode, body, rawResponse: response.rawResponse });
-    }
-    const workspaceId = (response.body as { data?: { workspaceId?: unknown } } | null)?.data?.workspaceId;
+    const me = new MeClient({ ...options, auth: false, headers: CLEAR_DEFAULT_HEADERS });
+    const { headers, timeoutInSeconds, maxRetries, abortSignal } = requestOptions;
+    const body = await me.get({ headers, timeoutInSeconds, maxRetries, abortSignal });
+    const workspaceId = body?.data?.workspaceId;
     if (typeof workspaceId !== "string" || !workspaceId) {
         throw new LusorError({
             message: "device() needs an API key that belongs to one workspace, and GET /v1/me named none.",
-            body: response.body,
+            body,
         });
     }
     return workspaceId;
@@ -152,9 +266,9 @@ export function handleCall(
     method: string,
     address: (requestOptions?: BaseRequestOptions) => Promise<{ ids: object; requestOptions?: BaseRequestOptions }>,
 ) {
-    const send = (client as Record<string, (request: object, requestOptions?: object) => core.HttpResponsePromise<unknown>>)[
-        method
-    ]!.bind(client);
+    const member: unknown = Reflect.get(client, method);
+    if (typeof member !== "function") throw new TypeError(`Unknown client method: ${method}`);
+    const send: (request: object, options?: BaseRequestOptions) => core.HttpResponsePromise<unknown> = member.bind(client);
     return (request: object = {}, requestOptions?: BaseRequestOptions) =>
         core.HttpResponsePromise.fromPromise(
             (async () => {
@@ -166,7 +280,7 @@ export function handleCall(
 
 export function withFields<H extends object, R extends object>(handle: H, record: R): H & Readonly<Omit<R, keyof H>> {
     for (const [key, value] of Object.entries(record)) {
-        if (!(key in handle)) (handle as Record<string, unknown>)[key] = value;
+        if (!(key in handle)) Object.assign(handle, { [key]: value });
     }
     return handle as H & Readonly<Omit<R, keyof H>>;
 }
@@ -181,15 +295,15 @@ export class DeviceHandle {
     constructor(phone: Phone) {
         this.id = phone.deviceId;
         this.#phone = phone;
-        const clients: Record<keyof typeof PHONE_CALLS, object> = {
+        const clients: PhoneCallClients = {
             devices: phone.devices,
             "devices.sessions": phone.devices.sessions,
             appInstalls: phone.installs,
             notifications: phone.notifications,
         };
-        const self = this as unknown as Record<string, unknown>;
-        for (const [group, calls] of Object.entries(PHONE_CALLS) as [keyof typeof PHONE_CALLS, Record<string, string>][]) {
-            for (const [method, path] of Object.entries(calls)) {
+        const scopes: Record<string, Record<string, ReturnType<typeof handleCall>>> = {};
+        for (const group of Object.keys(PHONE_CALLS) as (keyof PhoneCallClients)[]) {
+            for (const [method, path] of Object.entries(PHONE_CALLS[group])) {
                 const withWorkspace = !PHONE_CALLS_WITHOUT_WORKSPACE.includes(`${group}.${method}`);
                 const call = handleCall(clients[group], method, async (requestOptions) => {
                     if (!withWorkspace) return { ids: { deviceId: phone.deviceId }, requestOptions: await phone.headers(requestOptions) };
@@ -197,10 +311,52 @@ export class DeviceHandle {
                     return { ids: { workspaceId: address.workspaceId, deviceId: phone.deviceId }, requestOptions: address.requestOptions };
                 });
                 const [scope = "", name] = path.split(".");
-                if (name === undefined) self[scope] = call;
-                else ((self[scope] ??= {}) as Record<string, unknown>)[name] = call;
+                if (name === undefined) Object.assign(this, { [scope]: call });
+                else (scopes[scope] ??= {})[name] = call;
             }
         }
+        Object.assign(this, scopes);
+    }
+
+    /**
+     * The phone's Chrome DevTools Protocol socket, for any CDP client
+     * (Playwright, Puppeteer). Android phones only. The API key goes in
+     * `headers`, never in `url`.
+     *
+     * @example
+     *     const { url, headers } = await lusor.device(deviceId).cdpEndpoint();
+     *     const browser = await puppeteer.connect({ browserWSEndpoint: url, headers });
+     */
+    public async cdpEndpoint(options: CdpEndpointOptions = {}): Promise<CdpEndpoint> {
+        const lusorUrl = core.url.join(
+            phoneSocketBase(await this.#phone.apiBase()),
+            "v1/devices",
+            encodeURIComponent(this.id),
+            "browser/cdp",
+        );
+        const url = options.cdpUrl ?? lusorUrl;
+        const toLusor = new URL(url).origin === new URL(lusorUrl).origin;
+        const call = await readCallHeaders(options.headers);
+        const read = toLusor ? await this.#phone.cdpHeaders(call) : call;
+        return { url, headers: await cdpHeaders(read, toLusor) };
+    }
+
+    /**
+     * Connects Playwright to Chrome on the phone and returns Playwright's
+     * `Browser`. `browser.contexts()[0]` is the phone's Chrome profile, and
+     * `browser.close()` disconnects. Android phones only.
+     *
+     * The SDK does not depend on Playwright: pass `playwright`, or install
+     * `playwright-core` or `playwright`.
+     *
+     * @throws {LusorError} when neither `playwright-core` nor `playwright` is
+     *     installed and no `playwright` was passed, or the phone's Lusor
+     *     address gets no `Authorization: Bearer <key>`.
+     */
+    public async browser<B = CdpBrowser>(options: BrowserOptions<B> = {}): Promise<B> {
+        const { chromium } = options.playwright ?? (await importPlaywright<B>());
+        const { url, headers } = await this.cdpEndpoint(options);
+        return chromium.connectOverCDP(url, { headers, ...(options.timeoutMs !== undefined ? { timeout: options.timeoutMs } : {}) });
     }
 
     /**
@@ -374,6 +530,8 @@ export class Phones {
             ...this.headersRead,
             deviceId,
             headers,
+            cdpHeaders: (call) => sameOriginCdpHeaders(this.#options, call),
+            apiBase: () => apiBase(this.#options),
             address: async (requestOptions) => {
                 const once = await headers(requestOptions);
                 return { workspaceId: await workspace(once), requestOptions: once };

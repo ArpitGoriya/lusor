@@ -6,8 +6,10 @@ which steps work, and the traps to avoid. Each skill is one folder with a
 agent that reads skills can use it.
 
 This folder holds the maintained skills. They are reviewed, and Lusor's
-agent loads every skill here on every run. The app skills written for the
-AndroidWorld benchmark are kept separately, in
+agent loads the ones whose `platform` front matter allows the run's phone:
+an iPhone run skips Android-only skills such as Google account, and a run
+with no phone loads none. The app skills written for the AndroidWorld
+benchmark are kept separately, in
 [`../benchmarks/androidworld/skills/`](../benchmarks/androidworld/skills/). Skills from the community, recorded
 skills and drafts go in [`../skills-unverified/`](../skills-unverified/), which
 Lusor's agent does not load.
@@ -16,13 +18,32 @@ Lusor's agent does not load.
 files at this folder's root, and a `description:` field here would turn this
 README into a skill. -->
 
+## Install
+
+Install the skills from the catalog at
+[github.com/lusor-ai/skills](https://github.com/lusor-ai/skills), which copies
+this folder together with Lusor's MCP skills:
+
+```bash
+npx skills add lusor-ai/skills
+```
+
+This folder stays the source: open changes to app skills here, not in the
+catalog.
+
 ## Format
 
 ```
 skills/<app>/
 ├── SKILL.md            # required
-└── verification.json   # optional: evidence for the "Verified on a real phone" badge
+├── verification.json   # optional: evidence for the "Verified on a real phone" badge
+└── references/         # optional: one Markdown file per longer flow
+    └── <flow>.md
 ```
+
+`references/` holds only regular `.md` files, with no subfolders and no
+symlinks. Link each file from `SKILL.md`, with one line on when the agent
+should open it.
 
 `SKILL.md` starts with front matter, followed by the instructions:
 
@@ -100,3 +121,51 @@ New skills start in [`../skills-unverified/`](../skills-unverified/). Lusor
 moves a skill here after reviewing it and verifying it on a real phone. Changes
 to a skill in this folder are reviewed the same way, because they change what
 Lusor's agent does. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Credit bounty
+
+Lusor pays Lusor credits for app skill pull requests it merges:
+
+| Pull request | Credits |
+|---|---|
+| A new app skill verified on a real phone: `SKILL.md` and `verification.json`, with a clean review and passing CI checks | 2,500 |
+| A substantive flow or reference: a new `references/*.md` file, or substantial verified flow depth added to an existing app skill | 500 |
+
+Lusor grants credits only after maintainer review and merge. Opening a pull
+request earns nothing. A pull request counts as merged when Lusor applies it,
+as [CONTRIBUTING.md](../CONTRIBUTING.md) describes.
+
+Typo fixes, formatting-only edits, link fixes and duplicate new skill
+submissions for apps already in `skills/` do not qualify. Substantive updates
+and `references/*.md` files for existing skills qualify for the 500-credit tier.
+
+Every pull request follows these rules:
+
+- Real app navigation only. No CAPTCHA solving, no 2FA or SMS interception,
+  no account or device fingerprint workarounds.
+- No personal data, credentials, account names or internal session ids.
+- No em dashes, en dashes or double hyphens in skill Markdown.
+- The skill keeps its permission gates: the agent asks the user before it
+  buys, books, orders, messages, posts or deletes anything.
+- Every commit is signed off with `git commit -s`.
+
+### Pull request checklist
+
+Copy this checklist into your pull request description and tick each line:
+
+```markdown
+- [ ] The folder name matches the skill name (lower-case letters, digits and hyphens): `skills-unverified/<app>/` for a new skill, `skills/<app>/` for an update.
+- [ ] `SKILL.md` has valid YAML front matter: `name`, `description`, `keywords`, `platform`, and `app_package`, `bundle_id` or both.
+- [ ] `verification.json` records a passing run on a real phone, with no personal data, credentials or internal session ids.
+- [ ] Any `references/*.md` files are flat, regular Markdown files: no subfolders, no symlinks.
+- [ ] The skill files have no em dashes, en dashes or double hyphens and no security or CAPTCHA bypasses, and they keep the ask-before-acting gates.
+- [ ] Every commit is signed off with `git commit -s` (DCO).
+- [ ] Lusor workspace ID for the credits: <workspace ID, or "by email">
+```
+
+### Claim your credits
+
+Put your Lusor workspace ID in the pull request description. To keep your
+account details off GitHub, email support@lusor.ai instead, with a link to the
+merged pull request and your Lusor account email. Lusor credits the workspace
+after maintainer review and merge.

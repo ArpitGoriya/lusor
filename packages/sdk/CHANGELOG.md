@@ -6,6 +6,26 @@ package uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased (3.0.0)
 
+Added:
+
+- `browser()` on `lusor.device(id)` connects Playwright to Chrome on an
+  Android phone over the Chrome DevTools Protocol and returns Playwright's
+  `Browser`. Install `playwright-core` or `playwright` next to the SDK.
+
+- `cdpEndpoint()` on `lusor.device(id)` returns the phone's `url` and
+  `headers` for another CDP client, such as Puppeteer. The API key travels
+  only in the `Authorization` header.
+
+- `devices.previewDeploy` takes `platform: "ios"` to quote Cloud iPhones.
+  Such a quote also has `availableSeats`, `maxPerOrder`, `soldOut`,
+  `unitPriceCents` and `signupBonusCredits`. `devices.deploy` confirms it.
+  A declined card answers 402 `payment_failed` and changes nothing.
+
+- `files.upload(file, { name })` stores a file of up to 50 MB in the
+  workspace's library, `files.rename({ fileId, name })` renames one and
+  `files.delete({ fileId })` deletes one. New errors `LengthRequiredError` (411)
+  and `ContentTooLargeError` (413).
+
 Removed:
 
 - The direct-control calls on `lusor.device(id)`: `state`, `screenshot`,

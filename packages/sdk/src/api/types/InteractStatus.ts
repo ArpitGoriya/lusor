@@ -8,11 +8,16 @@ export interface InteractStatus {
     status: InteractStatus.Status;
     /**
      * A completed turn's answer as text. A task that ran with a
-     * `schema` answers that object as JSON text.
+     * `schema` answers that object as JSON text. When a `direct` turn
+     * fails on `stale_ref`, `output` carries the failed
+     * `DirectActionResult` JSON including the fresh `screen`.
      */
     output: string | null;
     data?: Lusor.InteractDocument | undefined;
-    /** The task's recording (turns are not recorded yet). */
+    /**
+     * The task's recording. On a task `POST /v1/interact` started, it
+     * also holds the task's turns.
+     */
     recordingUrl: string;
     /**
      * Why the turn failed, when it did. On a completed turn sent with

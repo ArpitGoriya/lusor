@@ -33,6 +33,34 @@ export interface DeviceDeployPreviewInput {
      */
     byopProxyId?: string;
     /**
+     * Optional network type for Cloud Android orders with
+     * `internetConnection: rotating`. Use `home` for a residential IP or
+     * `mobile` for a carrier IP. Rejected with 400 on non-rotating orders.
+     * `mobile` is also rejected with 400 when mobile IP is unavailable in
+     * the chosen country.
+     */
+    internetExitNetwork?: DeviceDeployPreviewInput.InternetExitNetwork;
+    /**
+     * Optional state or region slug for Cloud Android orders with
+     * `internetConnection: rotating` (for example `california`). Input is
+     * trimmed and lowercased. Rejected with 400 on non-rotating orders or
+     * unavailable states.
+     */
+    internetExitState?: string;
+    /**
+     * Optional city slug for Cloud Android orders with
+     * `internetConnection: rotating`. Input is trimmed and lowercased.
+     * Requires `internetExitState`. Rejected with 400 on non-rotating
+     * orders, missing `internetExitState`, or unavailable cities.
+     */
+    internetExitCity?: string;
+    /**
+     * Optional Autonomous System Number (`1` to `4294967295`) for Cloud
+     * Android orders with `internetConnection: rotating`. Rejected with
+     * 400 on non-rotating orders.
+     */
+    internetExitAsn?: number;
+    /**
      * How many Lusor Phones to add. More than the App tier's free phone
      * slots answers 402 `tier_phone_limit`; more than 100 phones on the
      * plan answers 409.
@@ -54,4 +82,16 @@ export namespace DeviceDeployPreviewInput {
         Byop: "byop",
     } as const;
     export type InternetConnection = (typeof InternetConnection)[keyof typeof InternetConnection];
+    /**
+     * Optional network type for Cloud Android orders with
+     * `internetConnection: rotating`. Use `home` for a residential IP or
+     * `mobile` for a carrier IP. Rejected with 400 on non-rotating orders.
+     * `mobile` is also rejected with 400 when mobile IP is unavailable in
+     * the chosen country.
+     */
+    export const InternetExitNetwork = {
+        Home: "home",
+        Mobile: "mobile",
+    } as const;
+    export type InternetExitNetwork = (typeof InternetExitNetwork)[keyof typeof InternetExitNetwork];
 }

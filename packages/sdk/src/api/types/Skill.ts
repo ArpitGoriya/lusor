@@ -14,6 +14,8 @@ export interface Skill {
     clientRevision: number;
     appPackage?: (string | null) | undefined;
     isPublic: boolean;
+    /** Whether this skill is enabled globally. When `false`, the skill is disabled for all agents and stateless runs while keeping per-agent `skillsOff` entries intact. */
+    enabled: boolean;
     createdAt: string;
     updatedAt: string;
 }

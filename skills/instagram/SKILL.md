@@ -27,8 +27,8 @@ Five tabs at the bottom of the screen, left to right:
 Newer versions reorder these tabs and may put Messages in the bar. Pick a tab by its label (Home, Search, Reels, Profile), not its position.
 
 ## Search Flow
-1. Tap the **Search & Explore** tab (magnifying glass icon) via `tap_element({ index })`.
-2. Tap the search bar at the top via `tap_element`.
+1. Tap the **Search & Explore** tab (magnifying glass icon).
+2. Tap the search bar at the top.
 3. Type the username or hashtag with `type({ text: "<query>" })`. Pass `clear: true` to wipe a stale query.
 4. Press Enter via `key({ keyCode: 66 })` to submit.
 5. Results appear in tabs: Top, Accounts, Audio, Tags, Places.
@@ -50,7 +50,7 @@ Newer versions reorder these tabs and may put Messages in the bar. Pick a tab by
 - Accessed by tapping the follower or following count on a profile.
 - Scrollable list of users with Follow/Following buttons.
 - Each entry shows: profile pic, username, display name, Follow/Following button.
-- For data tasks (for example "tell me the first 5 followers"), call `mark_page()` on each relevant followers-list screen after `get_ui_state()`. Do not design the final table schema inline; the completion verifier turns marked pages into normalized rows such as `username` and `display_name`.
+- For data tasks such as "tell me the first 5 followers", record each observed user's `username` and `display_name` in `progress.list` as you scroll, verify the collected entries against the task, and return the normalized rows in `done()`.
 - To scroll the list: `swipe({ startX: 540, startY: 1800, endX: 540, endY: 600, durationMs: 300 })`.
 
 ## Login Flow (credentials via `type_secret`)
@@ -59,15 +59,13 @@ values with `type()` and NEVER ask the human to paste one (see the agent guideli
 system prompt (e.g. `instagram.username`, `instagram.password`). If no CREDENTIALS
 section exists, the session has no vault: do not attempt login; call `request_human()`.
 
-1. Launch the app: `open_app({ app: "com.instagram.android" })`. If the login
-   screen appears (username + password fields with a "Log in" button), proceed;
-   if you land on the Home feed you are already logged in.
-2. Observe the screen: the login form fields carry `[N]` markers in the UI state.
+1. Launch the app: `open_app({ app: "com.instagram.android" })`. If the "Join Instagram" welcome screen appears, tap "I already have a profile" to open the login form (username/email/mobile number and password fields with a "Log in" button); if you land on the Home feed you are already logged in.
+2. Observe the screen with `device_snapshot`: each login form field carries a snapshot `ref` (e.g. `e4`).
 3. Type the username by id (taps + focuses the field, then types on-device):
    `type_secret({ secret_id: "instagram.username", index: <username-field-index>, clear: true })`
 4. Type the password the same way:
    `type_secret({ secret_id: "instagram.password", index: <password-field-index>, clear: true })`
-5. Tap the **Log in** button via `tap_element`.
+5. Tap the **Log in** button.
 6. Expect post-login interstitials ("Save your login info?", "Turn on notifications"):
    dismiss with "Not now" / `key({key:"back"})` per Common Pitfalls below.
 
@@ -121,7 +119,7 @@ Notes:
 - The labels in this skill are the ones the screen shows. Android resource ids such as `row_feed_button_like` don't exist on iPhone: find the control by its label (Like, Comment, Share, Follow).
 
 ## Common Pitfalls
-- **Popups**: Instagram may show notification permission prompts, "Turn on Notifications" modals, or "Add to Home Screen" prompts. Dismiss with `key({key:"back"})` or tap "Not Now" / "Skip" via `tap_element`.
+- **Popups**: Instagram may show notification permission prompts, "Turn on Notifications" modals, or "Add to Home Screen" prompts. Dismiss with `back` or tap "Not Now" or "Skip".
 - **Login walls**: Some actions require being logged in. If a login screen appears, the task may be blocked: use `request_human()`.
 - **Rate limiting**: Rapid likes, follows, or comments may trigger Instagram's anti-automation detection. Pace actions with natural delays.
 - **Reels auto-play**: Navigating to the Reels tab starts video playback. The accessibility tree may change rapidly. Navigate away if reels are not the target.
@@ -130,7 +128,7 @@ Notes:
 
 ## Engagement Tasks (Liking Posts)
 - Navigate to a user's profile via search.
-- Scroll their post grid and tap a post thumbnail to open it via `tap_element`.
+- Scroll their post grid and tap a post thumbnail to open it.
 - Tap the heart icon (Like button) to like the post.
 - Use `key({key:"back"})` to return to the profile grid.
 - Track progress in memory: which users were visited, how many posts liked per user.

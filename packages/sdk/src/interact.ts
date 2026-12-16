@@ -1,5 +1,3 @@
-// Hand-written, not generated: `generate.ts` copies this file into the SDK tree and adds `interact()`, `startInteract()`,
-// `getInteractStatus()` and `stopInteraction()` to the generated client, so they survive regeneration.
 import type * as Lusor from "./api/index.js";
 import type { InteractTasksClient } from "./api/resources/interactTasks/client/Client.js";
 import type { BaseRequestOptions } from "./BaseClient.js";
@@ -43,7 +41,7 @@ export function startInteractTurn(
     request: InteractRequest,
     options?: BaseRequestOptions,
 ) {
-    const { prompt, code, direct } = request as { prompt?: string; code?: string; direct?: Lusor.InteractDirect };
+    const { prompt, code, direct } = request;
     const sent = [prompt, code, direct].filter((turn) => turn !== undefined).length;
     if (sent > 1) {
         throw new LusorError({ message: "Pass one of prompt, code or direct to interact." });
@@ -57,12 +55,12 @@ export function startInteractTurn(
         }
         return turns.createFromAddress(request, options);
     }
-    if (sent === 0 && !isAddress(target)) {
+    if (isAddress(target)) return turns.createFromAddress({ ...request, url: target }, options);
+    if (sent === 0) {
         throw new LusorError({
             message: `Pass prompt, code or direct to continue task ${JSON.stringify(target)}. Only an address is read without one.`,
         });
     }
-    if (isAddress(target)) return turns.createFromAddress({ ...request, url: target }, options);
     if (request.freshLaunch !== undefined) {
         throw new LusorError({
             message: "freshLaunch opens an address from scratch: pass it with an address, not on a turn of a task.",

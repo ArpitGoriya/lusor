@@ -35,7 +35,12 @@ export class InteractTasksClient {
      * With `direct`, `url` is optional: without it the actions run on the
      * screen the phone shows, and `freshLaunch` is a `400 bad_request`.
      * `direct` runs one action or a list of them in order, with no model
-     * and no script runner.
+     * and no script runner. `state` returns snapshot `seq` and element
+     * `ref`s (`e0..eN`), `tap` and `fill` accept `{ ref, seq? }` or
+     * declarative selectors (failing with `stale_ref` and a fresh `screen`
+     * when a ref is stale), and `code` scripts have `page.snapshot()`,
+     * `page.getByRef(ref, seq?)`, `page.tap({ ref })`, `page.longTap`, and
+     * `page.fill` alongside `page.getBy*` locators.
      *
      * Opening the address is not charged. The turn is charged as a turn:
      * a script by its runner minutes, a prompt by the AI it uses, and
@@ -53,11 +58,16 @@ export class InteractTasksClient {
      *
      * With `freshLaunch: true` the address's app is stopped and launched
      * cold, so the open starts on its first screen instead of backing out
-     * of wherever the app was left.
+     * of wherever the app was left. When the phone cannot stop the app, or
+     * the stop fails or is refused, the open backs out as by default.
      *
      * With none of `prompt`, `code` and `direct` the request is a scrape:
      * it starts the same task `POST /v1/scrape` starts, read with
-     * `GET /v1/scrape/{id}`, at the same price.
+     * `GET /v1/scrape/{id}`, at the same price. That includes the system
+     * reads `app://clipboard`, `app://notifications` and
+     * `app://notifications/<app>`, which read the phone itself. They open
+     * no screen, so with `prompt`, `code` or `direct` they are a
+     * `400 bad_request` and nothing runs.
      *
      * @param {Lusor.InteractStartInput} request
      * @param {InteractTasksClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -154,11 +164,18 @@ export class InteractTasksClient {
      * is rendered as JSON text unless it is already text; no value returns
      * `null`. An agent answer with a `schema` is also rendered as JSON text.
      * A `direct` turn answers its action results as JSON text: one
-     * `DirectActionResult` for one action, a list for a list. A
+     * `DirectActionResult` for one action, a list for a list. A `state`
+     * result carries `seq` and `elements` with per-element generational
+     * `ref` (`e0`, `e1`, …) for `tap` and `fill`. When a `direct` turn
+     * fails on `stale_ref`, `error` starts with `stale_ref:` and `output`
+     * carries the failed `DirectActionResult` JSON (including `code`,
+     * `ref`, `expectedSeq`, `currentSeq`, and fresh `screen`) so you can
+     * retry without an extra `state` call. A
      * `screenshot` result's picture is an `https` link valid for up to 24
      * hours, or an inline `data:image/png;base64,…` URL.
      * `error` says why the latest turn failed. `recordingUrl` is the original
-     * task's recording, since turns are not recorded yet. A completed turn
+     * task's recording, which on a task `POST /v1/interact` started also
+     * holds its turns. A completed turn
      * sent with `formats` also answers `data`, the document of the screen
      * it ended on. If that screen could not be read, the turn still
      * completes with its `output`, `data` is absent, `error` says why, and
@@ -258,7 +275,9 @@ export class InteractTasksClient {
      * own run is still going answers `409 task_running`. An id that is not
      * an `agent`, `scrape` or `interact` task in this workspace is a `404`.
      *
-     * A turn is not recorded yet, so it returns no viewer link. Where
+     * A turn returns no viewer link. On a task `POST /v1/interact`
+     * started, the turn adds to the task's recording; a turn on an
+     * `agent` or `scrape` task is not recorded. Where
      * scripts are not enabled, a body with `code` answers `400 code_not_supported`;
      * where direct actions are not enabled, a body with `direct` answers
      * `400 direct_not_supported`.

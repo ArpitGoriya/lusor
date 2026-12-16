@@ -1,0 +1,6 @@
+{
+  "global": {
+    "ctrl-shift-y": { "command": "pane.split", "args": { "direction": "right", "mod": "lusor-phones" } },
+    "cmd-shift-y": { "command": "pane.split", "args": { "direction": "right", "mod": "lusor-phones" } }
+  }
+}

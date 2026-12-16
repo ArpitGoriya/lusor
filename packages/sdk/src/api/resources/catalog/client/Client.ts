@@ -115,6 +115,101 @@ export class CatalogClient {
     }
 
     /**
+     * Searches the US App Store for apps to install on a Cloud iPhone
+     * (`installMode: vphone_catalog`). Without `q`, returns a short list of
+     * popular apps. `supported: false` apps can't be installed on a Cloud
+     * iPhone (paid apps, for example); `notes` says why, or what doesn't
+     * work in the app. Results are cached for up to 10 minutes.
+     *
+     * @param {Lusor.SearchIosCatalogRequest} request
+     * @param {CatalogClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Lusor.BadRequestError}
+     * @throws {@link Lusor.UnauthorizedError}
+     * @throws {@link Lusor.NotFoundError}
+     * @throws {@link Lusor.ServiceUnavailableError}
+     * @throws {@link errors.LusorError}
+     * @throws {@link errors.LusorTimeoutError}
+     *
+     * @example
+     *     await client.catalog.searchIosCatalog()
+     */
+    public searchIosCatalog(
+        request: Lusor.SearchIosCatalogRequest = {},
+        requestOptions?: CatalogClient.RequestOptions,
+    ): core.HttpResponsePromise<Lusor.SearchIosCatalogResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__searchIosCatalog(request, requestOptions));
+    }
+
+    private async __searchIosCatalog(
+        request: Lusor.SearchIosCatalogRequest = {},
+        requestOptions?: CatalogClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Lusor.SearchIosCatalogResponse>> {
+        const { workspaceId, q, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            workspaceId,
+            q,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.LusorEnvironment.Production,
+                "v1/catalog/ios",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Lusor.SearchIosCatalogResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Lusor.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Lusor.UnauthorizedError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Lusor.NotFoundError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 503:
+                    throw new Lusor.ServiceUnavailableError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.LusorError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/catalog/ios");
+    }
+
+    /**
      * Returns the icon bytes, as `image/png`, `image/jpeg` or `image/webp`.
      *
      * @throws {@link Lusor.BadRequestError}

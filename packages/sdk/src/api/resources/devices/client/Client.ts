@@ -2598,6 +2598,7 @@ export class DevicesClient {
      * @throws {@link Lusor.UnauthorizedError}
      * @throws {@link Lusor.PaymentRequiredError}
      * @throws {@link Lusor.NotFoundError}
+     * @throws {@link Lusor.ConflictError}
      * @throws {@link Lusor.ServiceUnavailableError}
      * @throws {@link errors.LusorError}
      * @throws {@link errors.LusorTimeoutError}
@@ -2664,6 +2665,8 @@ export class DevicesClient {
                     );
                 case 404:
                     throw new Lusor.NotFoundError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Lusor.ConflictError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
                 case 503:
                     throw new Lusor.ServiceUnavailableError(
                         _response.error.body as Lusor.ErrorResponse,

@@ -3,7 +3,7 @@ title: "Direct turns"
 description: "Send exact phone actions, such as a tap, a swipe, typing or opening an app, with no agent model and no script."
 ---
 
-A `direct` turn runs phone actions exactly as you send them: one action, or a list of up to 100 run in order. No agent model reads the screen and no script starts, so a turn costs 0 credits. Use it when your own code or your own AI agent decides each step, for example to close a popup, open an app, tap a numbered element or take a screenshot.
+A `direct` turn runs phone actions exactly as you send them: one action, or a list of up to 100 run in order. No agent model reads the screen and no script starts, so a turn costs 0 credits. Use it when your own code or your own AI agent decides each step, for example to close a popup, open an app, tap or fill an element by snapshot ref or selector, or take a screenshot.
 
 A direct turn runs inside an interact task, like a [prompt](/interact/prompt) or [code](/interact/code) turn. The task has an id, and its first run records and answers a `liveViewUrl`. `prompt`, `code` and `direct` turns can follow each other on the same id.
 
@@ -45,7 +45,7 @@ const turn = await lusor.interact({
   ],
 });
 const [, , state] = JSON.parse(turn.output!);
-console.log(turn.id, state.elements);
+console.log(turn.id, state.seq, state.elements);
 ```
 
 ```python Python
@@ -64,7 +64,7 @@ task_id, turn = lusor.interact(
     ],
 )
 _, _, state = json.loads(turn.output)
-print(task_id, state["elements"])
+print(task_id, state["seq"], state["elements"])
 ```
 
 </CodeGroup>
@@ -86,7 +86,7 @@ To open an address first, add `url`. Interact opens it as [Scrape](/core/scrape)
 
 ## Send the next turn
 
-Send the next actions to `POST /v1/interact/{id}`. They run on the screen the last turn left, whichever kind of turn it was:
+Send the next actions to `POST /v1/interact/{id}`. They run on the screen the last turn left, whichever kind of turn it was. Snapshot `seq` and element `ref` values from an earlier `state` read carry over to the next turn on the same task id:
 
 <CodeGroup>
 
@@ -94,15 +94,25 @@ Send the next actions to `POST /v1/interact/{id}`. They run on the screen the la
 curl "https://api.lusor.ai/v1/interact/$TASK_ID" \
   -H "X-Api-Key: $LUSOR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "direct": [{ "type": "tap", "index": 4 }, { "type": "wait", "ms": 500 }, { "type": "screenshot" }] }'
+  -d '{
+    "direct": [
+      { "type": "tap", "ref": "e3", "seq": 1 },
+      { "type": "wait", "ms": 500 },
+      { "type": "screenshot" }
+    ]
+  }'
 ```
 
 ```ts TypeScript
 const next = await lusor.interact(turn.id, {
-  direct: [{ type: "tap", index: 4 }, { type: "wait", ms: 500 }, { type: "screenshot" }],
+  direct: [
+    { type: "tap", ref: state.elements[3].ref, seq: state.seq },
+    { type: "wait", ms: 500 },
+    { type: "screenshot" },
+  ],
 });
 const [tapped, , shot] = JSON.parse(next.output!);
-console.log(tapped.x, tapped.y, shot.screenshot);
+console.log(tapped.x, tapped.y, tapped.ref, shot.screenshot);
 
 await lusor.interact(turn.id, { prompt: "Turn on dark mode." });
 await lusor.stopInteraction(turn.id);
@@ -111,10 +121,14 @@ await lusor.stopInteraction(turn.id);
 ```python Python
 _, next_turn = lusor.interact(
     task_id,
-    direct=[{"type": "tap", "index": 4}, {"type": "wait", "ms": 500}, {"type": "screenshot"}],
+    direct=[
+        {"type": "tap", "ref": state["elements"][3]["ref"], "seq": state["seq"]},
+        {"type": "wait", "ms": 500},
+        {"type": "screenshot"},
+    ],
 )
 tapped, _, shot = json.loads(next_turn.output)
-print(tapped["x"], tapped["y"], shot["screenshot"])
+print(tapped["x"], tapped["y"], tapped.get("ref"), shot["screenshot"])
 
 lusor.interact(task_id, prompt="Turn on dark mode.")
 lusor.stop_interaction(task_id)
@@ -130,7 +144,8 @@ Each action is an object with a `type`. Send one object, or a list of 1 to 100.
 
 | `type` | Fields | Notes |
 | --- | --- | --- |
-| `tap` | `x` and `y`, or `index`; `stealth` | `index` is an element number from `state`. The last `state` is reused until an action or a `wait` may have changed the screen. After that, the tap reads the screen again first. |
+| `tap` | `ref` (with optional `seq`), or one of `text`, `desc` or `res` (with optional 0-based `index`), or `x` and `y`; `stealth` | Send one target form only. `ref` (`e0`, `@e0` or `s<seq>:e0`) targets an element from the latest `state` read directly at its center; `seq` requires `ref` and must match any inline `s<seq>:` prefix. If the snapshot is stale or invalidated, nothing is tapped and the turn fails with `stale_ref` carrying the fresh `screen` when available. A declarative selector (`text`, `desc` or `res`, 1 to 2,048 characters and not blank) resolves live, with optional 0-based `index` to pick a match. |
+| `fill` | `ref` (with optional `seq`) or `selector` (`{ text \| desc \| res, index? }`), and `text`; `clear`, `stealth` | Focuses the target element and types `text` (1 to 8,192 characters). `clear` defaults to `true`, emptying the field before typing. Send `ref` or `selector`, not both. `selector` takes one of `text`, `desc` or `res` (1 to 2,048 characters and not blank) and an optional 0-based `index`. If `ref` is stale or invalidated, nothing is tapped or typed and the turn fails with `stale_ref` carrying the fresh `screen` when available. |
 | `swipe` | `startX`, `startY`, `endX`, `endY`; `durationMs`, `stealth` | `durationMs` is 1 to 60,000, 300 by default. |
 | `type` | `text`; `clear`, `stealth` | Types 1 to 8,192 characters into the focused field. `clear: true` empties it first. |
 | `key` | `key` or `keyCode` | `key` is one of `Enter`, `Backspace`, `Tab`, `Escape`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight` and `Search`. `keyCode` is an Android key code from 0 to 2,000. An iPhone takes only `Enter` and `Search`. |
@@ -140,13 +155,13 @@ Each action is an object with a `type`. Send one object, or a list of 1 to 100.
 | `recent` | none | Opens the recent apps. Android only. |
 | `openApp` | `app`; `activity` | `app` is an Android package or an iPhone bundle id, such as `com.android.settings` or `com.apple.Preferences`. `activity` is an Android activity, such as `.MainActivity`. |
 | `stopApp` | `app` | Closes the app. An Android phone needs privileged access for it. |
-| `wait` | `ms` | Waits 1 to 30,000 ms. |
+| `wait` | `ms` | Waits 1 to 30,000 ms. Invalidates earlier snapshot refs. |
 | `screenshot` | none | Takes a screenshot. Refused when the turn's `read` is `"tree"`. |
-| `state` | none | Reads the screen's numbered elements. |
+| `state` | none | Reads the screen and returns a monotonic `seq` and `elements` with generational `ref` (`e0`, `e1`, ...). |
 | `setClipboard` | `text` | Sets the phone's clipboard to `text` (0 to 65,536 bytes of UTF-8, no NUL character; an empty string clears it). Works on an iPhone or a full-access Android phone; other phones fail the action with `not_supported`. Read it back with `scrape("app://clipboard")`. |
 | `openUrl` | `url`, `app`, `action`, `extras` | Opens a custom scheme (`spotify:track:...`, `mailto:`, `tel:`, `sms:`, `geo:`), a web address or an Android intent, and returns once the app starts without reading the screen. Send `url`, `action` or both. `url` is up to 2,048 RFC 3986 characters (`file:`, `javascript:`, `data:` and `app:` are refused; web addresses need a host and no credentials; custom schemes on iPhone fail with `not_supported` when the driver cannot open them). `app` is an optional package name (`com.google.android.apps.maps`). `action` (such as `android.settings.WIFI_SETTINGS`) and `extras` (up to 16 keys of string, finite number or boolean values, string max 1,024 chars) are Android only and return `400 bad_request` on an iPhone before anything runs. |
 
-Coordinates are in the units `state` reports, as numbers of 0 or more. `stealth: true` on `tap`, `swipe` and `type` sends human-like input: a held press, a curved swipe path, and typed keys with short pauses.
+Coordinates are in the units `state` reports, as numbers of 0 or more. `stealth: true` on `tap`, `fill`, `swipe` and `type` sends human-like input: a held press, a curved swipe path, and typed keys with short pauses.
 
 An unknown `type`, a field an action doesn't take, or a value out of range is a `400 bad_request` whose message names the action. Nothing runs and no phone is chosen.
 
@@ -207,13 +222,13 @@ Once the turn completes, `output` holds the results as JSON text: one result for
 
 | Action | Adds |
 | --- | --- |
-| `tap` | `x` and `y`, the point it tapped. |
-| `state` | `elements`, `elementCount`, `screenWidth` and `screenHeight`. Each element has `index` and `frame`, and `text`, `desc`, `id`, `class` and `value` where the screen has them. |
+| `tap`, `fill` | `x` and `y`, the point acted on, and `ref` when targeted by a snapshot ref or matched element. |
+| `state` | `seq`, `elements`, `elementCount`, `screenWidth` and `screenHeight`. Each element has `frame` (`[x, y, width, height]`), plus `ref` (`e0`, `e1`, ...), `text`, `desc`, `id`, `class` and `value` where the screen has them. |
 | `screenshot` | `screenshot`, an `https` link valid for up to 24 hours or an inline `data:image/png;base64,…` URL, with `mimeType`, `width` and `height`. |
 
 ```json
 [
-  { "type": "tap", "ok": true, "durationMs": 212, "x": 540, "y": 204 },
+  { "type": "tap", "ok": true, "durationMs": 212, "x": 540, "y": 204, "ref": "e3" },
   { "type": "wait", "ok": true, "durationMs": 501 },
   {
     "type": "screenshot",
@@ -229,7 +244,81 @@ Once the turn completes, `output` holds the results as JSON text: one result for
 
 A turn sent with [`formats`](/interact#formats) also answers `data`, the document of the screen the actions ended on.
 
-The first action that fails ends the turn as `failed`, and the actions after it don't run. `output` is `null`, and `error` says which action failed and why, as `action_failed: action 2 (tap) failed: …`, or carries the phone's own refusal, such as `passcode_prompt`.
+### Stale snapshot refs
+
+A snapshot `ref` (`e0`, `e1`, ...) is bound to the snapshot `seq` from the last `state` read. Any action that can change the screen (including `tap`, `fill`, `swipe`, `type`, `key`, `clear`, `back`, `home`, `recent`, `openApp`, `stopApp`, `openUrl` and `wait`) invalidates earlier refs, so call `state` again before reusing a `ref` after a mutation.
+
+Snapshot refs also carry over across turns on the same task id. When a later turn targets a `ref` from an earlier turn, Lusor checks that the phone still shows the same screen before acting. If the screen changed, or if `seq` does not match the current snapshot, nothing is tapped or typed and the turn ends with `status: "failed"`, `error` starting with `stale_ref:`, and `output` holding the result JSON. For a single-action request, `output` parses to that failed result object:
+
+```json
+{
+  "type": "tap",
+  "ok": false,
+  "durationMs": 185,
+  "code": "stale_ref",
+  "ref": "e3",
+  "expectedSeq": 1,
+  "currentSeq": 2,
+  "error": "snapshot ref \"e3\" expected snapshot seq 1, but current snapshot seq is 2",
+  "screen": {
+    "seq": 2,
+    "elements": [
+      { "ref": "e0", "frame": [0, 120, 1080, 160], "text": "Search settings" }
+    ],
+    "elementCount": 1,
+    "screenWidth": 1080,
+    "screenHeight": 2400
+  }
+}
+```
+
+For a list request, `output` parses to a JSON array of results up through the failed action:
+
+```json
+[
+  { "type": "wait", "ok": true, "durationMs": 500 },
+  {
+    "type": "tap",
+    "ok": false,
+    "durationMs": 185,
+    "code": "stale_ref",
+    "ref": "e3",
+    "expectedSeq": 1,
+    "currentSeq": 2,
+    "error": "snapshot ref \"e3\" expected snapshot seq 1, but current snapshot seq is 2",
+    "screen": {
+      "seq": 2,
+      "elements": [
+        { "ref": "e0", "frame": [0, 120, 1080, 160], "text": "Search settings" }
+      ],
+      "elementCount": 1,
+      "screenWidth": 1080,
+      "screenHeight": 2400
+    }
+  }
+]
+```
+
+When `screen` is present, use its `seq` and `elements` to pick the updated `ref` and retry without an extra `state` call. If the automatic refresh read fails, the failed result omits `screen`, so fall back to a fresh `state` call when `screen` is absent. For any other failed action, the actions after it do not run, `output` is `null`, and `error` says which action failed and why, as `action_failed: action 2 (tap) failed: ...`, or carries the phone's own refusal, such as `passcode_prompt`.
+
+## Run direct turns from the CLI
+
+`lusor interact` runs `--direct` turns locally on an Android phone over `adb`, on an iPhone through the WebDriverAgent runner, or on Lusor Cloud with `--cloud`. Read the returned `id`, `seq`, and `ref` from the first `state` turn. On the next turn, pass the returned session id with `--id` and pass `ref` and `seq` in `--direct`, then end the session with `--stop`:
+
+```bash
+STATE=$(npx lusor interact app://settings --direct '{"type":"state"}')
+TASK_ID=$(printf '%s' "$STATE" | jq -r .id)
+SEQ=$(printf '%s' "$STATE" | jq -r '.output | fromjson | .seq')
+REF=$(printf '%s' "$STATE" | jq -r '.output | fromjson | .elements[0].ref')
+npx lusor interact --id "$TASK_ID" --direct "{\"type\":\"tap\",\"ref\":\"$REF\",\"seq\":$SEQ}" --formats markdown
+npx lusor interact --id "$TASK_ID" --stop
+```
+
+A local interact id starts with `local-`, needs no Lusor API key or model key for `--direct` or `--code`, and stores its snapshot state under `<artifacts>/sessions/<id>/interact-snapshot.json`. Pass the same `--artifacts` directory on later turns. Cross-turn snapshot `ref` values verify live screen continuity before acting. If the screen changed or `seq` is outdated, that action does not tap or type, though earlier actions in a list may already have run. The turn returns an `error` starting with `stale_ref:`, and `output` holds the failed result JSON with `code: "stale_ref"`, `expectedSeq`, `currentSeq`, and the fresh `screen` when available. If `screen` is absent because the automatic refresh failed, run a fresh `state` call before retrying. If another turn is already running on the same local `--id`, the overlapping command exits with code `2` and a `busy:` error.
+
+<Note>
+Snapshot-ref persistence, `stale_ref` recovery, and concurrent turn locking for the `lusor` CLI ship in the next npm release of `lusor`.
+</Note>
 
 ## What a direct turn costs
 

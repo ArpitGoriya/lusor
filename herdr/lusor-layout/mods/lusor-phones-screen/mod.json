@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Lusor Phones screen",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Lusor Phones: screen",
+      "command": "pane.split",
+      "args": { "direction": "right", "mod": "lusor-phones-screen" },
+      "words": "android iphone phone screen tap swipe live view"
+    }
+  ]
+}
