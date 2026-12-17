@@ -348,5 +348,6 @@
       "apiHost": "https://lusor.ai/ingest",
       "sessionRecording": false
     }
-  }
+  },
+  "version": 2
 }
