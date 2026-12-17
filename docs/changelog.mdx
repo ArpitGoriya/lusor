@@ -9,9 +9,9 @@ rss: true
 
 **Lusor Local v0.5.0 and v0.5.1 ship as open source with the `npx lusor-ai` CLI.** See [lusor-ai/lusor](https://github.com/lusor-ai/lusor).
 
-- Run `scrape`, `map`, `crawl`, `interact`, and phone agents locally with your own model key and no Lusor account.
+- Run `scrape`, `crawl`, `interact`, and phone agents locally with your own model key and no Lusor account.
 - Connect your own Android phone over Wi-Fi, USB, or an Android Emulator, or connect an iPhone over an isolated tunnel WDA, USB, or an iOS Simulator.
-- Pass `--cloud` to drive Lusor Cloud Phones from the same CLI.
+- Pass `--cloud` to run `map` and drive Lusor Cloud Phones from the same CLI.
 - Pass `--record` for opt-in local `.mp4` and `steps.json` recordings, and connect Playwright to Chrome on a local Android phone over the Chrome DevTools Protocol. See [Chrome over CDP](/phones/browser-cdp).
 
 ## Lusor Kits and App Skills
@@ -30,7 +30,7 @@ rss: true
 
 ## SDK
 
-**`@lusor/sdk` 2.1.0 adds generational `{ ref, seq }` snapshot refs and Playwright-style `page.*` scripting in `interact({ code })`. New Python SDK guides are live on `docs.lusor.ai`.** See [Code turns](/interact/code) and [Python SDK](/sdks/python).
+**`@lusor/sdk` 2.1.0 adds generational `{ ref, seq }` snapshot refs for `page.*` scripts in `interact({ code })`. New Python SDK guides are live on `docs.lusor.ai`.** See [Code turns](/interact/code) and [Python SDK](/sdks/python).
 
 - `page.snapshot()` returns monotonic `seq` numbers and per-element `ref` handles for `page.tap`, `page.longTap`, `page.fill`, and `page.getByRef`.
 - If a screen changes before an action runs, `StaleRefError` stops the stale tap so your script can take a fresh snapshot and retry.
