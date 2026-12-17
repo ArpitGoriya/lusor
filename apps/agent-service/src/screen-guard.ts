@@ -264,6 +264,11 @@ export interface TakeScreenshotReadRequest {
   signal?: AbortSignal;
 }
 
+export interface LatestScreenshotReadRequest {
+  kind: "latest_screenshot";
+  signal?: AbortSignal;
+}
+
 export interface ReadScreenReadRequest {
   kind: "read_screen";
   request: DriverScreenReadRequest;
@@ -286,6 +291,7 @@ export type ScreenReadRequest =
   | CaptureReadRequest
   | StreamFrameReadRequest
   | TakeScreenshotReadRequest
+  | LatestScreenshotReadRequest
   | ReadScreenReadRequest
   | PageMotionReadRequest
   | ForegroundMatchReadRequest;
@@ -339,6 +345,7 @@ export interface GuardedPhoneDriver {
   guardedScreenRead(req: CaptureReadRequest): Promise<CaptureOutcome>;
   guardedScreenRead(req: StreamFrameReadRequest): Promise<FrameOutcome>;
   guardedScreenRead(req: TakeScreenshotReadRequest): Promise<ScreenshotOutcome>;
+  guardedScreenRead(req: LatestScreenshotReadRequest): Promise<FrameOutcome>;
   guardedScreenRead(req: ReadScreenReadRequest): Promise<ScreenReadOutcome>;
   guardedScreenRead(req: PageMotionReadRequest): Promise<PageMotion | { error: string }>;
   guardedScreenRead(req: ForegroundMatchReadRequest): Promise<void>;
@@ -366,6 +373,27 @@ export interface GuardedPhoneDriver {
   pullFile(request: FilePullRequest, signal?: AbortSignal): Promise<FilePullOutcome>;
 }
 
+export function inlineScreenshotImage(reply: ScreenshotReply | null): JevImage | null {
+  if (!reply || reply.ok === false || !isStateObject(reply.capture)) return null;
+  const cap = reply.capture;
+  const mimeType =
+    typeof cap.mime_type === "string" && cap.mime_type
+      ? cap.mime_type
+      : typeof cap.mimeType === "string" && cap.mimeType
+        ? cap.mimeType
+        : "image/png";
+  if (typeof cap.png_base64 === "string" && cap.png_base64.length > 0) {
+    return { data: cap.png_base64, mimeType };
+  }
+  if (typeof cap.data === "string" && cap.data.length > 0) {
+    return { data: cap.data, mimeType };
+  }
+  if (cap.data instanceof Uint8Array && cap.data.length > 0) {
+    return { data: Buffer.from(cap.data).toString("base64"), mimeType };
+  }
+  return null;
+}
+
 /**
  * Wraps a raw device driver behind module-internal boundaries so every screen action
  * and read enforces lock, foreign-app, send, and read-mode guards.
@@ -375,27 +403,6 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
   let appUnderSurface = "";
   let foreignRefusals = 0;
   const approvedToolCalls = new Set<string>();
-
-  function inlineScreenshotImage(reply: ScreenshotReply | null): JevImage | null {
-    if (!reply || reply.ok === false || !isStateObject(reply.capture)) return null;
-    const cap = reply.capture;
-    const mimeType =
-      typeof cap.mime_type === "string" && cap.mime_type
-        ? cap.mime_type
-        : typeof cap.mimeType === "string" && cap.mimeType
-          ? cap.mimeType
-          : "image/png";
-    if (typeof cap.png_base64 === "string" && cap.png_base64.length > 0) {
-      return { data: cap.png_base64, mimeType };
-    }
-    if (typeof cap.data === "string" && cap.data.length > 0) {
-      return { data: cap.data, mimeType };
-    }
-    if (cap.data instanceof Uint8Array && cap.data.length > 0) {
-      return { data: Buffer.from(cap.data).toString("base64"), mimeType };
-    }
-    return null;
-  }
 
   async function captureInternalLockImage(timedSignal: AbortSignal, parentSignal?: AbortSignal): Promise<JevImage | null> {
     try {
@@ -748,6 +755,7 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
   async function guardedScreenRead(req: CaptureReadRequest): Promise<CaptureOutcome>;
   async function guardedScreenRead(req: StreamFrameReadRequest): Promise<FrameOutcome>;
   async function guardedScreenRead(req: TakeScreenshotReadRequest): Promise<ScreenshotOutcome>;
+  async function guardedScreenRead(req: LatestScreenshotReadRequest): Promise<FrameOutcome>;
   async function guardedScreenRead(req: ReadScreenReadRequest): Promise<ScreenReadOutcome>;
   async function guardedScreenRead(req: PageMotionReadRequest): Promise<PageMotion | { error: string }>;
   async function guardedScreenRead(req: ForegroundMatchReadRequest): Promise<void>;
@@ -765,6 +773,11 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
           return { answered: false, status: 409, body: SCREENSHOT_EXPOSURE_ERROR } satisfies ScreenshotOutcome;
         }
         return gated.takeScreenshot(req.request, req.signal);
+      case "latest_screenshot":
+        if (cfg.screenshotsBlocked()) {
+          return { answered: false, status: 409, body: SCREENSHOT_EXPOSURE_ERROR } satisfies FrameOutcome;
+        }
+        return gated.latestScreenshot(req.signal);
       case "read_screen":
         if (cfg.screenshotsBlocked()) {
           return { answered: false, status: 409, body: SCREENSHOT_EXPOSURE_ERROR } satisfies ScreenReadOutcome;

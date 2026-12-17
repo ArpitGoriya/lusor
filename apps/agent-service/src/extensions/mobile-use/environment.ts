@@ -11,7 +11,7 @@ import { videoCrawlMode, type VideoCrawlMode } from "../../crawl-pages.js";
 import { parseReadMode, type ReadMode } from "@lusor/local/read-gate";
 import { systemReadOf } from "./system-reads.js";
 import type { AgentThreadContext, MobileUseConfig } from "./contracts.js";
-import { parseBalanceCap } from "./costs.js";
+import { parseBalanceCap, poolCapsFromEnv } from "./costs.js";
 
 interface MobileUseModelConfig {
   agent?: { model?: string; thinking?: string };
@@ -161,7 +161,7 @@ export function readEnvironment(sessionEnv: Record<string, string | undefined>) 
     platform: env("MOBILE_USE_PLATFORM") === "ios" ? "ios" : "android",
     session_id: env("MOBILE_USE_SESSION_ID") ?? "",
     execution_id: env("MOBILE_USE_EXECUTION_ID") ?? "",
-    recording_enabled: envFlagSession("MOBILE_USE_RECORDING_ENABLED"),
+    ...poolCapsFromEnv(env),
     deviceless: envFlagSession("MOBILE_USE_DEVICELESS"),
     recording_reserved_seconds: (() => {
       const value = Number.parseInt(env("MOBILE_USE_RECORDING_RESERVED_SECONDS") ?? "", 10);
@@ -211,10 +211,6 @@ export function readEnvironment(sessionEnv: Record<string, string | undefined>) 
     byok_fee_balance_cap_usd: parseBalanceCap(env("MOBILE_USE_BYOK_FEE_BALANCE_CAP_USD")),
     credit_limit: env("MOBILE_USE_CREDIT_LIMIT") === "1",
     balance_cap_credits: parseBalanceCap(env("MOBILE_USE_BALANCE_CAP_CREDITS")),
-    phone_pool_remaining_secs: parseBalanceCap(env("MOBILE_USE_PHONE_POOL_REMAINING_SECS")),
-    phone_balance_cap_secs: parseBalanceCap(env("MOBILE_USE_PHONE_BALANCE_CAP_SECS")),
-    video_pool_remaining_secs: parseBalanceCap(env("MOBILE_USE_VIDEO_POOL_REMAINING_SECS")),
-    video_balance_cap_secs: parseBalanceCap(env("MOBILE_USE_VIDEO_BALANCE_CAP_SECS")),
     token_rate: env("MOBILE_USE_TOKEN_RATE") === "frontier" ? "frontier" : "standard",
     stealth_input: envFlagSession("MOBILE_USE_STEALTH_INPUT"),
     target_user_id: (() => {

@@ -1,4 +1,4 @@
-https://github.com/user-attachments/assets/16c51e96-5b00-49e8-ac95-58980c1b1686
+https://github.com/user-attachments/assets/de5c5705-5ec2-48ab-b1e8-5ccf006c7cf6
 
 <p align="center">
   <a href="https://docs.lusor.ai"><img src="https://img.shields.io/badge/docs-docs.lusor.ai-111111" alt="Docs"></a>

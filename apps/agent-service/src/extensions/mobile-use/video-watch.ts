@@ -124,7 +124,7 @@ export function registerVideoWatch(mobile: MobileSession): boolean {
   const {
     config, readMode, byokVision, pictureReader, deviceDriver, registerToolMU,
     processProgressField, screenshotsBlocked, screenshotExposureResult, readPolicy,
-    knownApp, onJudgeUsage, sessionStartedAt, recordingBudgetDeadlineMs, stopSignal,
+    knownApp, onJudgeUsage, recordingStartedAt, sessionStartedAt, recordingBudgetDeadlineMs, stopSignal,
     egress, console,
   } = mobile;
 
@@ -362,7 +362,7 @@ export function registerVideoWatch(mobile: MobileSession): boolean {
           },
           guardedIo,
           {
-            origin: sessionStartedAt,
+            origin: recordingStartedAt,
             deadline,
             signal: watchSignal,
             logFields: { session_id: config.session_id, tool: "watch_video" },

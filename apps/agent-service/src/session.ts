@@ -8,10 +8,12 @@ import {
   loadSkills,
   parseFrontmatter,
   type AgentSession,
+  type SessionEntry,
 } from "@earendil-works/pi-coding-agent";
-import type { ModelThinkingLevel } from "@earendil-works/pi-ai";
+import type { AssistantMessage, Model, ModelThinkingLevel, Usage } from "@earendil-works/pi-ai";
 import type { RunConfig } from "./types.js";
 import {
+  FALLBACK_OVER_CAP_ERROR,
   hasRegisteredModelProvider,
   modelProvider,
   modelRequestUsage,
@@ -21,9 +23,14 @@ import {
 } from "./model-provider.js";
 import {
   createMobileUseExtension,
+  customerKeyUsage,
   DEVICE_SCRIPT_ONLY_TOOLS,
   DEVICE_SNAPSHOT_TOOL,
   devicelessTurnToolNames,
+  estimateUsageCost,
+  parseBalanceCap,
+  poolCapMinutes,
+  poolCapsFromEnv,
   recordingFinalized,
   type MobileToolRosterOptions,
 } from "./extensions/mobile-use-tools.js";
@@ -297,6 +304,90 @@ function creditLimitEnv(req: Pick<RunConfig, "credit_limit">): "1" | "" {
   return req.credit_limit === true ? "1" : "";
 }
 
+type StartupSpend = { standardUsd: number; frontierUsd: number; customerKeyUsd: number };
+
+function openingCapReachedBy(
+  env: Record<string, string | undefined>,
+  sessionStartedAt: number,
+  spent: () => StartupSpend,
+): RequestAudit["capReachedBy"] {
+  const cap = parseBalanceCap(env.MOBILE_USE_BALANCE_CAP_USD);
+  if (cap === null) return undefined;
+  const frontier = env.MOBILE_USE_TOKEN_RATE === "frontier";
+  const frontierCap = parseBalanceCap(env.MOBILE_USE_FRONTIER_BALANCE_CAP_USD) ?? cap;
+  const byokFeeCap = parseBalanceCap(env.MOBILE_USE_BYOK_FEE_BALANCE_CAP_USD);
+  const credits = parseBalanceCap(env.MOBILE_USE_BALANCE_CAP_CREDITS);
+  const pools = poolCapsFromEnv((key) => env[key]);
+  return (usd) => {
+    const current = spent();
+    return modelProvider().balanceCapReached({
+      standardUsd: current.standardUsd + (frontier ? 0 : usd),
+      frontierUsd: current.frontierUsd + (frontier ? usd : 0),
+      standardCapUsd: cap,
+      frontierCapUsd: frontierCap,
+      customerKeyUsd: current.customerKeyUsd,
+      byokFeeCapUsd: byokFeeCap,
+      minutes: poolCapMinutes(sessionStartedAt, pools),
+      capCredits: credits,
+    });
+  };
+}
+
+export function isFreshSinceCompaction(
+  branch: ReadonlyArray<SessionEntry> | undefined,
+  message: AssistantMessage,
+): boolean {
+  if (!branch) return false;
+  let compactionIdx = -1;
+  for (let i = branch.length - 1; i >= 0; i--) {
+    if (branch[i]?.type === "compaction") {
+      compactionIdx = i;
+      break;
+    }
+  }
+  if (compactionIdx === -1) return true;
+  const before = branch.slice(0, compactionIdx);
+  const after = branch.slice(compactionIdx + 1);
+  const sameReference = (entry: SessionEntry): boolean =>
+    entry.type === "message" &&
+    entry.message.role === "assistant" &&
+    (entry.message === message || entry.message.usage === message.usage);
+  const afterRef = after.some(sameReference);
+  const beforeRef = before.some(sameReference);
+  if (afterRef && !beforeRef) return true;
+  if (beforeRef) return false;
+  const sameFingerprint = (entry: SessionEntry): boolean => {
+    if (entry.type !== "message" || entry.message.role !== "assistant") return false;
+    const candidate = entry.message;
+    return (
+      candidate.timestamp === message.timestamp &&
+      candidate.api === message.api &&
+      candidate.provider === message.provider &&
+      candidate.model === message.model &&
+      candidate.stopReason === message.stopReason &&
+      candidate.usage?.input === message.usage?.input &&
+      candidate.usage?.output === message.usage?.output &&
+      candidate.usage?.cacheRead === message.usage?.cacheRead &&
+      candidate.usage?.cacheWrite === message.usage?.cacheWrite &&
+      candidate.usage?.totalTokens === message.usage?.totalTokens &&
+      candidate.usage?.cost?.total === message.usage?.cost?.total
+    );
+  };
+  const afterMatches = after.filter(sameFingerprint);
+  const beforeMatches = before.filter(sameFingerprint);
+  if (afterMatches.length > 0 && beforeMatches.length === 0) return true;
+  if (beforeMatches.length > 0 && afterMatches.length === 0) return false;
+  if (afterMatches.length > 0 && beforeMatches.length > 0) {
+    const messageContent = JSON.stringify(message.content);
+    const sameContent = (entry: SessionEntry): boolean =>
+      entry.type === "message" &&
+      entry.message.role === "assistant" &&
+      JSON.stringify(entry.message.content) === messageContent;
+    return afterMatches.some(sameContent) && !beforeMatches.some(sameContent);
+  }
+  return false;
+}
+
 export function splitModelSpec(spec: string): { provider: string; modelId: string } {
   const slashIdx = spec.indexOf("/");
   return slashIdx === -1
@@ -423,6 +514,7 @@ async function constructSession(
   opts: SessionOptions | undefined,
   recorder: ReturnType<typeof beginRecording>,
 ): Promise<SessionRunResult> {
+  const sessionStartedAt = Date.now();
   const deviceless = req.deviceless === true;
   const recordingEnabled = req.recording_enabled === true;
 
@@ -514,18 +606,41 @@ async function constructSession(
 
     let requestTranscript: ReturnType<typeof openTranscript> | undefined;
     const analytics = createRunAnalytics(req, modelSpec);
+    const startupUsage: Array<{ usage: Usage; model?: Model<string> }> = [];
+    const startupSpend: StartupSpend = { standardUsd: 0, frontierUsd: 0, customerKeyUsd: 0 };
+    const startupTokenRate = sessionEnv.MOBILE_USE_TOKEN_RATE === "frontier" ? "frontier" : "standard";
+    const startupKeyProvider = sessionEnv.MOBILE_USE_CUSTOMER_KEY_PROVIDER;
+    let extensionAttached = false;
+    let runtimeRef: Awaited<ReturnType<typeof models.createRuntime>> | undefined;
+    let resolvedModel: Model<string> | undefined;
     const requestAudit: RequestAudit = {
       sessionId: req.session_id,
       onRequestEnd: (message) => {
         requestTranscript?.appendCustomEntry("model_request", modelRequestUsage(message));
         analytics?.generation(messageGeneration(message, "main"));
+        if (!extensionAttached && message.usage) {
+          const served = runtimeRef?.getModel(message.provider, message.model) ?? resolvedModel;
+          startupUsage.push({ usage: message.usage, model: served });
+          const customer = customerKeyUsage(message.usage, served, startupKeyProvider);
+          if (customer === null) {
+            const cost = estimateUsageCost(message.usage, served);
+            if (startupTokenRate === "frontier") startupSpend.frontierUsd += cost;
+            else startupSpend.standardUsd += cost;
+          } else {
+            startupSpend.customerKeyUsd += customer;
+          }
+        }
       },
+      capReachedBy: openingCapReachedBy(sessionEnv, sessionStartedAt, () => startupSpend),
+      isFreshSinceCompaction: (message) => isFreshSinceCompaction(requestTranscript?.getBranch(), message),
     };
     const modelRuntime = await models.createRuntime(provider, requestAudit, { customerKey });
+    runtimeRef = modelRuntime;
     const model = modelRuntime.getModel(provider, modelId);
     if (!model) {
       throw new Error(`Model ${modelSpec} not found. Check provider/model name.`);
     }
+    resolvedModel = model;
 
     const settingsManager = SettingsManager.inMemory({
       compaction: { enabled: true },
@@ -566,11 +681,15 @@ async function constructSession(
 
     const compactionSettings = settingsManager.getCompactionSettings(model);
     if (compactionSettings.enabled) {
+      const startupCapStopped = () =>
+        Boolean(requestAudit.capRefused) || Boolean(requestAudit.capReachedBy?.(0));
       try {
         const compacted = await compactOversizedTranscript({
           sessionManager, model, signal: opts?.signal,
-          streamFn: (requestModel, context, requestOptions) =>
-            modelRuntime.stream(requestModel, context, requestOptions),
+          streamFn: (requestModel, context, requestOptions) => {
+            if (startupCapStopped()) throw new Error(FALLBACK_OVER_CAP_ERROR);
+            return modelRuntime.stream(requestModel, context, requestOptions);
+          },
           keepRecentTokens: compactionSettings.keepRecentTokens,
         });
         if (compacted) {
@@ -582,10 +701,14 @@ async function constructSession(
         }
       } catch (error) {
         if (opts?.signal?.aborted) throw error;
-        console.warn(
-          `[agent-service] ${sid}'s replayed transcript is over budget and could not be compacted ` +
-            `at open; the turn runs as before:`, error,
-        );
+        if (startupCapStopped()) {
+          console.warn(`[agent-service] ${sid}'s startup compaction stopped at the run's credit cap:`, error);
+        } else {
+          console.warn(
+            `[agent-service] ${sid}'s replayed transcript is over budget and could not be compacted ` +
+              `at open; the turn runs as before:`, error,
+          );
+        }
       }
     }
 
@@ -598,9 +721,10 @@ async function constructSession(
       await connectors?.close();
     };
 
+    extensionAttached = true;
     const extensionFactories: ExtensionFactory[] = [
       createMobileUseExtension(sessionEnv, { catalogInstaller: createCatalogInstallProvider(sessionEnv), stopSignal: opts?.signal, onBilledGeneration: analytics?.generation, screenshotSink: analytics?.screenshots,
-        transcript: sessionManager, requestAudit, deviceDriver: opts?.deviceDriver,
+        transcript: sessionManager, requestAudit, startupUsage, sessionStartedAt, deviceDriver: opts?.deviceDriver,
         piRetriesModel: () => settingsManager.getRetrySettings().enabled, systemProbeJudge: defaultTurnJudge }),
       forcedPromptModelExtension(),
       ...(deviceless ? [] : [deviceCodemodeExtension(deviceCodemodeMode(process.env))]),

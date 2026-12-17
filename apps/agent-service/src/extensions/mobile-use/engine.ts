@@ -7,9 +7,10 @@ import { createInteractEngine, type InteractEngine, type InteractTransport } fro
 import type { DeviceElement } from "../device-tools.js";
 import { parseAddress, resolveAppId, runScrapeTask, SCRAPE_MAX_SCREENS, SCRAPE_MAX_SCREENS_LIMIT } from "../../scrape.js";
 import { pngSize } from "../../map-shot.js";
+import { inlineScreenshotImage } from "../../screen-guard.js";
 import { walkMap } from "../../app-map.js";
 import { registerCrawlTool } from "@lusor/local/crawl-tool";
-import type { PageMotionRequest } from "@lusor/local/device-driver";
+import type { PageMotionRequest, ScreenshotReply } from "@lusor/local/device-driver";
 import { TREE_READS_NO_PICTURE } from "@lusor/local/read-gate";
 import { ProgressField, type ProgressFieldInput } from "./arguments.js";
 import { frameTrackerOn } from "./environment.js";
@@ -17,6 +18,30 @@ import { SCRAPE_TOOL_MAX_CHARS } from "./prompt.js";
 import type { MobileSession } from "./session.js";
 
 export const NO_START_APP_PAGE_ERROR = "no_app: the walk's start app was not established, so the opened page was not read";
+
+function positiveSize(width: unknown, height: unknown): { width: number; height: number } | null {
+  return typeof width === "number" && Number.isFinite(width) && width > 0
+    && typeof height === "number" && Number.isFinite(height) && height > 0
+    ? { width, height }
+    : null;
+}
+
+function screenshotReplySize(reply: ScreenshotReply): { width: number; height: number } | null {
+  if ("width" in reply && "height" in reply) {
+    const direct = positiveSize(reply.width, reply.height);
+    if (direct) return direct;
+  }
+  if (
+    reply.capture !== null
+    && typeof reply.capture === "object"
+    && !Array.isArray(reply.capture)
+    && "width" in reply.capture
+    && "height" in reply.capture
+  ) {
+    return positiveSize(reply.capture.width, reply.capture.height);
+  }
+  return null;
+}
 
 export function resolveCrawlPageApp(
   platform: "android" | "ios",
@@ -83,14 +108,68 @@ export function registerEngine(mobile: MobileSession) {
     dispatch: (request, signal) => requireTransport().dispatch(request, signal),
     readScreen: (options, signal) => requireTransport().readScreen(options, signal),
     takeScreenshot: async (signal) => {
+      if (readPolicy.base === "tree") throw new Error(TREE_READS_NO_PICTURE);
       if (screenshotsBlocked()) throw new Error(screenshotExposureError);
-      const frame = await captureForScreen(signal ?? AbortSignal.timeout(STREAM_CAPTURE_TIMEOUT_MS), { settle: true });
+      const sig = signal ?? AbortSignal.timeout(STREAM_CAPTURE_TIMEOUT_MS);
+      const isAndroid = config.platform === "android" && !config.deviceless;
+      const frame = await captureForScreen(
+        sig,
+        isAndroid ? { settle: true, probe: true, nonTerminal: true } : { settle: true },
+      );
       if (screenshotsBlocked()) throw new Error(screenshotExposureError);
-      if (!frame) throw new Error(mobile.streamStop?.message ?? "the screen's picture could not be taken: the phone did not supply a fresh frame");
-      const size = pngSize(Buffer.from(frame.data.slice(0, 32), "base64")) ?? frame.displaySize ?? null;
+      if (frame) {
+        const size = pngSize(Buffer.from(frame.data.slice(0, 32), "base64")) ?? frame.displaySize ?? null;
+        return {
+          data: frame.data,
+          mimeType: frame.mimeType,
+          ...(size ? { width: size.width, height: size.height } : {}),
+        };
+      }
+      const missError = () => new Error(mobile.streamStop?.message ?? "the screen's picture could not be taken: the phone did not supply a fresh frame");
+      if (!isAndroid || sig.aborted) throw missError();
+      const startedAt = Date.now();
+      const fallbackBudget = AbortSignal.timeout(STREAM_CAPTURE_TIMEOUT_MS);
+      const fallbackSignal = signal ? AbortSignal.any([signal, fallbackBudget]) : fallbackBudget;
+      const shot = await driver.guardedScreenRead({
+        kind: "take_screenshot",
+        request: { sessionId: config.session_id },
+        signal: fallbackSignal,
+      }).catch((error: unknown) => {
+        if (signal?.aborted || (error instanceof Error && error.name === "ReadRefused")) throw error;
+        return null;
+      });
+      if (screenshotsBlocked()) throw new Error(screenshotExposureError);
+      if (!shot?.answered || !shot.reply || shot.reply.ok === false) throw missError();
+      const inline = inlineScreenshotImage(shot.reply);
+      if (inline) {
+        const size = pngSize(Buffer.from(inline.data.slice(0, 32), "base64")) ?? screenshotReplySize(shot.reply);
+        console.info(`[direct-screenshot] fallback=take_screenshot source=inline session_id=${config.session_id} wall_ms=${Date.now() - startedAt}`);
+        return {
+          data: inline.data,
+          mimeType: inline.mimeType,
+          ...(size ? { width: size.width, height: size.height } : {}),
+        };
+      }
+      if (fallbackSignal.aborted) throw missError();
+      const latest = await driver.guardedScreenRead({
+        kind: "latest_screenshot",
+        signal: fallbackSignal,
+      }).catch((error: unknown) => {
+        if (signal?.aborted || (error instanceof Error && error.name === "ReadRefused")) throw error;
+        return null;
+      });
+      if (screenshotsBlocked()) throw new Error(screenshotExposureError);
+      if (
+        !latest?.answered
+        || latest.reply.data.length === 0
+        || latest.reply.takenAtMs === undefined
+        || latest.reply.takenAtMs < startedAt
+      ) throw missError();
+      const size = pngSize(Buffer.from(latest.reply.data.subarray(0, 24))) ?? latest.reply.displaySize ?? null;
+      console.info(`[direct-screenshot] fallback=take_screenshot source=latest_screenshot session_id=${config.session_id} wall_ms=${Date.now() - startedAt}`);
       return {
-        data: frame.data,
-        mimeType: frame.mimeType,
+        data: Buffer.from(latest.reply.data).toString("base64"),
+        mimeType: latest.reply.mimeType || "image/png",
         ...(size ? { width: size.width, height: size.height } : {}),
       };
     },

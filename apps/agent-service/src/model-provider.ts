@@ -21,6 +21,14 @@ export interface RequestAudit {
   onRequestEnd?: (message: AssistantMessage) => void;
   /** Set only on a run with a credit cap: whether the cap is reached once `usd` more of this run's model cost is charged. */
   capReachedBy?: (usd: number) => boolean;
+  /** Latched when the runtime refuses a capped run's uncached fallback, so later requests in the same run fail closed without sending another request. */
+  capRefused?: boolean;
+  /** Latched once the run stops at its spend limit, so no later request in the run leaves. */
+  spendStopped?: boolean;
+  /** Set when measured spend during an active multi-part compaction already reached the cap, so no further compaction request leaves before settlement. */
+  compactionExhausted?: () => boolean;
+  /** Optional session-entry-order tie-breaker when an assistant reply shares the latest compaction summary's millisecond. */
+  isFreshSinceCompaction?: (message: AssistantMessage) => boolean;
 }
 
 /** The error a request ends with when the runtime did not send it because its reply would pass the run's credit cap. */

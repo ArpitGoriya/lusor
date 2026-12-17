@@ -1,5 +1,14 @@
 export type { MobileUseConfig, MobileUseExtensionOptions } from "./mobile-use/contracts.js";
-export { spendCapStop } from "./mobile-use/costs.js";
+export {
+  customerKeyUsage,
+  estimateUsageCost,
+  parseBalanceCap,
+  poolCapMinutes,
+  poolCapsFromEnv,
+  poolOverage,
+  spendCapStop,
+  type PoolCaps,
+} from "./mobile-use/costs.js";
 export {
   DEVICE_SCRIPT_ONLY_TOOLS,
   DEVICE_SNAPSHOT_TOOL,

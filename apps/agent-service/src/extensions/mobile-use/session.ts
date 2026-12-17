@@ -3,7 +3,7 @@ import type { Model, Usage } from "@earendil-works/pi-ai/compat";
 import { db, dbConfigured } from "../../db.js";
 import { Type, type TSchema } from "typebox";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { TokenRate } from "../../model-provider.js";
+import { modelProvider, type TokenRate } from "../../model-provider.js";
 import type { StructuredNode } from "@lusor/format";
 import { loadFileVault, vaultFactory, type CredentialVault } from "../../credential-vault.js";
 import type { SaveRead } from "../../save-secret.js";
@@ -93,7 +93,7 @@ import type {
 } from "./contracts.js";
 import { type IndexedElement, type ScrollArea, scrollAreaFromNodes } from "./elements.js";
 import { type FocusNode, createTyping } from "./typing.js";
-import { customerKeyUsage, estimateUsageCost } from "./costs.js";
+import { customerKeyUsage, estimateUsageCost, poolCapMinutes } from "./costs.js";
 import { asPlainRecord } from "./answers.js";
 import { type ReplayCaptureReservation, registerStartup } from "./startup.js";
 import type { ModelUpstreamFailureClass } from "./recovery.js";
@@ -140,7 +140,7 @@ export function createMobileUseExtension(
   sessionEnv: Record<string, string | undefined> = {},
   {
     catalogInstaller, stopSignal, onBilledGeneration, screenshotSink, piRetriesModel,
-    systemProbeJudge, deviceDriver, transcript, requestAudit,
+    systemProbeJudge, deviceDriver, transcript, requestAudit, startupUsage, sessionStartedAt,
   }: MobileUseExtensionOptions = {},
 ) {
   return async function mobileUseExtension(pi: ExtensionAPI) {
@@ -173,7 +173,7 @@ export function createMobileUseExtension(
     }
     await createSession(pi, environment, vault, {
       catalogInstaller, stopSignal, onBilledGeneration, screenshotSink, piRetriesModel,
-      systemProbeJudge, deviceDriver, transcript, requestAudit,
+      systemProbeJudge, deviceDriver, transcript, requestAudit, startupUsage, sessionStartedAt,
     });
   };
 }
@@ -184,7 +184,10 @@ async function createSession(
   pi: ExtensionAPI,
   environment: ReturnType<typeof readEnvironment>,
   vault: CredentialVault | null,
-  { catalogInstaller, stopSignal, onBilledGeneration, screenshotSink, piRetriesModel, systemProbeJudge, deviceDriver, transcript, requestAudit }: MobileUseExtensionOptions,
+  {
+    catalogInstaller, stopSignal, onBilledGeneration, screenshotSink, piRetriesModel, systemProbeJudge,
+    deviceDriver, transcript, requestAudit, startupUsage, sessionStartedAt: openedAt,
+  }: MobileUseExtensionOptions,
 ) {
   const {
     env, config, console, scrapeSpec, modelFreeTurn, logging, envFlagSession, crawlSpec, videoCrawl,
@@ -492,7 +495,7 @@ async function createSession(
 
   const {
     recordingControlTimeoutMs, requestTerminalVideoStop, writeRecordingMarker, stopVideoRecording,
-    parkedReservationState, stopVideoRecordingAtTerminal, sessionStartedAt, recordingBudgetDeadlineMs,
+    parkedReservationState, stopVideoRecordingAtTerminal, recordingStartedAt, sessionStartedAt, recordingBudgetDeadlineMs,
     readRecordingStopReason, resumeVideoRecordingAfterRestart,
   } = createRecording(mobile);
 
@@ -1370,12 +1373,89 @@ async function createSession(
       if (rate === "frontier") frontierCostUsd += cost;
     } else customerKeyCostUsd += customer;
   }
+  if (startupUsage) {
+    for (const entry of startupUsage) recordUsage(entry.usage, entry.model, config.token_rate);
+  }
+  let midCompactionActive = false;
+  let compactionModelRegistry: ExtensionContext["modelRegistry"] | undefined;
+  let compactionFallbackModel: Model<string> | undefined;
+  let pendingCompactionUsage: Array<{ usage: Usage; model?: Model<string> }> = [];
+  let pendingCompactionStandardUsd = 0;
+  let pendingCompactionFrontierUsd = 0;
+  let pendingCompactionCustomerKeyUsd = 0;
+  const resetPendingCompaction = (): void => {
+    pendingCompactionUsage = [];
+    pendingCompactionStandardUsd = 0;
+    pendingCompactionFrontierUsd = 0;
+    pendingCompactionCustomerKeyUsd = 0;
+  };
+  const beginMidCompaction = (ctx: Pick<ExtensionContext, "modelRegistry" | "model">): void => {
+    resetPendingCompaction();
+    midCompactionActive = true;
+    compactionModelRegistry = ctx.modelRegistry;
+    compactionFallbackModel = ctx.model;
+  };
+  const finishMidCompaction = (): Array<{ usage: Usage; model?: Model<string> }> => {
+    midCompactionActive = false;
+    compactionModelRegistry = undefined;
+    compactionFallbackModel = undefined;
+    const usage = pendingCompactionUsage;
+    resetPendingCompaction();
+    return usage;
+  };
+  if (requestAudit) {
+    const previousOnRequestEnd = requestAudit.onRequestEnd;
+    requestAudit.onRequestEnd = (message) => {
+      previousOnRequestEnd?.(message);
+      if (!midCompactionActive || !message.usage) return;
+      const served = compactionModelRegistry?.find(message.provider, message.model) ?? compactionFallbackModel;
+      pendingCompactionUsage.push({ usage: message.usage, model: served });
+      const customer = customerKeyUsage(message.usage, served, config.customer_key_provider);
+      if (customer === null) {
+        const cost = estimateUsageCost(message.usage, served);
+        if (config.token_rate === "frontier") pendingCompactionFrontierUsd += cost;
+        else pendingCompactionStandardUsd += cost;
+      } else {
+        pendingCompactionCustomerKeyUsd += customer;
+      }
+    };
+  }
   let awakeableResolved = false;
   let spendCapStopped = false;
-  const stopForSpendCap = (ctx: { abort(): void }): void => {
+  const markSpendCapStopped = (): void => {
     spendCapStopped = true;
+    if (requestAudit) requestAudit.spendStopped = true;
+  };
+  const stopForSpendCap = (ctx: { abort(): void }): void => {
+    markSpendCapStopped();
     ctx.abort();
   };
+  const balanceCapReached = (extraUsd = 0): boolean => {
+    if (config.balance_cap_usd === null) return false;
+    const frontierExtra = config.token_rate === "frontier" ? extraUsd : 0;
+    return modelProvider().balanceCapReached({
+      standardUsd: estimatedCostUsd + pendingCompactionStandardUsd + extraUsd - frontierCostUsd - frontierExtra,
+      frontierUsd: frontierCostUsd + pendingCompactionFrontierUsd + frontierExtra,
+      standardCapUsd: config.balance_cap_usd,
+      frontierCapUsd: config.frontier_balance_cap_usd ?? config.balance_cap_usd,
+      customerKeyUsd: customerKeyCostUsd + pendingCompactionCustomerKeyUsd,
+      byokFeeCapUsd: config.byok_fee_balance_cap_usd,
+      minutes: poolCapMinutes(sessionStartedAt, config),
+      capCredits: config.balance_cap_credits,
+    });
+  };
+  if (requestAudit && config.balance_cap_usd !== null) {
+    requestAudit.capReachedBy = (usd) => balanceCapReached(usd);
+    requestAudit.compactionExhausted = () =>
+      midCompactionActive && pendingCompactionUsage.length > 0 && balanceCapReached(0);
+  }
+  const promptCapReached = (): boolean => Boolean(requestAudit?.capRefused) || balanceCapReached(0);
+  // INVARIANT: registered before registerStartup so an already-exhausted run stops before lock checks, initial screen reads, or probe gates.
+  pi.on("input", async (_event, ctx) => {
+    if (!promptCapReached()) return { action: "continue" };
+    if (!spendCapStopped && !awakeableResolved) await lifecycle.stopAtCap(ctx, Boolean(requestAudit?.capRefused));
+    return { action: "handled" };
+  });
   const parkState: {
     asking: boolean;
     pending: { correlationId: string; secure: boolean; question: string } | null;
@@ -2150,7 +2230,7 @@ async function createSession(
 
   function sessionBindings() {
     return {
-      transcript, stopSignal, systemProbeJudge, requestAudit, deviceDriver, piRetriesModel,
+      transcript, stopSignal, systemProbeJudge, requestAudit, openedAt, deviceDriver, piRetriesModel,
       screenshotSink, pi, popupAnswers, console, env, envFlagSession, interactCodeRun,
       interactDirectRun, modelFreeTurn, interactUrlRun, systemScrape, scrapeSpec, interactTurn,
       interactFormats, videoCrawl, crawlSpec, aiBilled, config, a11yEngine, a11yKeyRefusal,
@@ -2182,6 +2262,7 @@ async function createSession(
       get picturesGone() { return picturesGone; },
       get abortRun() { return abortRun; },
       set abortRun(value: typeof abortRun) { abortRun = value; },
+      get recordingStartedAt() { return recordingStartedAt; },
       get sessionStartedAt() { return sessionStartedAt; },
       get recordingBudgetDeadlineMs() { return recordingBudgetDeadlineMs; },
       get stopVideoRecording() { return stopVideoRecording; },
@@ -2417,7 +2498,12 @@ async function createSession(
       get awakeableResolved() { return awakeableResolved; },
       set awakeableResolved(value: typeof awakeableResolved) { awakeableResolved = value; },
       get spendCapStopped() { return spendCapStopped; },
+      get markSpendCapStopped() { return markSpendCapStopped; },
       get stopForSpendCap() { return stopForSpendCap; },
+      get balanceCapReached() { return balanceCapReached; },
+      get promptCapReached() { return promptCapReached; },
+      get beginMidCompaction() { return beginMidCompaction; },
+      get finishMidCompaction() { return finishMidCompaction; },
       get parkState() { return parkState; },
       get credentialRefusal() { return credentialRefusal; },
       get lastSteeringTimestamp() { return lastSteeringTimestamp; },

@@ -177,7 +177,7 @@ export function registerStartup(mobile: MobileSession) {
     if (event.source !== "extension") runEntriesFrom = ctx.sessionManager.getEntries().length;
     return { action: "continue" };
   });
-  if (scrapeSpec === null) {
+  if (scrapeSpec === null && !mobile.promptCapReached()) {
     installSystemProbeGate(pi, {
       message: config.task,
       judgeOnInput: modelFreeTurn,

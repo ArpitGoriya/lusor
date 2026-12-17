@@ -1,7 +1,7 @@
 import type { Usage } from "@earendil-works/pi-ai/compat";
-import { FALLBACK_OVER_CAP_ERROR, modelProvider } from "../../model-provider.js";
+import { FALLBACK_OVER_CAP_ERROR } from "../../model-provider.js";
 import { stopCause } from "../../stop-cause.js";
-import { spendCapStop } from "./costs.js";
+import { poolOverage, spendCapStop } from "./costs.js";
 import {
   takePartialOutput, notePendingFailure, resolveAwakeableRaw, flushAppMap, getAwakeableOutcome,
   getPendingFailure, resolveCompletionWithRetry,
@@ -12,37 +12,62 @@ import type { MobileSession } from "./session.js";
 export function registerLifecycle(mobile: MobileSession) {
   const {
     sessionStartedAt, config, requestAudit, pi, modelSpec, recordUsage, console, writeEvent,
-    filterCompletion, stopForSpendCap, resolveAwakeable, extractSession, provenance, parkState,
+    filterCompletion, markSpendCapStopped, stopForSpendCap, balanceCapReached, beginMidCompaction,
+    finishMidCompaction, resolveAwakeable, extractSession, provenance, parkState,
     stopVideoRecording, stopVideoRecordingAtTerminal, doneState, rejectAwakeable,
     buildProgressInjection, ledgerState, stopSignal,
   } = mobile;
 
-  const pastPools = () => {
-    const elapsedSecs = (Date.now() - sessionStartedAt) / 1_000;
-    return {
-      phoneSecs: Math.max(0, elapsedSecs - (config.phone_pool_remaining_secs ?? 0)),
-      videoSecs: config.recording_enabled ? Math.max(0, elapsedSecs - (config.video_pool_remaining_secs ?? 0)) : 0,
-    };
+  const stopAtCap = async (ctx: { abort(): void }, fallbackRefused: boolean): Promise<void> => {
+    if (mobile.spendCapStopped) return;
+    markSpendCapStopped();
+    const { phoneSecs, videoSecs } = poolOverage(sessionStartedAt, config);
+    const stop = spendCapStop(config.credit_limit);
+    console.error(
+      `[mobile-use] ${stop.reason}${fallbackRefused ? " (the next reply's uncached fallback would pass the cap)" : ""}: debitable $${mobile.estimatedCostUsd.toFixed(4)} (frontier $${mobile.frontierCostUsd.toFixed(4)}, customer-key list $${mobile.customerKeyCostUsd.toFixed(4)}) reaches the ${config.credit_limit ? "task's maxCredits" : "workspace balance"} (${config.balance_cap_credits ?? "?"} credits, $${config.balance_cap_usd} standard, $${config.frontier_balance_cap_usd ?? config.balance_cap_usd} frontier, ${config.byok_fee_balance_cap_usd === null ? "no BYOK fee" : `$${config.byok_fee_balance_cap_usd} BYOK list`}, phone cap ${config.phone_balance_cap_secs ?? "none"} s, recording cap ${config.video_balance_cap_secs ?? "none"} s); phone ${phoneSecs.toFixed(0)} s and recording ${videoSecs.toFixed(0)} s past their pools. Shutting down.`,
+    );
+    writeEvent(
+      "session.failed",
+      {
+        reason: stop.reason,
+        summary: stop.summary,
+        cost_usd: mobile.estimatedCostUsd,
+        limit_usd: config.balance_cap_usd,
+        iteration: mobile.iterations,
+      },
+      { stepIndex: mobile.iterations },
+    );
+    if (!mobile.awakeableResolved && config.completion_awakeable_id) {
+      const completion = await mobile.buildCompletionResult("failed", stop.summary, stop.reason, "cancel");
+      const partial = takePartialOutput(config.session_id, stopCause(stop.reason));
+      const failResult = filterCompletion(mobile.withPartialOutput(completion, partial));
+      notePendingFailure(config.completion_awakeable_id, { message: stop.summary, failureClass: stop.reason, result: failResult, partial });
+      try {
+        await resolveAwakeableRaw(config.control_url, config.completion_awakeable_id, failResult);
+        mobile.awakeableResolved = true;
+      } catch (e) {
+        console.error("[mobile-use] Failed to resolve awakeable on credits exhausted:", e);
+      }
+    }
+    stopForSpendCap(ctx);
   };
-  const balanceCapReached = (extraUsd = 0): boolean => {
-    if (config.balance_cap_usd === null) return false;
-    const { phoneSecs, videoSecs } = pastPools();
-    const frontierExtra = config.token_rate === "frontier" ? extraUsd : 0;
-    return modelProvider().balanceCapReached({
-      standardUsd: mobile.estimatedCostUsd + extraUsd - mobile.frontierCostUsd - frontierExtra,
-      frontierUsd: mobile.frontierCostUsd + frontierExtra,
-      standardCapUsd: config.balance_cap_usd,
-      frontierCapUsd: config.frontier_balance_cap_usd ?? config.balance_cap_usd,
-      customerKeyUsd: mobile.customerKeyCostUsd,
-      byokFeeCapUsd: config.byok_fee_balance_cap_usd,
-      minutes: [
-        { secs: phoneSecs, capSecs: config.phone_balance_cap_secs },
-        { secs: videoSecs, capSecs: config.video_balance_cap_secs },
-      ],
-      capCredits: config.balance_cap_credits,
-    });
-  };
-  if (requestAudit && config.balance_cap_usd !== null) requestAudit.capReachedBy = (usd) => balanceCapReached(usd);
+
+  pi.on("session_before_compact", async (_event, ctx) => {
+    beginMidCompaction(ctx);
+  });
+
+  pi.on("session_compact_failed", async (_event, ctx) => {
+    const failedUsage = finishMidCompaction();
+    for (const entry of failedUsage) recordUsage(entry.usage, entry.model, config.token_rate);
+    if (
+      config.balance_cap_usd !== null &&
+      (requestAudit?.capRefused || balanceCapReached()) &&
+      !mobile.spendCapStopped &&
+      !mobile.awakeableResolved
+    ) {
+      await stopAtCap(ctx, Boolean(requestAudit?.capRefused));
+    }
+  });
 
   pi.on("message_end", async (event, ctx) => {
     if (event.message.role === "assistant") {
@@ -54,38 +79,10 @@ export function registerLifecycle(mobile: MobileSession) {
     }
 
     if (mobile.spendCapStopped) return;
-    const fallbackRefused = event.message.role === "assistant" && event.message.stopReason === "error" &&
+    const capError = event.message.role === "assistant" && event.message.stopReason === "error" &&
       event.message.errorMessage === FALLBACK_OVER_CAP_ERROR;
-    if (config.balance_cap_usd !== null && (fallbackRefused || balanceCapReached())) {
-      const { phoneSecs, videoSecs } = pastPools();
-      const stop = spendCapStop(config.credit_limit);
-      console.error(
-        `[mobile-use] ${stop.reason}${fallbackRefused ? " (the next reply's uncached fallback would pass the cap)" : ""}: debitable $${mobile.estimatedCostUsd.toFixed(4)} (frontier $${mobile.frontierCostUsd.toFixed(4)}, customer-key list $${mobile.customerKeyCostUsd.toFixed(4)}) reaches the ${config.credit_limit ? "task's maxCredits" : "workspace balance"} (${config.balance_cap_credits ?? "?"} credits, $${config.balance_cap_usd} standard, $${config.frontier_balance_cap_usd ?? config.balance_cap_usd} frontier, ${config.byok_fee_balance_cap_usd === null ? "no BYOK fee" : `$${config.byok_fee_balance_cap_usd} BYOK list`}, phone cap ${config.phone_balance_cap_secs ?? "none"} s, recording cap ${config.video_balance_cap_secs ?? "none"} s); phone ${phoneSecs.toFixed(0)} s and recording ${videoSecs.toFixed(0)} s past their pools. Shutting down.`,
-      );
-      writeEvent(
-        "session.failed",
-        {
-          reason: stop.reason,
-          summary: stop.summary,
-          cost_usd: mobile.estimatedCostUsd,
-          limit_usd: config.balance_cap_usd,
-          iteration: mobile.iterations,
-        },
-        { stepIndex: mobile.iterations },
-      );
-      if (!mobile.awakeableResolved && config.completion_awakeable_id) {
-        const completion = await mobile.buildCompletionResult("failed", stop.summary, stop.reason, "cancel");
-        const partial = takePartialOutput(config.session_id, stopCause(stop.reason));
-        const failResult = filterCompletion(mobile.withPartialOutput(completion, partial));
-        notePendingFailure(config.completion_awakeable_id, { message: stop.summary, failureClass: stop.reason, result: failResult, partial });
-        try {
-          await resolveAwakeableRaw(config.control_url, config.completion_awakeable_id, failResult);
-          mobile.awakeableResolved = true;
-        } catch (e) {
-          console.error("[mobile-use] Failed to resolve awakeable on credits exhausted:", e);
-        }
-      }
-      stopForSpendCap(ctx);
+    if (config.balance_cap_usd !== null && (capError || balanceCapReached())) {
+      await stopAtCap(ctx, capError && (requestAudit ? Boolean(requestAudit.capRefused) : true));
       return;
     }
 
@@ -190,8 +187,15 @@ export function registerLifecycle(mobile: MobileSession) {
   });
 
   pi.on("session_compact", async (event, ctx) => {
-    if (event.compactionEntry.usage) {
+    const auditedUsage = finishMidCompaction();
+    if (auditedUsage.length > 0) {
+      for (const entry of auditedUsage) recordUsage(entry.usage, entry.model, config.token_rate);
+    } else if (event.compactionEntry.usage) {
       recordUsage(event.compactionEntry.usage, ctx.model, config.token_rate);
+    }
+    if (config.balance_cap_usd !== null && balanceCapReached() && !mobile.spendCapStopped && !mobile.awakeableResolved) {
+      await stopAtCap(ctx, false);
+      return;
     }
     const injection = buildProgressInjection();
     if (!injection) return;
@@ -250,6 +254,7 @@ export function registerLifecycle(mobile: MobileSession) {
   });
 
   return {
+    stopAtCap,
     deliverPendingFailure,
     get pendingFailureDelivery() { return pendingFailureDelivery; },
   };

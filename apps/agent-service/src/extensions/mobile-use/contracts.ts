@@ -1,4 +1,5 @@
 import type { SessionManager } from "@earendil-works/pi-coding-agent";
+import type { Model, Usage } from "@earendil-works/pi-ai/compat";
 import type { RequestAudit, TokenRate } from "../../model-provider.js";
 import type { CatalogInstallProvider } from "../../catalog-install.js";
 import type { DefaultPhone } from "../../workspace-tools.js";
@@ -184,4 +185,6 @@ export interface MobileUseExtensionOptions {
   deviceDriver?: DeviceDriver;
   transcript?: SessionManager;
   requestAudit?: RequestAudit;
+  startupUsage?: ReadonlyArray<{ usage: Usage; model?: Model<string> }>;
+  sessionStartedAt?: number;
 }

@@ -100,7 +100,7 @@ export function createScrape(mobile: MobileSession) {
   const {
     driver, config, egress, scrapeStreamStop, scrapeSpec, stopForStream, crawlSpec, videoCrawl,
     console, extractState, settleMechanical, systemScrape, readMode, byokVision, byokScreen,
-    onJudgeUsage, enqueueEventWrite, EVENT_INSERT_TIMEOUT_MS, sessionStartedAt,
+    onJudgeUsage, enqueueEventWrite, EVENT_INSERT_TIMEOUT_MS, recordingStartedAt,
     recordingBudgetDeadlineMs, appMap, readPolicy, sessionCheckerProblem, jevAskEgress,
     screenshotsBlocked, egressDeep, egressText, knownApp, extract, screenshotExposureError,
     stopSignal, interactTurn,
@@ -261,7 +261,7 @@ export function createScrape(mobile: MobileSession) {
         if (videoCrawl && "error" in videoCrawl) return await fail(videoCrawl.error);
         if (videoCrawl?.mode === "nested") return await runNestedVideoCrawl(spec, videoCrawl, appId, video, phase, signal);
         read = await video.runVideoScrape(videoCrawl === null ? spec : { ...spec, maxVideos: videoCrawl.limit }, videoIo(video, reader, phase, appId),
-          { origin: sessionStartedAt, deadline: recordingBudgetDeadlineMs, logFields: { session_id: config.session_id }, ...(signal ? { signal } : {}) });
+          { origin: recordingStartedAt, deadline: recordingBudgetDeadlineMs, logFields: { session_id: config.session_id }, ...(signal ? { signal } : {}) });
         if (videoCrawl !== null) return await settleVideoCrawl(spec.url, read, phase);
       } else {
         read = await runScrapeTask(spec, { ...addressIo(reader, phase, signal, onJudgeUsage, appId, closed),
@@ -314,7 +314,7 @@ export function createScrape(mobile: MobileSession) {
         ...(spec.maxSecondsPerVideo !== undefined ? { maxSecondsPerVideo: spec.maxSecondsPerVideo } : {}),
         ...(spec.captureCaptions !== undefined ? { captureCaptions: spec.captureCaptions } : {}), ...(spec.freshLaunch ? { freshLaunch: true } : {}) },
       nestedVideoIo(video, reader, phase, appId, spec, crawl, attempt, signal),
-      { origin: sessionStartedAt, deadline: recordingBudgetDeadlineMs, logFields: { session_id: config.session_id }, signal });
+      { origin: recordingStartedAt, deadline: recordingBudgetDeadlineMs, logFields: { session_id: config.session_id }, signal });
       if (run.pages.length === 0) throw new Error(run.stopped ?? run.errors.at(-1)?.error ?? "no video item was found to watch on the list or grid");
       extractState.outputMode = "official";
       extractState.answer = videoCrawlAnswer(attempt, run, { scrapeId: config.session_id, url: spec.url });
@@ -985,7 +985,7 @@ export function createScrape(mobile: MobileSession) {
     const app = foregroundId(await readPolicy.ask(signal).catch((e: unknown) => { if (signal?.aborted) throw e; return null; })) || knownApp() || "";
     if (!app && config.platform === "android") throw new Error("the phone did not name the app in front, so the video on its screen was not watched");
     const read = await video.watchCurrentVideo({ app, formats, ...options }, videoIo(video, mobile.turnReader, (_key, work) => work(), app, null),
-      { origin: sessionStartedAt, deadline: recordingBudgetDeadlineMs, logFields: { session_id: config.session_id }, ...(signal ? { signal } : {}) });
+      { origin: recordingStartedAt, deadline: recordingBudgetDeadlineMs, logFields: { session_id: config.session_id }, ...(signal ? { signal } : {}) });
     return storeVideoFrames(documentOf(read, startedAt), artifactStore(), startedAt);
   }
 

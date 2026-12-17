@@ -14,8 +14,9 @@ export function createRecording(mobile: MobileSession) {
     : config.recording_reserved_seconds > 0
       ? config.recording_reserved_seconds
       : 30 * 60;
-  const sessionStartedAt = Date.now();
-  const recordingBudgetDeadlineMs: number = sessionStartedAt + recordingBudgetSeconds * 1_000;
+  const recordingStartedAt: number = Date.now();
+  const sessionStartedAt: number = mobile.openedAt ?? recordingStartedAt;
+  const recordingBudgetDeadlineMs: number = recordingStartedAt + recordingBudgetSeconds * 1_000;
 
   function queueVideoLifecycle<T>(operation: () => Promise<T>): Promise<T> {
     const queued = videoLifecycleTail.then(operation, operation);
@@ -151,7 +152,7 @@ export function createRecording(mobile: MobileSession) {
 
   return {
     recordingControlTimeoutMs, requestTerminalVideoStop, writeRecordingMarker, stopVideoRecording,
-    parkedReservationState, stopVideoRecordingAtTerminal, sessionStartedAt, recordingBudgetDeadlineMs,
+    parkedReservationState, stopVideoRecordingAtTerminal, recordingStartedAt, sessionStartedAt, recordingBudgetDeadlineMs,
     readRecordingStopReason, resumeVideoRecordingAfterRestart,
   };
 }
