@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { ExtensionAPI, ToolDefinition } from "@earendil-works/pi-coding-agent";
 import type { StructuredNode } from "@lusor/format";
 import type { JevAnswer, JevImage } from "@lusor/local/checker";
 import type {
@@ -8,9 +9,10 @@ import type {
   StreamFrameRequest,
   VerbOutcome,
 } from "@lusor/local/device-driver";
+import type { ReadMode } from "@lusor/local/read-gate";
 import type { PresenceDriver } from "../src/device-driver-factory.js";
 import { isAndroidOcrScreenBlocked } from "../src/extensions/mobile-use/screen.js";
-import type { MobileSession } from "../src/extensions/mobile-use/session.js";
+import { createMobileUseExtension, type MobileSession } from "../src/extensions/mobile-use/session.js";
 import { registerStartup } from "../src/extensions/mobile-use/startup.js";
 import {
   ANDROID_LOCK_CHECK,
@@ -86,7 +88,9 @@ interface HarnessOptions {
   deviceDetails?: DeviceDetails | null | (() => Promise<DeviceDetails | null>);
   deviceShell?: boolean;
   foreground?: string;
+  baseReadMode?: ReadMode;
   isCurrentScreenSystemUi?: boolean;
+  canJudgeLockScreen?: () => boolean;
   screenshotsBlocked?: boolean;
   streamFrame?: FrameOutcome | ((req: StreamFrameRequest) => Promise<FrameOutcome>);
   takeScreenshot?: ScreenshotOutcome | (() => Promise<ScreenshotOutcome>);
@@ -187,11 +191,12 @@ function makeGuardHarness(opts: HarnessOptions = {}) {
     mechanicalRun: false,
     byokVision: false,
     byokScreen: false,
-    readModeFor: () => "hybrid",
-    baseReadMode: () => "hybrid",
+    readModeFor: () => opts.baseReadMode ?? "hybrid",
+    baseReadMode: () => opts.baseReadMode ?? "hybrid",
     onRead: () => undefined,
     screenshotsBlocked: () => opts.screenshotsBlocked ?? false,
     isCurrentScreenSystemUi: () => opts.isCurrentScreenSystemUi ?? false,
+    ...(opts.canJudgeLockScreen ? { canJudgeLockScreen: opts.canJudgeLockScreen } : {}),
     ...(judgeFn ? { judgeLockScreen: judgeFn } : {}),
     foregroundNow: async () => opts.foreground ?? "",
     askForeground: async () => (opts.foreground ? { bundleId: opts.foreground, name: opts.foreground } : null),
@@ -489,6 +494,105 @@ describe("guardedScreenAction lock-screen guard", () => {
     expect(noJev.counts().takeScreenshotCalls).toBe(0);
   });
 
+  test("does not take shell fast path when resumed app sits behind a SystemUI overlay", async () => {
+    const lockedOs = makeGuardHarness({
+      deviceShell: true,
+      foreground: "com.tencent.mm",
+      deviceDetails: LOCKED_DETAILS,
+      isCurrentScreenSystemUi: true,
+      judgeLockScreen: async () => "unlocked",
+    });
+    const lockedOsRes = await lockedOs.driver.guardedScreenAction({
+      kind: "dispatch",
+      verb: "tap",
+      params: { x: 100, y: 200 },
+    });
+    expect(lockedOsRes.guarded).toBe(false);
+    if (!lockedOsRes.guarded) expect(lockedOsRes.refused).toBe(PHONE_LOCKED);
+    expect(lockedOs.counts()).toEqual({
+      captureCalls: 0,
+      deviceDetailsCalls: 1,
+      dispatchCalls: 0,
+      streamFrameCalls: 0,
+      takeScreenshotCalls: 0,
+      latestScreenshotCalls: 0,
+      jevCalls: 0,
+    });
+
+    const allowed = makeGuardHarness({
+      deviceShell: true,
+      foreground: "com.tencent.mm",
+      deviceDetails: UNLOCKED_DETAILS,
+      isCurrentScreenSystemUi: true,
+      judgeLockScreen: async () => "unlocked",
+    });
+    const okRes = await allowed.driver.guardedScreenAction({
+      kind: "dispatch",
+      verb: "tap",
+      params: { x: 100, y: 200 },
+    });
+    expect(okRes.guarded).toBe(true);
+    expect(allowed.counts().deviceDetailsCalls).toBe(1);
+    expect(allowed.counts().jevCalls).toBe(1);
+    expect(allowed.counts().dispatchCalls).toBe(1);
+
+    for (const verdict of ["locked", "uncertain"] as const) {
+      const blocked = makeGuardHarness({
+        deviceShell: true,
+        foreground: "com.tencent.mm",
+        deviceDetails: UNLOCKED_DETAILS,
+        isCurrentScreenSystemUi: true,
+        judgeLockScreen: async () => verdict,
+      });
+      const res = await blocked.driver.guardedScreenAction({
+        kind: "dispatch",
+        verb: "tap",
+        params: { x: 100, y: 200 },
+      });
+      expect(res.guarded).toBe(false);
+      if (!res.guarded) expect(res.refused).toBe(PHONE_LOCKED);
+      expect(blocked.counts().deviceDetailsCalls).toBe(1);
+      expect(blocked.counts().jevCalls).toBe(1);
+      expect(blocked.counts().dispatchCalls).toBe(0);
+    }
+  });
+
+  test("refuses without taking screenshots in tree-only mode or when canJudgeLockScreen returns false", async () => {
+    for (const opts of [
+      {
+        deviceShell: false,
+        deviceDetails: NO_EVENTS_DETAILS,
+        baseReadMode: "tree" as const,
+        judgeLockScreen: async () => "unlocked" as const,
+      },
+      {
+        deviceShell: true,
+        foreground: SYSTEM_UI,
+        deviceDetails: UNLOCKED_DETAILS,
+        isCurrentScreenSystemUi: true,
+        baseReadMode: "tree" as const,
+        judgeLockScreen: async () => "unlocked" as const,
+      },
+      {
+        deviceShell: false,
+        deviceDetails: NO_EVENTS_DETAILS,
+        baseReadMode: "hybrid" as const,
+        canJudgeLockScreen: () => false,
+        judgeLockScreen: async () => "unlocked" as const,
+      },
+    ]) {
+      const { driver, counts } = makeGuardHarness(opts);
+      const res = await driver.guardedScreenAction({ kind: "dispatch", verb: "tap", params: { x: 10, y: 10 } });
+      expect(res.guarded).toBe(false);
+      if (!res.guarded) expect(res.refused).toBe(PHONE_LOCKED);
+      expect(counts().streamFrameCalls).toBe(0);
+      expect(counts().takeScreenshotCalls).toBe(0);
+      expect(counts().latestScreenshotCalls).toBe(0);
+      expect(counts().jevCalls).toBe(0);
+      expect(counts().dispatchCalls).toBe(0);
+    }
+  });
+
   test("asks screen checker when deviceShell is true and foreground is empty even if OS reports unlocked", async () => {
     const { driver, counts } = makeGuardHarness({
       deviceShell: true,
@@ -534,10 +638,10 @@ describe("guardedScreenAction lock-screen guard", () => {
       deviceDetails: NO_EVENTS_DETAILS,
       streamFrame: { answered: false, status: 404, body: "no stream" },
       takeScreenshot: { answered: true, reply: { ok: true, command_id: "cmd-1" } },
-      latestScreenshot: {
+      latestScreenshot: async () => ({
         answered: true,
         reply: { data: SAMPLE_PNG, mimeType: "image/png", takenAtMs: Date.now() },
-      },
+      }),
       judgeLockScreen: async () => "unlocked",
     });
     const latestRes = await latestFallback.driver.guardedScreenAction({ kind: "dispatch", verb: "tap", params: { x: 1, y: 1 } });
@@ -545,6 +649,46 @@ describe("guardedScreenAction lock-screen guard", () => {
     expect(latestFallback.counts().takeScreenshotCalls).toBe(1);
     expect(latestFallback.counts().latestScreenshotCalls).toBe(1);
     expect(latestFallback.counts().jevCalls).toBe(1);
+
+    const untimestampedLatest = makeGuardHarness({
+      deviceShell: false,
+      deviceDetails: NO_EVENTS_DETAILS,
+      streamFrame: { answered: false, status: 404, body: "no stream" },
+      takeScreenshot: { answered: true, reply: { ok: true, command_id: "cmd-untimestamped" } },
+      latestScreenshot: {
+        answered: true,
+        reply: { data: SAMPLE_PNG, mimeType: "image/png" },
+      },
+      judgeLockScreen: async () => "unlocked",
+    });
+    const untimestampedRes = await untimestampedLatest.driver.guardedScreenAction({
+      kind: "dispatch",
+      verb: "tap",
+      params: { x: 1, y: 1 },
+    });
+    expect(untimestampedRes.guarded).toBe(false);
+    if (!untimestampedRes.guarded) expect(untimestampedRes.refused).toBe(PHONE_LOCKED);
+    expect(untimestampedLatest.counts().jevCalls).toBe(0);
+
+    const preRequestLatest = makeGuardHarness({
+      deviceShell: false,
+      deviceDetails: NO_EVENTS_DETAILS,
+      streamFrame: { answered: false, status: 404, body: "no stream" },
+      takeScreenshot: { answered: true, reply: { ok: true, command_id: "cmd-pre" } },
+      latestScreenshot: {
+        answered: true,
+        reply: { data: SAMPLE_PNG, mimeType: "image/png", takenAtMs: Date.now() - 500 },
+      },
+      judgeLockScreen: async () => "unlocked",
+    });
+    const preRequestRes = await preRequestLatest.driver.guardedScreenAction({
+      kind: "dispatch",
+      verb: "tap",
+      params: { x: 1, y: 1 },
+    });
+    expect(preRequestRes.guarded).toBe(false);
+    if (!preRequestRes.guarded) expect(preRequestRes.refused).toBe(PHONE_LOCKED);
+    expect(preRequestLatest.counts().jevCalls).toBe(0);
 
     const staleLatest = makeGuardHarness({
       deviceShell: false,
@@ -726,13 +870,182 @@ describe("startup phoneIsLocked integration", () => {
       deviceDetails: async () => NO_EVENTS_DETAILS,
       checkAndroidLockScreen: async () => "uncertain",
     });
-    expect(jevUncertain.parked).toBe(false);
+    expect(jevUncertain.parked).toBe(true);
     expect(jevUncertain.jevCalls).toBe(1);
   });
 });
 
+describe("session SystemUI state across pre-dispatch seq bump", () => {
+  test("preserves SystemUI state across InteractEngine pre-dispatch seq bump and clears on accepted mutation or non-SystemUI capture", async () => {
+    const tools = new Map<string, ToolDefinition>();
+    const pi = {
+      on: () => undefined,
+      registerTool: (def: ToolDefinition) => {
+        tools.set(def.name, def);
+      },
+      appendEntry: () => undefined,
+      getActiveTools: () => [...tools.keys()],
+      setActiveTools: () => undefined,
+    } as unknown as ExtensionAPI;
+
+    let captureNodes: ReadonlyArray<StructuredNode & { package_name?: string | null }> = [
+      makeNode("com.android.systemui:id/clock", 100, SYSTEM_UI),
+    ];
+    let failCapture = false;
+    let deviceDetailsCalls = 0;
+    let dispatchCalls = 0;
+
+    const raw: PresenceDriver = {
+      async dispatch(): Promise<VerbOutcome> {
+        dispatchCalls++;
+        return { answered: true, reply: { ok: true } };
+      },
+      async capture() {
+        if (failCapture) return { answered: false, status: 503, error: "capture skipped" };
+        return {
+          answered: true,
+          reply: {
+            nodes: [...captureNodes],
+            screen_dimensions: "1080x2400",
+          },
+        };
+      },
+      async shell() {
+        return { answered: true, reply: { status: "sent" } };
+      },
+      async takeScreenshot(): Promise<ScreenshotOutcome> {
+        return { answered: false, status: 503, body: "unavailable" };
+      },
+      async latestScreenshot(): Promise<FrameOutcome> {
+        return { answered: false, status: 404, body: "none" };
+      },
+      async streamFrame(): Promise<FrameOutcome> {
+        return { answered: false, status: 404, body: "no stream" };
+      },
+      async deviceDetails() {
+        deviceDetailsCalls++;
+        return LOCKED_DETAILS;
+      },
+      async vaultCapability() {
+        return null;
+      },
+      async foregroundApp() {
+        return { bundleId: "com.tencent.mm", name: "WeChat" };
+      },
+      async channelShell() {
+        return { answered: true, reply: { success: true, output: "" } };
+      },
+      async clipboard() {
+        return { answered: true, reply: { ok: true } };
+      },
+      async stopRecording() {
+        return { ok: true, status: 200, reply: null };
+      },
+      async startRecording() {
+        return { ok: true, status: 200, reply: null };
+      },
+      async holdSavedFrames() {
+        return { ok: true, status: 200, reply: null };
+      },
+      async readScreen() {
+        return { answered: false, status: 501, body: "unused" };
+      },
+    };
+
+    const ext = createMobileUseExtension(
+      {
+        MOBILE_USE_PLATFORM: "android",
+        MOBILE_USE_OWN_ANDROID: "1",
+        MOBILE_USE_DEVICE_SHELL: "1",
+        MOBILE_USE_DEVICE_ID: "dev-seq-bump",
+        MOBILE_USE_SESSION_ID: "sess-seq-bump",
+        MOBILE_USE_READ_MODE: "hybrid",
+        MOBILE_USE_ADB_POST_DELAY_MS: "0",
+        MOBILE_USE_TASK: "Open WeChat",
+      },
+      { deviceDriver: raw },
+    );
+    await ext(pi);
+
+    const snapshotTool = tools.get("device_snapshot");
+    const openAppTool = tools.get("device_openApp");
+    const tapTool = tools.get("device_tap");
+    const swipeTool = tools.get("device_swipe");
+    const backTool = tools.get("device_back");
+    expect(snapshotTool).toBeDefined();
+    expect(openAppTool).toBeDefined();
+    expect(tapTool).toBeDefined();
+    expect(swipeTool).toBeDefined();
+    expect(backTool).toBeDefined();
+
+    const dummyCtx = {} as never;
+    const progress = { cursor: { next: "verify lock guard" }, list: [] };
+
+    const tapAt = async (id: string): Promise<string> => {
+      try {
+        const res = await tapTool!.execute(id, { selector: { x: 50, y: 50 }, progress }, undefined, undefined, dummyCtx);
+        return res.content.map((c) => ("text" in c ? c.text : "")).join("\n");
+      } catch (error) {
+        return error instanceof Error ? error.message : String(error);
+      }
+    };
+    const swipeAt = async (id: string): Promise<string> => {
+      try {
+        const res = await swipeTool!.execute(
+          id,
+          { startX: 50, startY: 200, endX: 50, endY: 50, progress },
+          undefined,
+          undefined,
+          dummyCtx,
+        );
+        return res.content.map((c) => ("text" in c ? c.text : "")).join("\n");
+      } catch (error) {
+        return error instanceof Error ? error.message : String(error);
+      }
+    };
+
+    captureNodes = [makeNode("com.tencent.mm:id/chat_list", 100, "com.tencent.mm")];
+    await openAppTool!.execute("c0", { app: "com.tencent.mm", progress }, undefined, undefined, dummyCtx);
+    const dispatchAfterOpen = dispatchCalls;
+
+    captureNodes = [makeNode("com.android.systemui:id/clock", 100, SYSTEM_UI)];
+    await snapshotTool!.execute("c1", { progress }, undefined, undefined, dummyCtx);
+    const detailsAfterSnap = deviceDetailsCalls;
+
+    expect(await tapAt("c2")).toContain(PHONE_LOCKED);
+    expect(deviceDetailsCalls).toBe(detailsAfterSnap + 1);
+    expect(dispatchCalls).toBe(dispatchAfterOpen);
+
+    expect(await tapAt("c3")).toContain(PHONE_LOCKED);
+    expect(deviceDetailsCalls).toBe(detailsAfterSnap + 2);
+    expect(dispatchCalls).toBe(dispatchAfterOpen);
+
+    failCapture = true;
+    await backTool!.execute("c4", { progress }, undefined, undefined, dummyCtx);
+    const detailsAfterBack = deviceDetailsCalls;
+    const dispatchAfterBack = dispatchCalls;
+    expect(dispatchAfterBack).toBe(dispatchAfterOpen + 1);
+
+    expect(await swipeAt("c5")).not.toContain(PHONE_LOCKED);
+    expect(deviceDetailsCalls).toBe(detailsAfterBack);
+    expect(dispatchCalls).toBe(dispatchAfterBack + 1);
+
+    failCapture = false;
+    captureNodes = [makeNode("com.android.systemui:id/clock", 100, SYSTEM_UI)];
+    await snapshotTool!.execute("c6", { progress }, undefined, undefined, dummyCtx);
+
+    captureNodes = [makeNode("com.tencent.mm:id/chat_list", 100, "com.tencent.mm")];
+    await snapshotTool!.execute("c7", { progress }, undefined, undefined, dummyCtx);
+    const detailsAfterAppCapture = deviceDetailsCalls;
+
+    expect(await tapAt("c8")).not.toContain(PHONE_LOCKED);
+    expect(deviceDetailsCalls).toBe(detailsAfterAppCapture);
+    expect(dispatchCalls).toBe(dispatchAfterBack + 2);
+  });
+});
+
 describe("isAndroidOcrScreenBlocked", () => {
-  test("returns false with 0 calls for non-ownAndroid or non-SystemUI trees", async () => {
+  test("returns false with 0 calls for non-ownAndroid or populated non-SystemUI trees", async () => {
     let detailsCalls = 0;
     let jevCalls = 0;
     const base = {
@@ -756,12 +1069,79 @@ describe("isAndroidOcrScreenBlocked", () => {
     expect(
       await isAndroidOcrScreenBlocked({
         ...base,
+        ownAndroid: false,
+        nodes: [],
+      }),
+    ).toBe(false);
+    expect(
+      await isAndroidOcrScreenBlocked({
+        ...base,
         ownAndroid: true,
         nodes: [makeNode("com.example.app:id/toolbar")],
       }),
     ).toBe(false);
     expect(detailsCalls).toBe(0);
     expect(jevCalls).toBe(0);
+  });
+
+  test("checks OS lock state on empty own-Android trees (0 checker calls when OS unlocked or locked; fail-closed on uncertain)", async () => {
+    let lockedJevCalls = 0;
+    expect(
+      await isAndroidOcrScreenBlocked({
+        ownAndroid: true,
+        nodes: [],
+        deviceDetails: async () => LOCKED_DETAILS,
+        checkAndroidLockScreen: async () => {
+          lockedJevCalls++;
+          return "unlocked";
+        },
+      }),
+    ).toBe(true);
+    expect(lockedJevCalls).toBe(0);
+
+    let unlockedJevCalls = 0;
+    expect(
+      await isAndroidOcrScreenBlocked({
+        ownAndroid: true,
+        nodes: [],
+        deviceDetails: async () => UNLOCKED_DETAILS,
+        checkAndroidLockScreen: async () => {
+          unlockedJevCalls++;
+          return "locked";
+        },
+      }),
+    ).toBe(false);
+    expect(unlockedJevCalls).toBe(0);
+
+    let uncertainUnlockedCalls = 0;
+    expect(
+      await isAndroidOcrScreenBlocked({
+        ownAndroid: true,
+        nodes: [],
+        deviceDetails: async () => NO_EVENTS_DETAILS,
+        checkAndroidLockScreen: async () => {
+          uncertainUnlockedCalls++;
+          return "unlocked";
+        },
+      }),
+    ).toBe(false);
+    expect(uncertainUnlockedCalls).toBe(1);
+
+    for (const verdict of ["locked", "uncertain"] as const) {
+      let calls = 0;
+      expect(
+        await isAndroidOcrScreenBlocked({
+          ownAndroid: true,
+          nodes: [],
+          deviceDetails: async () => NO_EVENTS_DETAILS,
+          checkAndroidLockScreen: async () => {
+            calls++;
+            return verdict;
+          },
+        }),
+      ).toBe(true);
+      expect(calls).toBe(1);
+    }
   });
 
   test("blocks immediately on OS locked with 0 checker calls and unblocks SystemUI OCR only on checker unlocked", async () => {
@@ -779,24 +1159,26 @@ describe("isAndroidOcrScreenBlocked", () => {
     ).toBe(true);
     expect(jevCalls).toBe(0);
 
-    expect(
-      await isAndroidOcrScreenBlocked({
-        ownAndroid: true,
-        nodes: [makeNode("com.android.systemui:id/notification_stack_scroller")],
-        deviceDetails: async () => UNLOCKED_DETAILS,
-        checkAndroidLockScreen: async () => "unlocked",
-      }),
-    ).toBe(false);
-
-    for (const verdict of ["locked", "uncertain"] as const) {
+    for (const details of [UNLOCKED_DETAILS, NO_EVENTS_DETAILS]) {
       expect(
         await isAndroidOcrScreenBlocked({
           ownAndroid: true,
           nodes: [makeNode("com.android.systemui:id/notification_stack_scroller")],
-          deviceDetails: async () => UNLOCKED_DETAILS,
-          checkAndroidLockScreen: async () => verdict,
+          deviceDetails: async () => details,
+          checkAndroidLockScreen: async () => "unlocked",
         }),
-      ).toBe(true);
+      ).toBe(false);
+
+      for (const verdict of ["locked", "uncertain"] as const) {
+        expect(
+          await isAndroidOcrScreenBlocked({
+            ownAndroid: true,
+            nodes: [makeNode("com.android.systemui:id/notification_stack_scroller")],
+            deviceDetails: async () => details,
+            checkAndroidLockScreen: async () => verdict,
+          }),
+        ).toBe(true);
+      }
     }
   });
 });

@@ -231,9 +231,9 @@ async function createSession(
       baseReadMode: () => readPolicy.base,
       onRead: noteRead,
       screenshotsBlocked: () => screenshotsBlocked(),
-      isCurrentScreenSystemUi: () =>
-        (readIsCurrent() && latestReadIsTree && nodesHaveSystemUi(lastCaptureNodes)) ||
-        readPolicy.observedApp() === SYSTEM_UI,
+      isCurrentScreenSystemUi: () => currentTreeSystemUi || readPolicy.observedApp() === SYSTEM_UI,
+      canJudgeLockScreen: () =>
+        sessionCheckerProblem() === null && readPolicy.modeNow() !== "tree" && !screenshotsBlocked(),
       judgeLockScreen: async (shot, signal): Promise<AndroidLockJudgment> => {
         if (sessionCheckerProblem() !== null || readPolicy.modeNow() === "tree" || screenshotsBlocked()) {
           return "uncertain";
@@ -594,6 +594,7 @@ async function createSession(
   function invalidateReadCaches(): void {
     committedReadSeq = -1;
     latestReadIsTree = false;
+    currentTreeSystemUi = false;
     sendTreeFresh = false;
     readCacheEpoch++;
     readPolicy.invalidateFront();
@@ -611,6 +612,7 @@ async function createSession(
   let deviceMutationAtMs = 0;
   const readIsCurrent = () => committedReadSeq === deviceMutationSeq;
   let latestReadIsTree = false;
+  let currentTreeSystemUi = false;
   const SEND_CACHE_MAX_AGE_MS = 1500;
   const STREAM_CAPTURE_TIMEOUT_MS = 25_000;
   let lastReadAtMs = 0;
@@ -674,6 +676,7 @@ async function createSession(
   ]);
   function markDeviceMutation(alreadyBumpedSeq?: number): number {
     noteDeviceAction();
+    currentTreeSystemUi = false;
     tapRowWatch = null;
     tapRowNote = undefined;
     sendTreeFresh = false;
@@ -2243,7 +2246,10 @@ async function createSession(
       set deviceMutationAtMs(value: typeof deviceMutationAtMs) { deviceMutationAtMs = value; },
       get readIsCurrent() { return readIsCurrent; },
       get latestReadIsTree() { return latestReadIsTree; },
-      set latestReadIsTree(value: typeof latestReadIsTree) { latestReadIsTree = value; },
+      set latestReadIsTree(value: typeof latestReadIsTree) {
+        latestReadIsTree = value;
+        if (!value) currentTreeSystemUi = false;
+      },
       get SEND_CACHE_MAX_AGE_MS() { return SEND_CACHE_MAX_AGE_MS; },
       get STREAM_CAPTURE_TIMEOUT_MS() { return STREAM_CAPTURE_TIMEOUT_MS; },
       get lastReadAtMs() { return lastReadAtMs; },
@@ -2301,7 +2307,10 @@ async function createSession(
       get lastAndroidScreenEls() { return lastAndroidScreenEls; },
       set lastAndroidScreenEls(value: typeof lastAndroidScreenEls) { lastAndroidScreenEls = value; },
       get lastCaptureNodes() { return lastCaptureNodes; },
-      set lastCaptureNodes(value: typeof lastCaptureNodes) { lastCaptureNodes = value; },
+      set lastCaptureNodes(value: typeof lastCaptureNodes) {
+        lastCaptureNodes = value;
+        currentTreeSystemUi = nodesHaveSystemUi(value);
+      },
       get captureCommitSeq() { return captureCommitSeq; },
       set captureCommitSeq(value: typeof captureCommitSeq) { captureCommitSeq = value; },
       get captureSeqAtType() { return captureSeqAtType; },

@@ -86,7 +86,6 @@ export const ANDROID_LOCK_CHECK: JevQuestion = {
 const LOCK_DETAILS_READ_MS = 3_000;
 const LOCK_JEV_CHECK_MS = 10_000;
 const LOCK_STREAM_MAX_AGE_MS = 500;
-const LOCK_SCREENSHOT_STALE_TOLERANCE_MS = 2_000;
 const SEND_TREE_READ_MS = 10_000;
 const FOREIGN_REFUSALS_BEFORE_ASK = 3;
 
@@ -310,6 +309,7 @@ export interface ScreenGuardConfig {
   onRead: (read: ReadEvent) => void;
   screenshotsBlocked: () => boolean;
   isCurrentScreenSystemUi: () => boolean;
+  canJudgeLockScreen?: () => boolean;
   judgeLockScreen?: (shot: JevImage, signal?: AbortSignal) => Promise<AndroidLockJudgment>;
   currentConclusiveIosTree?: () => string | null;
   turnListingTrees?: () => string[];
@@ -424,7 +424,7 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
       if (cfg.screenshotsBlocked() || timedSignal.aborted) return null;
       const latest = await raw.latestScreenshot(timedSignal);
       if (!latest.answered || latest.reply.data.length === 0) return null;
-      if (latest.reply.takenAtMs !== undefined && latest.reply.takenAtMs < startedAt - LOCK_SCREENSHOT_STALE_TOLERANCE_MS) {
+      if (latest.reply.takenAtMs === undefined || latest.reply.takenAtMs < startedAt) {
         return null;
       }
       return {
@@ -439,7 +439,14 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
 
   async function checkAndroidLockScreenWithChecker(signal?: AbortSignal): Promise<AndroidLockJudgment> {
     signal?.throwIfAborted();
-    if (!cfg.judgeLockScreen || cfg.screenshotsBlocked()) return "uncertain";
+    if (
+      !cfg.judgeLockScreen ||
+      cfg.screenshotsBlocked() ||
+      cfg.baseReadMode() === "tree" ||
+      (cfg.canJudgeLockScreen && !cfg.canJudgeLockScreen())
+    ) {
+      return "uncertain";
+    }
     const budget = AbortSignal.timeout(LOCK_JEV_CHECK_MS);
     const timedSignal = signal ? AbortSignal.any([signal, budget]) : budget;
     const shot = await captureInternalLockImage(timedSignal, signal);
@@ -522,8 +529,9 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
     if (!cfg.ownAndroid || leavesApp(verb, params) || !(LOCK_GATED_VERBS.has(verb) || (verb === "list_rows" && params.scroll))) {
       return { refusal: null };
     }
+    const systemUiNow = cfg.isCurrentScreenSystemUi();
     const front = cfg.deviceShell ? await cfg.foregroundNow(signal) : undefined;
-    if (front !== undefined && front !== "" && front !== SYSTEM_UI) {
+    if (!systemUiNow && front !== undefined && front !== "" && front !== SYSTEM_UI) {
       return { refusal: null, front };
     }
     const at = performance.now();
@@ -540,7 +548,7 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
       );
       return { refusal: PHONE_LOCKED, front };
     }
-    const systemUi = front === SYSTEM_UI || cfg.isCurrentScreenSystemUi();
+    const systemUi = systemUiNow || front === SYSTEM_UI || cfg.isCurrentScreenSystemUi();
     if (deviceLock === "unlocked" && !systemUi && (!cfg.deviceShell || front !== "")) {
       console.error(
         `[lock-check] ${JSON.stringify({

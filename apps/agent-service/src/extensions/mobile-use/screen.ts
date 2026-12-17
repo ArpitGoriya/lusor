@@ -117,7 +117,9 @@ export async function isAndroidOcrScreenBlocked(opts: {
   checkAndroidLockScreen: (signal?: AbortSignal) => Promise<AndroidLockJudgment>;
   signal?: AbortSignal;
 }): Promise<boolean> {
-  if (!opts.ownAndroid || !nodesHaveSystemUi(opts.nodes)) return false;
+  if (!opts.ownAndroid) return false;
+  const emptyTree = opts.nodes.length === 0;
+  if (!emptyTree && !nodesHaveSystemUi(opts.nodes)) return false;
   const budget = AbortSignal.timeout(3_000);
   const details = await opts
     .deviceDetails(opts.signal ? AbortSignal.any([opts.signal, budget]) : budget)
@@ -125,7 +127,9 @@ export async function isAndroidOcrScreenBlocked(opts: {
       if (opts.signal?.aborted) throw error;
       return null;
     });
-  if (deviceLockStateFromDetails(details) === "locked") return true;
+  const lockState = deviceLockStateFromDetails(details);
+  if (lockState === "locked") return true;
+  if (emptyTree && lockState === "unlocked") return false;
   const verdict = await opts.checkAndroidLockScreen(opts.signal).catch((error) => {
     if (opts.signal?.aborted) throw error;
     return "uncertain" as const;

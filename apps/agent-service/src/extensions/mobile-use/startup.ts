@@ -73,7 +73,7 @@ export function registerStartup(mobile: MobileSession) {
       if (signal?.aborted) throw error;
       return "uncertain" as const;
     });
-    const locked = verdict === "locked";
+    const locked = verdict !== "unlocked";
     console.info(
       `[lock-check] ${JSON.stringify({
         session_id: config.session_id,

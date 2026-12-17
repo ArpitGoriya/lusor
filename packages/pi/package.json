@@ -1,6 +1,6 @@
 {
   "name": "@lusor/pi-phone-use",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Phone use for Pi. Scrape, crawl and interact with mobile app data on iOS and Android devices through Lusor.",
   "homepage": "https://docs.lusor.ai",
   "bugs": {
@@ -50,7 +50,7 @@
     "check": "tsc --noEmit && npm pack --dry-run"
   },
   "dependencies": {
-    "@lusor/sdk": "^2.0.0"
+    "@lusor/sdk": "^2.1.0"
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
