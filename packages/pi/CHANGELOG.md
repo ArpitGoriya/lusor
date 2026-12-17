@@ -8,6 +8,10 @@ Structured results. Every tool declares an output schema and returns a matching 
 
 `lusor_devices` `occupancy` names where the running task came from. It showed `[object Object]` before.
 
+## [0.3.1]
+
+Updated the package preview banner image.
+
 ## [0.2.2]
 
 Republished `0.2.1` with no code changes to refresh npm catalog indexing.
