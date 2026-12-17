@@ -224,6 +224,28 @@ Verified output from the full [`mobile-qa-checkout`](kits/mobile-qa-checkout) Ki
 
 ---
 
+## More real-phone demos
+
+These edited iPhone clips pair sanitized step excerpts from the original runs with separate example Kit outputs. Running locally with `--record` saves the action trace as `steps.json` beside `recording.mp4`.
+
+### TikTok startup marketing search
+
+Lusor searches TikTok for startup marketing tips and watches a video.
+
+https://github.com/user-attachments/assets/9ab62e8a-730e-4e4d-b339-a67a0677f424
+
+[Kit runner](kits/tiktok-video-research/run.ts) · [Example Kit output](kits/tiktok-video-research/sample-output.json) · [Sanitized run steps](kits/tiktok-video-research/sample-steps.json)
+
+### Airbnb Alfama, Lisbon stay search
+
+Lusor searches Airbnb stays in Alfama, Lisbon with a $180 nightly limit at 4x speed. The separate Kit example uses a $120 limit.
+
+https://github.com/user-attachments/assets/d912aba7-9e8c-4021-989f-c1b9d491700b
+
+[Kit runner](kits/airbnb-stay-finder/run.ts) · [Example Kit output](kits/airbnb-stay-finder/sample-output.json) · [Sanitized run steps](kits/airbnb-stay-finder/sample-steps.json)
+
+---
+
 ## Why Lusor
 
 - **116/116 on AndroidWorld.** Google Research's benchmark of 116 tasks across 20 Android apps, graded on Mobilerun's fork of its grader. That result was measured on the production Lusor build on 9 November 2026; the open-source CLI and local runner in this repository have not been benchmarked. [Results](https://lusor.ai/benchmarks/androidworld)

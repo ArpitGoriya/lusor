@@ -1,0 +1,146 @@
+[
+  {
+    "seq": 7,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T05:45:41.531Z",
+    "finishedAt": "2026-12-16T05:45:44.012Z",
+    "durationMs": 2481,
+    "args": {
+      "selector": {
+        "text": "Start your search"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 8,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T05:45:44.078Z",
+    "finishedAt": "2026-12-16T05:45:46.065Z",
+    "durationMs": 1987,
+    "args": {},
+    "ok": true
+  },
+  {
+    "seq": 10,
+    "tool": "device_fill",
+    "startedAt": "2026-12-16T05:45:47.270Z",
+    "finishedAt": "2026-12-16T05:45:50.378Z",
+    "durationMs": 3108,
+    "args": {
+      "selector": {
+        "ref": "e7"
+      },
+      "value": "Alfama, Lisbon"
+    },
+    "ok": true
+  },
+  {
+    "seq": 13,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T05:45:51.497Z",
+    "finishedAt": "2026-12-16T05:45:51.559Z",
+    "durationMs": 62,
+    "args": {
+      "selector": {
+        "ref": "e6"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 16,
+    "tool": "device_scroll",
+    "startedAt": "2026-12-16T05:45:55.463Z",
+    "finishedAt": "2026-12-16T05:45:56.317Z",
+    "durationMs": 854,
+    "args": {
+      "direction": "down"
+    },
+    "ok": true
+  },
+  {
+    "seq": 23,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T05:46:08.170Z",
+    "finishedAt": "2026-12-16T05:46:08.233Z",
+    "durationMs": 63,
+    "args": {
+      "selector": {
+        "ref": "e37"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 26,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T05:46:11.930Z",
+    "finishedAt": "2026-12-16T05:46:11.989Z",
+    "durationMs": 59,
+    "args": {
+      "selector": {
+        "ref": "e40"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 56,
+    "tool": "device_fill",
+    "startedAt": "2026-12-16T05:46:51.394Z",
+    "finishedAt": "2026-12-16T05:46:54.191Z",
+    "durationMs": 2797,
+    "args": {
+      "selector": {
+        "ref": "e10"
+      },
+      "value": "180"
+    },
+    "ok": true
+  },
+  {
+    "seq": 63,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T05:47:01.474Z",
+    "finishedAt": "2026-12-16T05:47:02.919Z",
+    "durationMs": 1445,
+    "args": {
+      "full": true
+    },
+    "ok": true
+  },
+  {
+    "seq": 80,
+    "tool": "device_crawl",
+    "startedAt": "2026-12-16T05:47:25.971Z",
+    "finishedAt": "2026-12-16T05:47:38.422Z",
+    "durationMs": 12451,
+    "args": {
+      "max_items": 5
+    },
+    "ok": true
+  },
+  {
+    "seq": 110,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T05:48:20.423Z",
+    "finishedAt": "2026-12-16T05:48:20.484Z",
+    "durationMs": 61,
+    "args": {
+      "selector": {
+        "ref": "e9"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 114,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T05:48:25.844Z",
+    "finishedAt": "2026-12-16T05:48:27.417Z",
+    "durationMs": 1573,
+    "args": {},
+    "ok": true
+  }
+]

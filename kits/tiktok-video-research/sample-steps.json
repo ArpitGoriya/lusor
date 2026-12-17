@@ -1,0 +1,126 @@
+[
+  {
+    "seq": 3,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T20:56:09.769Z",
+    "finishedAt": "2026-12-16T20:56:09.816Z",
+    "durationMs": 47,
+    "args": {
+      "selector": {
+        "ref": "e7"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 4,
+    "tool": "device_wait",
+    "startedAt": "2026-12-16T20:56:09.879Z",
+    "finishedAt": "2026-12-16T20:56:11.381Z",
+    "durationMs": 1502,
+    "args": {
+      "ms": 1500
+    },
+    "ok": true
+  },
+  {
+    "seq": 5,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T20:56:11.444Z",
+    "finishedAt": "2026-12-16T20:56:11.998Z",
+    "durationMs": 554,
+    "args": {},
+    "ok": true
+  },
+  {
+    "seq": 8,
+    "tool": "device_fill",
+    "startedAt": "2026-12-16T20:56:16.102Z",
+    "finishedAt": "2026-12-16T20:56:20.802Z",
+    "durationMs": 4700,
+    "args": {
+      "selector": {
+        "x": 150,
+        "y": 120
+      },
+      "value": "startup marketing tips"
+    },
+    "ok": false
+  },
+  {
+    "seq": 11,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T20:56:38.910Z",
+    "finishedAt": "2026-12-16T20:56:38.955Z",
+    "durationMs": 45,
+    "args": {
+      "selector": {
+        "ref": "e0"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 13,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T20:56:40.282Z",
+    "finishedAt": "2026-12-16T20:56:40.718Z",
+    "durationMs": 436,
+    "args": {},
+    "ok": true
+  },
+  {
+    "seq": 15,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T20:56:42.078Z",
+    "finishedAt": "2026-12-16T20:56:42.122Z",
+    "durationMs": 44,
+    "args": {
+      "selector": {
+        "ref": "e23"
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 17,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T20:56:44.747Z",
+    "finishedAt": "2026-12-16T20:56:45.292Z",
+    "durationMs": 545,
+    "args": {},
+    "ok": true
+  },
+  {
+    "seq": 20,
+    "tool": "device_tap",
+    "startedAt": "2026-12-16T20:56:50.041Z",
+    "finishedAt": "2026-12-16T20:56:50.085Z",
+    "durationMs": 44,
+    "args": {
+      "selector": {
+        "x": 115,
+        "y": 470
+      }
+    },
+    "ok": true
+  },
+  {
+    "seq": 22,
+    "tool": "device_snapshot",
+    "startedAt": "2026-12-16T20:56:52.709Z",
+    "finishedAt": "2026-12-16T20:56:53.167Z",
+    "durationMs": 458,
+    "args": {},
+    "ok": true
+  },
+  {
+    "seq": 24,
+    "tool": "watch_video",
+    "startedAt": "2026-12-16T20:56:57.879Z",
+    "finishedAt": "2026-12-16T21:01:39.500Z",
+    "durationMs": 281621,
+    "args": {},
+    "ok": true
+  }
+]
