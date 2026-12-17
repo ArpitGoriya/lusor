@@ -4,6 +4,56 @@ description: "New features and changes in the Lusor app, the API, Lusor Phones a
 rss: true
 ---
 
+<Update label="December 17, 2026" description="December 9 to 17" tags={["Open Source", "CLI", "SDK", "Agents", "MCP", "Docs"]} rss={{ title: "December 17, 2026", description: "Open-source Lusor Local v0.5.0 and v0.5.1 with npx lusor-ai, five MIT Lusor Kits, Built on Pi with @lusor/pi-phone-use, @lusor/sdk 2.1.0 with generational snapshot refs, Python SDK guides, faster wait-free agent runs, lusor_check_connection on MCP, and native Mermaid docs diagrams.", date: "2026-12-17" }}>
+## Open-source Lusor Local and CLI
+
+**Lusor Local v0.5.0 and v0.5.1 ship as open source with the `npx lusor-ai` CLI.** See [lusor-ai/lusor](https://github.com/lusor-ai/lusor).
+
+- Run `scrape`, `map`, `crawl`, `interact`, and phone agents locally with your own model key and no Lusor account.
+- Connect your own Android phone over Wi-Fi, USB, or an Android Emulator, or connect an iPhone over an isolated tunnel WDA, USB, or an iOS Simulator.
+- Pass `--cloud` to drive Lusor Cloud Phones from the same CLI.
+- Pass `--record` for opt-in local `.mp4` and `steps.json` recordings, and connect Playwright to Chrome on a local Android phone over the Chrome DevTools Protocol. See [Chrome over CDP](/phones/browser-cdp).
+
+## Lusor Kits and App Skills
+
+**Five MIT-licensed Lusor Kits in `kits/` ship runnable, outcome-first phone workflows.** See [lusor-ai/lusor](https://github.com/lusor-ai/lusor).
+
+- Available Kits are `mobile-qa-checkout`, `amazon-price-compare`, `airbnb-stay-finder`, `tiktok-video-research`, and `authenticated-purchase`.
+- Each Kit pairs deterministic `page.*` code with Pi agent fallback, declared capabilities, pause gates, and JSON schemas.
+- Install all Kits and App Skills in `skills/` together with `npx skills add lusor-ai/lusor`.
+
+## Built on Pi
+
+**Lusor's phone-agent runtime runs on Pi, with a dedicated MIT Pi package.** Read [Built on Pi](https://lusor.ai/blog/built-on-pi).
+
+- Install `@lusor/pi-phone-use` with `pi install npm:@lusor/pi-phone-use` to call Lusor tools directly inside Pi. See [Pi](/connect/pi).
+
+## SDK
+
+**`@lusor/sdk` 2.1.0 adds generational `{ ref, seq }` snapshot refs and Playwright-style `page.*` scripting in `interact({ code })`. New Python SDK guides are live on `docs.lusor.ai`.** See [Code turns](/interact/code) and [Python SDK](/sdks/python).
+
+- `page.snapshot()` returns monotonic `seq` numbers and per-element `ref` handles for `page.tap`, `page.longTap`, `page.fill`, and `page.getByRef`.
+- If a screen changes before an action runs, `StaleRefError` stops the stale tap so your script can take a fresh snapshot and retry.
+- [Python SDK](/sdks/python) documents installing the `lusor` Python client, running Lusor Core tasks, managing phones with `lusor.device(id)`, and following runs with `lusor.session(id)`.
+
+## Agents
+
+**Wait-free agent actions and lower-latency screen reads cut end-to-end task time on iPhone and Android.**
+
+## MCP
+
+**`lusor_check_connection` joins `https://mcp.lusor.ai/mcp` as a read-only preflight tool.** See [Connect an AI app](/connect).
+
+- Call `lusor_check_connection` before starting a task to check workspace authentication and phone availability without launching an app or running a task.
+
+## Docs
+
+**`docs.lusor.ai` adds native Mermaid architecture and call-selection diagrams, plus Context7 ownership verification.**
+
+- The [Introduction](/) and [Choose a Call](/core/overview) pages render architecture and call-selection diagrams as native Mermaid graphs.
+- Context7 ownership verification is published on `docs.lusor.ai`.
+</Update>
+
 <Update label="December 8, 2026" description="December 8" tags={["Lusor Core", "API", "SDK"]} rss={{ title: "December 8, 2026", description: "Hosted system reads (app://clipboard and app://notifications) return clipboard text and Android notifications at 0 AI credits, and direct interact turns add setClipboard and openUrl.", date: "2026-12-08" }}>
 ## Lusor Core
 
