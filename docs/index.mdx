@@ -5,14 +5,33 @@ description: "Run AI agents on real phones, or drive a phone yourself, with the 
 
 Lusor gives AI agents real phones. The phones in your workspace are your own phones, such as your iPhone or Android phone, and Lusor Phones, the cloud phones Lusor runs for you.
 
-<div className="dark:hidden">
-  <img className="hidden md:block" src="/images/introduction-flow-light.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
-  <img className="md:hidden" src="/images/introduction-flow-light-mobile.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
-</div>
-<div className="hidden dark:block">
-  <img className="hidden md:block" src="/images/introduction-flow-dark.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
-  <img className="md:hidden" src="/images/introduction-flow-dark-mobile.svg" alt="Your code or AI app calls Lusor through the TypeScript or Python SDK, the REST API at api.lusor.ai, or the MCP server at mcp.lusor.ai from ChatGPT, Claude, Cursor or Codex. Lusor runs each task on a real phone, your own iPhone or Android phone or a Lusor Phone in the cloud, and returns Markdown, verified JSON, screenshots and recordings." />
-</div>
+```mermaid
+flowchart LR
+  subgraph callers ["Your code or AI app"]
+    sdk["TypeScript and Python SDKs"]
+    rest["REST API\napi.lusor.ai"]
+    cli["CLI\nnpx lusor-ai"]
+    mcp["MCP (mcp.lusor.ai)\nChatGPT, Claude, Cursor, Codex, Pi"]
+  end
+
+  lusor["Lusor"]
+
+  subgraph phones ["Runs on a real phone"]
+    own["Your own iPhone or Android"]
+    cloud["Lusor Cloud Phone"]
+  end
+
+  output["Structured output\nMarkdown, JSON\nScreenshots, recordings"]
+
+  sdk --> lusor
+  rest --> lusor
+  cli --> lusor
+  mcp --> lusor
+  lusor --> own
+  lusor --> cloud
+  own --> output
+  cloud --> output
+```
 
 Start with Lusor Core, the calls that work phone apps and return their data as documents: Markdown, JSON fields and screenshots.
 

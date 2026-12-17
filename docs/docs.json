@@ -4,9 +4,9 @@
   "name": "Lusor",
   "description": "Scrape, crawl and interact with mobile app data on iOS and Android devices.",
   "colors": {
-    "primary": "#252525",
-    "light": "#EEEBE5",
-    "dark": "#252525"
+    "primary": "#111111",
+    "light": "#FAFAFA",
+    "dark": "#111111"
   },
   "logo": {
     "light": "/images/lusor-logo-lightmode@2x.png",
@@ -347,13 +347,6 @@
       "apiKey": "phc_veQnNa5pUSPNUe4TRbsywtZfvCdbvCpefdzzcFpkCiwW",
       "apiHost": "https://lusor.ai/ingest",
       "sessionRecording": false
-    }
-  },
-  "version": 2,
-  "background": {
-    "color": {
-      "light": "#EEEBE5",
-      "dark": "#252525"
     }
   }
 }

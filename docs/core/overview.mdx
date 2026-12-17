@@ -6,14 +6,27 @@ description: "Lusor Core is five calls that work phone apps and return their dat
 
 Lusor Core is five calls that return the data inside phone apps. Each call is one complete job: you send it, read its result, and combine calls in your own code.
 
-<div className="dark:hidden">
-  <img className="hidden md:block" src="/images/choose-a-call-light.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
-  <img className="md:hidden" src="/images/choose-a-call-light-mobile.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
-</div>
-<div className="hidden dark:block">
-  <img className="hidden md:block" src="/images/choose-a-call-dark.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
-  <img className="md:hidden" src="/images/choose-a-call-dark-mobile.svg" alt="If you know the screen and the steps to reach it, use Interact, POST /v1/interact. If you have the screen's app:// address, use Scrape, POST /v1/scrape. If you know the app but not the screen's address, use Map, POST /v1/map, which uses no phone. If you want every page under a start page, use Crawl, POST /v1/crawl. If you know only the outcome you want, use Agent, POST /v1/agent. Every call except Map uses a phone." />
-</div>
+```mermaid
+flowchart LR
+  start(["What do you have?"])
+
+  subgraph phone ["Uses a phone"]
+    interact["Interact\nPOST /v1/interact"]
+    scrape["Scrape\nPOST /v1/scrape"]
+    crawl["Crawl\nPOST /v1/crawl"]
+    agent["Agent\nPOST /v1/agent"]
+  end
+
+  subgraph nophone ["No phone needed"]
+    map["Map\nPOST /v1/map"]
+  end
+
+  start -->|"Known screen + steps to take"| interact
+  start -->|"Exact app:// screen address"| scrape
+  start -->|"Start page, want every page under it"| crawl
+  start -->|"Only the outcome you want"| agent
+  start -->|"App name, need known addresses"| map
+```
 
 <CardGroup cols={2}>
   <Card title="Interact" icon="arrow-pointer" href="/interact">
