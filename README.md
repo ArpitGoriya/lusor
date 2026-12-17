@@ -154,13 +154,15 @@ Give your AI app your phones through the Lusor MCP server at `https://mcp.lusor.
 | --- | --- |
 | [`packages/sdk`](packages/sdk) | `@lusor/sdk`, the TypeScript client for the Lusor API: agents, sessions, phones and direct control, typed from the OpenAPI spec. MIT. |
 | [`packages/sdk-python`](packages/sdk-python) | `lusor`, the Python client for the Lusor API: every call `@lusor/sdk` makes, in Python's snake case. Install it from a wheel built in that directory. MIT. |
-| [`packages/cli`](packages/cli) | `lusor`, the command-line tool. `npx lusor` or `bunx --bun lusor` runs the agent, scrapes and crawls on your own phone, or on Lusor Cloud with `--cloud`. AGPL-3.0-only. |
+| [`packages/cli`](packages/cli) | `lusor-ai`, the command-line tool. `npx lusor-ai` or `bunx --bun lusor-ai` runs the agent, scrapes and crawls on your own phone, or on Lusor Cloud with `--cloud`. Installing it globally with `npm install -g lusor-ai` adds the `lusor` command (and `lusor-ai`). AGPL-3.0-only. |
 | [`packages/local`](packages/local) | `@lusor/local`, Lusor Local: the Android driver over `adb`, the iPhone driver over WebDriverAgent, the UI tree reader, the crawl walker, the screen checks and the recorder that saves a run as `recording.mp4` and `steps.json`. AGPL-3.0-only. |
 | [`apps/agent-service`](apps/agent-service) | The Lusor Harness: the agent loop, its phone tools, the scrape and crawl runners and the `lusor-local` command. AGPL-3.0-only. |
 | [`packages/format`](packages/format) | `@lusor/format`, which writes a screen's elements as text for the model. MIT. |
 | [`packages/pi`](packages/pi) | `@lusor/pi-phone-use`, the [Pi](https://pi.dev) extension that reads app screens, crawls apps, searches video apps and runs agents on your phones through Lusor Cloud. MIT. |
 | [`apps/ios-wda`](apps/ios-wda) | The Lusor WebDriverAgent runner, a fork of Appium's WebDriverAgent v16.5.0. Lusor Local drives a local iPhone or iOS Simulator through it. BSD-3-Clause. |
 | [`apps/shared-adb-lib`](apps/shared-adb-lib) | A Rust library that checks each command's fields and text against a denylist. `apps/ios-wda` links it and runs the check before it acts. MIT. |
+| [`integrations/herdr`](integrations/herdr) | Herdr Mod and Layout for listing phones, launching `lusor-ai` tasks and viewing live screens beside your terminals. MIT. |
+| [`integrations/rex`](integrations/rex) | Rex phone panes (`rexphone`) for viewing and driving local Android, iPhone and Lusor Cloud screens inside Superlogical Rex on macOS. MIT. |
 | [`examples`](examples) | Runnable TypeScript examples: run an agent, get structured output, and drive a phone directly. |
 | [`skills`](skills) | App skills: plain-Markdown guides that teach an agent to use a specific app, one folder per app. |
 | [`skills-unverified`](skills-unverified) | Community and draft skills, before they are verified on a real phone. |
@@ -182,7 +184,7 @@ Lusor Local runs the agent, scrapes and crawls on your own phone from your own c
 
 You need:
 
-- Node 22.19 or later, or [Bun](https://bun.sh). With Bun, run the command as `bunx --bun lusor`.
+- Node 22.19 or later, or [Bun](https://bun.sh). With Bun, run the command as `bunx --bun lusor-ai`. Or install it globally with `npm install -g lusor-ai` to add the `lusor` command (and `lusor-ai`).
 - For an Android phone: `adb` on your `PATH`, and the phone with USB debugging turned on. An Android emulator works too.
 - For an iPhone: a Mac with Xcode. See [iPhone and iOS Simulator](#iphone-and-ios-simulator).
 - An API key for your model provider. The default model is `deepseek/deepseek-flash`, which reads `DEEPSEEK_API_KEY`. `--model` picks another one, such as `anthropic/claude-sonnet-4-6` with `ANTHROPIC_API_KEY` set.
@@ -191,30 +193,30 @@ You need:
 export DEEPSEEK_API_KEY="sk-..."
 
 # List the Android phones attached over adb, and an iPhone whose runner answers at 127.0.0.1:8100
-npx lusor devices
+npx lusor-ai devices
 
 # Give the agent a task and save a video of the run
-npx lusor run "Open Settings and tell me which Android version this phone runs." --record
+npx lusor-ai run "Open Settings and tell me which Android version this phone runs." --record
 
 # Let your own vision model look at screenshots as well as the UI tree
 export ANTHROPIC_API_KEY="sk-ant-..."
-npx lusor run "Which colour is the Settings icon?" --read hybrid --model anthropic/claude-sonnet-4-6
+npx lusor-ai run "Which colour is the Settings icon?" --read hybrid --model anthropic/claude-sonnet-4-6
 
 # Read an app page as Markdown, with a screenshot of its first screen
-npx lusor scrape app://settings --read hybrid --formats markdown,screenshot
+npx lusor-ai scrape app://settings --read hybrid --formats markdown,screenshot
 
 # Crawl Settings and the pages its first two rows open
-npx lusor crawl app://settings --limit 3
+npx lusor-ai crawl app://settings --limit 3
 
 # Watch five TikTok videos: your vision model reads each one, your transcriber its speech
 export OPENAI_API_KEY="sk-..."
-npx lusor crawl app://tiktok --formats video --limit 5
+npx lusor-ai crawl app://tiktok --formats video --limit 5
 
 # Print the address of Chrome's DevTools Protocol on an Android phone, for Playwright
-npx lusor browser
+npx lusor-ai browser
 ```
 
-`devices` prints a JSON array of the phones it finds, and `[]` when it finds none. `run`, `scrape` and `crawl` each print one JSON object. The exit code is 0 when the command completed, 1 when the run failed, and 2 when the request was refused before anything ran. You can leave out `--device` when exactly one phone is found. `npx lusor --help` lists every option, and the [`lusor` README](packages/cli/README.md) covers each command.
+`devices` prints a JSON array of the phones it finds, and `[]` when it finds none. `run`, `scrape` and `crawl` each print one JSON object. The exit code is 0 when the command completed, 1 when the run failed, and 2 when the request was refused before anything ran. You can leave out `--device` when exactly one phone is found. `npx lusor-ai --help` lists every option, and the [`lusor-ai` README](packages/cli/README.md) covers each command.
 
 Lusor Local reads the UI tree by default. With `--read hybrid` the model also looks at screenshots, and with `--read screen` it reads screenshots only. Both send the phone's screenshots to the model you run with, which must accept images. `scrape --read hybrid --formats markdown,screenshot` also saves the first screen's screenshot and returns its path.
 
@@ -239,11 +241,11 @@ Lusor Local drives an iPhone through the Lusor WebDriverAgent runner in [`apps/i
 3. Point `lusor` at the runner with `--wda-url`, or set `LUSOR_WDA_URL` once:
 
 ```bash
-npx lusor devices --wda-url http://127.0.0.1:8100
-npx lusor run "Open Settings and turn on dark mode" --wda-url http://127.0.0.1:8100 --record
+npx lusor-ai devices --wda-url http://127.0.0.1:8100
+npx lusor-ai run "Open Settings and turn on dark mode" --wda-url http://127.0.0.1:8100 --record
 
 export LUSOR_WDA_URL=http://127.0.0.1:8100
-npx lusor scrape app://settings
+npx lusor-ai scrape app://settings
 ```
 
 When neither is set, a local command looks for a runner at `http://127.0.0.1:8100`. On an iPhone, `--record` records the runner's H.264 stream, and `ffmpeg` on your `PATH` writes it as `recording.mp4`. Only ReplayKit Broadcast sends the app's audio, and only while the app plays sound, so a Broadcast recording can still be video only. When you reach the runner through `iproxy`, forward ports 9300, 9301 and 9302 as well as 8100. When Broadcast does not start, `--record` takes the runner's screenshot stream, and when no stream starts, it saves screenshots and `ffmpeg` joins them into the video. Both are video only. Without `ffmpeg`, the screenshots stay in a folder. The same streams feed `scrape --formats video`, which starts Broadcast once for all its clips. A crawl opens rows only on an Android phone over `adb`, and `lusor browser` works on Android only.
@@ -293,7 +295,7 @@ Use Lusor only with accounts and apps you are allowed to use, and follow each ap
 
 ## License
 
-The repository root, `packages/sdk`, `packages/sdk-python`, `packages/format`, `packages/pi` and `apps/shared-adb-lib` are MIT. See [LICENSE](LICENSE). `packages/cli`, `packages/local` and `apps/agent-service` are AGPL-3.0-only, and each carries its own LICENSE. `apps/ios-wda` is a fork of WebDriverAgent under the BSD 3-Clause License, in [`apps/ios-wda/LICENSE`](apps/ios-wda/LICENSE). [NOTICE](NOTICE) lists every license in the repository, including the third-party code.
+The repository root, `packages/sdk`, `packages/sdk-python`, `packages/format`, `packages/pi`, `apps/shared-adb-lib`, `integrations/herdr` and `integrations/rex` are MIT. See [LICENSE](LICENSE). `packages/cli`, `packages/local` and `apps/agent-service` are AGPL-3.0-only, and each carries its own LICENSE. `apps/ios-wda` is a fork of WebDriverAgent under the BSD 3-Clause License, in [`apps/ios-wda/LICENSE`](apps/ios-wda/LICENSE). [NOTICE](NOTICE) lists every license in the repository, including the third-party code.
 
 ---
 

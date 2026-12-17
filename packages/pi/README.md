@@ -60,9 +60,9 @@ Type these into Pi:
 
 ## Phones on your computer
 
-The tools also drive a phone attached to the computer Pi runs on: an Android phone or emulator over `adb`, or an iPhone or iOS Simulator through the Lusor WebDriverAgent runner. Local mode runs the [`lusor` CLI](https://www.npmjs.com/package/lusor) and needs no Lusor account.
+The tools also drive a phone attached to the computer Pi runs on: an Android phone or emulator over `adb`, or an iPhone or iOS Simulator through the Lusor WebDriverAgent runner. Local mode runs the [`lusor-ai` CLI](https://www.npmjs.com/package/lusor-ai) and needs no Lusor account.
 
-1. Install the CLI with `npm install -g lusor`, or set `LUSOR_CLI_BIN` to the path of the `lusor` command or of its `dist/cli.js`.
+1. Install the CLI with `npm install -g lusor-ai`, or set `LUSOR_CLI_BIN` to the path of the `lusor` command or of its `dist/cli.js`.
 2. Attach the phone. For an iPhone or iOS Simulator, start the runner as the CLI's README shows, then pass its address as `wda_url` or set `LUSOR_WDA_URL`.
 3. For `prompt` turns and `lusor_agent`, export your model provider's key, such as `DEEPSEEK_API_KEY`. `direct` and `code` turns need no key.
 

@@ -36,5 +36,10 @@ Following a link or a search on the site the current tab already shows may stay 
 ## A tab showing Lusor
 A tab showing the Lusor app or site (lusor.ai or any of its subdomains) is the user's. Never type into it, tap in its page, press Back on it, reload it or close it. Leave it as it is and work in a new tab.
 
+## Scrolling web pages
+Never run a blind loop of `scroll("up")` calls without checking `device_snapshot` or `page.snapshot()` between moves. Dragging down at the top of a mobile browser page triggers pull-to-refresh, which reloads the tab and can wipe unsaved state or signed-out sessions.
+
+Before scrolling up, check whether the page is already at the top, such as a visible header, first message, or "Scroll to bottom" button. Stop as soon as one upward scroll reveals no new content.
+
 ## Before reporting
 Wait for the page to load, check the address bar shows the requested site, then read the page and report what it shows.

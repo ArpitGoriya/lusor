@@ -607,7 +607,11 @@ export function registerIos(mobile: MobileSession): void {
     mobile.iosSaveRead = async (index, signal) => {
       const line = iosIndexedLine(iosLastTree, index);
       if (!line) {
-        return { ok: false, code: "screen_changed", message: `save_secret refused: index ${index} is not in the latest device_snapshot. Call device_snapshot, pick the element's current 0-based index in elements, and retry.` };
+        return {
+          ok: false,
+          code: "screen_changed",
+          message: `save_secret refused: index ${index} is not in the latest iOS tree. Copy the value and pass from_clipboard: true, or pass from_secret_id from request_secret instead.`,
+        };
       }
       const fresh = await captureIosUiState(signal, false, false, false, false);
       if (!fresh.ok) {
@@ -1149,7 +1153,7 @@ export function registerIos(mobile: MobileSession): void {
             description: "Vault secret id in slug.field form (e.g. 'instagram.password'), or a '1p:…' id from 1Password get_item. See CREDENTIALS in the system prompt.",
           }),
           index: Type.Optional(Type.Number({
-            description: "Target [N] element from the latest UI state. Omit to type into the currently focused field.",
+            description: "Legacy optional element index. Omit after focusing the field with device_tap to type into the currently focused field.",
           })),
           clear: Type.Optional(Type.Boolean({ description: "Clear the field before typing (default false)." })),
           progress: ProgressField,
@@ -1194,9 +1198,9 @@ export function registerIos(mobile: MobileSession): void {
         "tap the wheel at its centre x and centre y ± one ninth of its height instead (+ moves one row down the list, the value increases; " +
         "− one row up), reading the value after each tap.",
       parameters: Type.Object({
-        index: Type.Optional(Type.Number({ description: "[N] index of the PickerWheel in the latest UI state." })),
-        x: Type.Optional(Type.Number({ description: "Screen x inside the wheel, in iOS points (when no index)." })),
-        y: Type.Optional(Type.Number({ description: "Screen y inside the wheel, in iOS points (when no index)." })),
+        index: Type.Optional(Type.Number({ description: "Legacy optional picker-wheel index. Prefer passing x and y inside the wheel's box from device_snapshot." })),
+        x: Type.Optional(Type.Number({ description: "Screen x inside the wheel's box from device_snapshot, in iOS points." })),
+        y: Type.Optional(Type.Number({ description: "Screen y inside the wheel's box from device_snapshot, in iOS points." })),
         value: Type.String({ description: "The row to select, in the wheel's own format, e.g. \"5 o'clock\", \"30 minutes\", \"PM\"." }),
         capture: CaptureField,
         progress: ProgressField,

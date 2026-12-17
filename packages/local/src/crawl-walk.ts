@@ -632,7 +632,7 @@ async function readAtRest(r0: IosRead, read: () => Promise<IosRead>, wait: (ms: 
 
 
 class WalkStop extends Error {
-  constructor(reason: string, readonly f: { resumable?: boolean; itemOpen?: boolean; needsHelp?: boolean; afterBackUnknown?: boolean; order?: number } = {}) { super(reason); }
+  constructor(reason: string, readonly f: { resumable?: boolean; itemOpen?: boolean; needsHelp?: boolean; afterBackUnknown?: boolean; order?: number; swipeRefused?: true } = {}) { super(reason); }
 }
 class UnsurePage extends WalkStop {
   constructor(readonly row: { order: number; name: string }, readonly why: string) {
@@ -1909,7 +1909,7 @@ export async function walkIosList(io: IosWalkIo, o: IosWalkOpts): Promise<IosWal
     const r = cur && curSent === sent ? cur : await listRead(`before swipe ${dir}`);
     const plan = toTop ? topDrag(r) : undefined, travel0 = plan?.travel ?? travel;
     const bottomRetry = dir === "down" && avoid !== undefined && !wda && nativeTree(r.full) && !io.treeOnly;
-    if (travel0 === undefined && listHeight(r.full, H, P) === null) throw new WalkStop("swipe refused: the read shows no list frame to size the swipe by. Nothing was sent.");
+    if (travel0 === undefined && listHeight(r.full, H, P) === null) throw new WalkStop("swipe refused: the read shows no list frame to size the swipe by. Nothing was sent.", { swipeRefused: true });
     const shown = shownRows(r);
     const keys = swipeKeys(r.full);
     const moveOpts = { ...(travel0 === undefined ? {} : { travel: travel0 }), ...(back ? { back: true } : {}),
@@ -1919,13 +1919,13 @@ export async function walkIosList(io: IosWalkIo, o: IosWalkOpts): Promise<IosWal
     if (io.fromShot && dir === "up" && !plan) {
       const [top, bottom] = listBounds(r.full, H, P);
       if (bottom - top < SWIPE_MIN_TRAVEL) {
-        throw new WalkStop(`swipe refused: the list band is only ${Math.max(0, Math.round(bottom - top))} pt tall, under the least swipe of ${SWIPE_MIN_TRAVEL} pt. Nothing was sent.`);
+        throw new WalkStop(`swipe refused: the list band is only ${Math.max(0, Math.round(bottom - top))} pt tall, under the least swipe of ${SWIPE_MIN_TRAVEL} pt. Nothing was sent.`, { swipeRefused: true });
       }
       const rows = bandRows(r.full);
       const from = rows.length ? Math.max(top, Math.min(...rows.map((c) => c.frame[1]))) : top;
       if (rows.length > 0 && from > top) {
         if (bottom - from < SWIPE_MIN_TRAVEL) {
-          throw new WalkStop(`swipe refused: the classified listing band below y=${Math.round(from)} is only ${Math.max(0, Math.round(bottom - from))} pt tall, under the least swipe of ${SWIPE_MIN_TRAVEL} pt. Nothing was sent.`);
+          throw new WalkStop(`swipe refused: the classified listing band below y=${Math.round(from)} is only ${Math.max(0, Math.round(bottom - from))} pt tall, under the least swipe of ${SWIPE_MIN_TRAVEL} pt. Nothing was sent.`, { swipeRefused: true });
         }
         m = pageMove(P, S, r.full, dir, W, H, { ...moveOpts, span: [from, bottom] });
       } else {
@@ -1934,7 +1934,7 @@ export async function walkIosList(io: IosWalkIo, o: IosWalkOpts): Promise<IosWal
     } else {
       m = pageMove(P, S, r.full, dir, W, H, moveOpts);
     }
-    if ("error" in m) throw new WalkStop(bottomRetry ? `end not proven: ${m.error}` : m.error);
+    if ("error" in m) throw new WalkStop(bottomRetry ? `end not proven: ${m.error}` : m.error, bottomRetry ? {} : { swipeRefused: true });
     if (bottomRetry) {
       const [top, bottom] = listBounds(r.full, H, P);
       if (m.startY === avoid || m.startY <= top || m.startY >= bottom) throw new WalkStop("end not proven: no different safe start for the forward drag");
@@ -3507,7 +3507,9 @@ export async function walkIosList(io: IosWalkIo, o: IosWalkOpts): Promise<IosWal
     for (; (native ? pulled : n) < budget; n++) {
       let from: number | undefined;
       let collapsed: string | null = null;
-      const p = await swipeProof("up", async (dir, held) => {
+      let p: SwipeProof;
+      try {
+        p = await swipeProof("up", async (dir, held) => {
         const was = cur, f0 = byFrames ? frame ?? (await streamFrame()) : null, sentAt = Date.now();
         const sw = await swipe(dir, undefined, false, held, held ? from : undefined, false, native);
         const before = byFrames ? cur : was, carry = [-(HELD_GLIDE * sw.travel + 2), 2] as const;
@@ -3592,6 +3594,12 @@ export async function walkIosList(io: IosWalkIo, o: IosWalkOpts): Promise<IosWal
         startShot = frame;
         return { answer, moved: false };
       });
+      } catch (e: unknown) {
+        if (e instanceof WalkStop && e.f.swipeRefused) {
+          return { why: e.message.replace(/^swipe refused:\s*/u, "") };
+        }
+        throw e;
+      }
       if (collapsed) return { why: collapsed };
       if (blind >= 2) return { why: "two moves toward it in a row left the same identical rows at the same places, and with no scroll span a move cannot be told from none" };
       if (p.kind === "edge") return io.fromShot || !awayFromTop(cur) ? { atRest: framed } : { why: "the moves toward it moved nothing, but the list reports it is not at its top" };

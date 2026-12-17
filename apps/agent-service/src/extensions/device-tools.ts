@@ -1785,15 +1785,16 @@ export const deviceNamespace = (fromShot: boolean, a11yEngine: boolean): ToolNam
   name: "device",
   description: "Phone verbs. In a codemode script, `page` drives the phone: page.tap({ref})/page.fill({ref}, value)/page.getByRef(ref) act on current snapshot refs, " +
     "page.goto opens an app or walks named screens, page.getByText, getByLabel, getByTestId and getByDescription name declarative targets across screens, " +
-    "page.keyboard.press sends Enter or Search, page.scroll scrolls, page.goBack and page.pressHome navigate. Each is a " +
-    "device_* tool underneath: tools.device_*({...}) in a script, or a device_* tool called directly.",
+    "page.keyboard.press sends Enter or Search, page.scroll scrolls, page.goBack and page.pressHome navigate. Drive the phone through `page.*` inside codemode " +
+    "(do not mix `page.*` and `tools.device_*`), or call a `device_*` tool directly outside codemode.",
   instructions:
     "In a script `page` is the phone: `await page.goto([\"General\", \"About\"])`, then " +
     "`await page.getByText(\"Software Update\").tap()`, then `return await page.getByLabel(\"Version\").textContent()`. " +
     "On the current screen from `device_snapshot` / `page.snapshot()`, you can act directly on any element's `ref` (`e0`, `e1`, ...) " +
     "with `await page.tap({ref: \"e4\"})`, `await page.longTap({ref: \"e4\"})`, `await page.fill({ref: \"e2\"}, \"cats\")`, or `await page.getByRef(\"e4\").tap()`. " +
-    "Every page call runs a device_* tool, and `await tools.device_tap({selector: {ref: \"e4\"}})` or `await tools.device_tap({selector: {text: \"General\"}})` works the same. " +
-    "Call a device_* tool directly, one per turn, when its result decides the next step.\n" +
+    "Drive the phone through `page.*` inside codemode; do not mix `page.*` and `tools.device_*`. " +
+    "`await tools.kill({app})` and, on Android, `await tools.key({keyCode})` run only inside a script. " +
+    "Call a `device_*` tool directly, one per turn, outside codemode when its result decides the next step.\n" +
     "`page.goto(target, {app?})`: an array of screen names, or one name, walks them as device_goto does; " +
     "\"app://settings/general/about\" opens the app (a Lusor name such as settings, or its package or bundle id) and walks each " +
     "step by its visible name (URL-encode spaces); an http(s) address opens in a new Chrome tab on Android. " +
@@ -4568,7 +4569,8 @@ function createDeviceToolList(runs: { execute: ExecuteDeviceTool }, fromShot: bo
       execute: withRun((p: { app?: unknown; url?: unknown; timeout?: number }, sig, ctx, run) => run.openApp(p, sig, ctx)) },
     { ...base("device_scroll", "Scroll the page; vertical moves (`up`/`down`) target about 70-80% of the list with a small row overlap, while `left`/`right` swipe horizontally. `direction` names the content to show, not the finger: " +
         "\"down\" shows lower rows (the finger moves up), \"up\" shows higher rows (the finger moves down), \"right\" what is to the " +
-        "right (the finger moves left), \"left\" what is to the left.",
+        "right (the finger moves left), \"left\" what is to the left. Never run a blind loop of \"up\" scrolls without reading the screen " +
+        "between moves, because scrolling up at the top of a mobile browser or feed triggers pull-to-refresh and can reload or clear the page.",
         schema({ direction: Type.Union([Type.Literal("up"), Type.Literal("down"), Type.Literal("left"), Type.Literal("right")],
           { description: "The content to show, not the finger's direction: \"down\" for lower rows." }) }), OkSchema),
       execute: withRun((p: { direction?: unknown }, sig, ctx, run) => run.scroll(p, sig, ctx)) },

@@ -572,7 +572,7 @@ export function createTyping(mobile: MobileSession) {
   }
 
   function elementTapPoint(element: IndexedElement): { point: [number, number] } | { covered: string } {
-    const label = (e: IndexedElement) => `${e.text ? JSON.stringify(e.text) : "element"} [${e.index}]`;
+    const label = (e: IndexedElement) => (e.text ? JSON.stringify(e.text) : "another element");
     const higher = mobile.lastInteractiveElements.filter((e) => e.index > element.index).map((e) => ({ b: e.bounds, by: label(e) }));
     const hit = visibleTapPoint(element.bounds, mobile.lastCaptureNodes, element.stable_id, mobile.lastCaptureSize, higher);
     if (!("covered" in hit)) return { point: hit.point };
@@ -581,7 +581,7 @@ export function createTyping(mobile: MobileSession) {
   }
 
   function coveredMessage(verb: string, element: IndexedElement, by: string): string {
-    const label = element.text ? `"${element.text}" [${element.index}]` : `element [${element.index}]`;
+    const label = element.text ? `"${element.text}"` : "the target element";
     return `${verb}: ${label} is covered by ${by}, so no part of it can be tapped (nothing was tapped). ` +
       "Scroll it into view or dismiss what covers it, then call device_snapshot.";
   }
@@ -1005,7 +1005,7 @@ export function createTyping(mobile: MobileSession) {
 
   return {
     appMapTargetLabel, secretNode, inputFocusNodes, indexedElementOrError, tapIndexedElementForText,
-    textTargetParams, elementDisplayLabel, isTypeTimeout, typeTimeoutReadBack, typedFieldMismatch,
+    coveredMessage, textTargetParams, elementDisplayLabel, isTypeTimeout, typeTimeoutReadBack, typedFieldMismatch,
     retypeAndReadBack, typedValueConfirmed, typeMismatchMessage, typedLiteralNote, typedValueMatches,
     logTypeRetry,
   };

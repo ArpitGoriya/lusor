@@ -271,7 +271,7 @@ The `lusor` CLI can watch several videos of a feed app in a row on your own Andr
 ```bash
 export OPENAI_API_KEY="sk-..."
 
-npx lusor crawl app://tiktok --formats video --limit 5 --prompt "Which product is shown?"
+npx lusor-ai crawl app://tiktok --formats video --limit 5 --prompt "Which product is shown?"
 ```
 
 The crawl opens the app where it was left and watches the video on screen the way a [local video scrape](/core/scrape#local-video-scraping) watches one. Then it swipes up to the next video, until it has watched `--limit` videos. It does not tap a feed tab, so open the Reels or Shorts tab on the phone first. `ffmpeg` must be on your `PATH`, and `video` is read alone, with no other format.

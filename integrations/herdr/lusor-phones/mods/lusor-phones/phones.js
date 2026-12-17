@@ -135,5 +135,5 @@ export function commandArgv(verb, phone, typed, record) {
     : ["--cloud", "--device", phone.id];
   const recording = record && phone.route !== "cloud" && verb !== "browser" ? ["--record"] : [];
   const launcher = phone.route === "cloud" ? ["env", `LUSOR_USER_AGENT=${USER_AGENT}`] : [];
-  return { argv: [...launcher, "npx", "--yes", "lusor", verb, ...positional, ...target, ...recording] };
+  return { argv: [...launcher, "npx", "--yes", "lusor-ai", verb, ...positional, ...target, ...recording] };
 }

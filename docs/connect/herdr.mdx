@@ -5,18 +5,18 @@ description: "See and drive local Android phones, iPhones, emulators, simulators
 
 Lusor ships two extensions for [Herdr](https://herdr.dev) inside [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor):
 
-- **Lusor Phones** at `herdr/lusor-phones`. A Herdr Mod that splits a phone list and interactive screen pane beside your code in any layout.
-- **Lusor** at `herdr/lusor-layout`. A Herdr Layout built on `main` that docks the phone list and live screen in a toggleable right column.
+- **Lusor Phones** at `integrations/herdr/lusor-phones`. A Herdr Mod that splits a phone list and interactive screen pane beside your code in any layout.
+- **Lusor** at `integrations/herdr/lusor-layout`. A Herdr Layout built on `main` that docks the phone list and live screen in a toggleable right column.
 
-Both extensions show every phone Lusor can drive on your computer and in your Lusor workspace, launch `npx lusor` commands in a new tab, and let you tap, swipe and type on the screen.
+Both extensions show every phone Lusor can drive on your computer and in your Lusor workspace, launch `npx lusor-ai` commands in a new tab, and let you tap, swipe and type on the screen.
 
 ## Install in Herdr
 
-Install either extension from the [Herdr Gallery](https://herdr.dev/gallery/) or copy its folder from [`github.com/lusor-ai/lusor`](https://github.com/lusor-ai/lusor) under `herdr/`.
+Install either extension from the [Herdr Gallery](https://herdr.dev/gallery/) or copy its folder from [`github.com/lusor-ai/lusor`](https://github.com/lusor-ai/lusor) under `integrations/herdr/`.
 
 <Steps>
   <Step title="Check Node and ffmpeg">
-    Install Node 22 or later. The local screen stream helper, the Lusor API helper and `npx lusor` require Node 22+. For a live iPhone screen and iPhone recordings, also put `ffmpeg` on your `PATH`.
+    Install Node 22 or later. The local screen stream helper, the Lusor API helper and `npx lusor-ai` require Node 22+. For a live iPhone screen and iPhone recordings, also put `ffmpeg` on your `PATH`.
   </Step>
   <Step title="Install the three mod folders">
     Copy `mods/lusor-phones`, `mods/lusor-phones-screen` and `mods/lusor-phones-frames` into your Herdr mods directory. For the docked layout, also copy `layouts/lusor.json` and `layouts/lusor.svg` into your layouts directory. Merge `keys.json` if you want the keyboard shortcut.
@@ -52,9 +52,9 @@ Need a hosted phone? Add one at [app.lusor.ai/phones](https://app.lusor.ai/phone
 
 Pick any phone in the list to open its action card. The selection is shared across every Lusor Phones pane and screen in Herdr.
 
-- **Run.** Opens a `Lusor run` tab that executes `npx --yes lusor run "<task>"` against the selected phone. Pressing Enter in the task box triggers `Run`.
-- **Scrape and Crawl.** Pass an `app://` address such as `app://settings` to open a tab running `npx --yes lusor scrape` or `npx --yes lusor crawl`.
-- **Browser.** On Android phones, opens a tab running `npx --yes lusor browser`, which prints a Chrome DevTools Protocol endpoint for a separate client such as Playwright. On a Lusor Cloud Phone or paired Android phone, it prints the endpoint URL and the required `Authorization: Bearer $LUSOR_API_KEY` header without opening the connection itself.
+- **Run.** Opens a `Lusor run` tab that executes `npx --yes lusor-ai run "<task>"` against the selected phone. Pressing Enter in the task box triggers `Run`.
+- **Scrape and Crawl.** Pass an `app://` address such as `app://settings` to open a tab running `npx --yes lusor-ai scrape` or `npx --yes lusor-ai crawl`.
+- **Browser.** On Android phones, opens a tab running `npx --yes lusor-ai browser`, which prints a Chrome DevTools Protocol endpoint for a separate client such as Playwright. On a Lusor Cloud Phone or paired Android phone, it prints the endpoint URL and the required `Authorization: Bearer $LUSOR_API_KEY` header without opening the connection itself.
 - **Record video.** Available for phones on this computer on `Run`, `Scrape` and `Crawl`. Adds `--record`, which saves `steps.json` and `recording.mp4` under `./lusor-artifacts` without uploading anything. Android phones record with `adb screenrecord`, video only. Local iPhones record the runner's H.264 stream, and `ffmpeg` on your `PATH` writes `recording.mp4`. The recording carries the app's 48 kHz AAC audio only when a ReplayKit Broadcast captures it while the app plays sound, so a Broadcast recording can still be video only. When the Broadcast does not start, the iPhone records the runner's screenshot stream on port 9302, which is video only. When no stream starts, the iPhone saves screenshots, and `ffmpeg` joins them into a silent video. Without `ffmpeg`, the screenshots stay in a folder.
 
 Each tab receives `--device <serial>` for Android, `--wda-url <url>` for an iPhone or `--cloud --device <id>` for a cloud or paired phone.

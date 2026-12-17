@@ -10,10 +10,10 @@ const ICONS = "mods/lusor-phones/icons";
 const LOCAL_MS = 4000;
 const CLOUD_MS = 60_000;
 const ACTIONS = [
-  { verb: "run", label: "Run", tip: "npx lusor run: the agent does the task on this phone" },
-  { verb: "scrape", label: "Scrape", tip: "npx lusor scrape: read one app:// screen as markdown" },
-  { verb: "crawl", label: "Crawl", tip: "npx lusor crawl: read a screen and the pages its rows open" },
-  { verb: "browser", label: "Browser", tip: "npx lusor browser: the address of Chrome on the phone, for Playwright", only: "android" },
+  { verb: "run", label: "Run", tip: "npx lusor-ai run: the agent does the task on this phone" },
+  { verb: "scrape", label: "Scrape", tip: "npx lusor-ai scrape: read one app:// screen as markdown" },
+  { verb: "crawl", label: "Crawl", tip: "npx lusor-ai crawl: read a screen and the pages its rows open" },
+  { verb: "browser", label: "Browser", tip: "npx lusor-ai browser: the address of Chrome on the phone, for Playwright", only: "android" },
 ];
 
 async function lusor(args, timeout) {

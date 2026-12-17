@@ -142,7 +142,7 @@ export function checkRexWatchAvailable(warnIfMissing: boolean): boolean {
   if (!resolveRexphoneBin()) {
     if (warnIfMissing) {
       process.stderr.write(
-        `rex: rexphone was not found; install it from rex/ in ${REX_INSTALL_URL} on macOS, or set REXPHONE_BIN\n`,
+        `rex: rexphone was not found; install it from integrations/rex/ in ${REX_INSTALL_URL} on macOS, or set REXPHONE_BIN\n`,
       );
     }
     return false;
@@ -164,7 +164,7 @@ export function openRexPhone(options: OpenRexPhoneOptions): boolean {
   if (!bin) {
     if (options.warnIfMissing) {
       process.stderr.write(
-        `rex: rexphone was not found; install it from rex/ in ${REX_INSTALL_URL} on macOS, or set REXPHONE_BIN\n`,
+        `rex: rexphone was not found; install it from integrations/rex/ in ${REX_INSTALL_URL} on macOS, or set REXPHONE_BIN\n`,
       );
     }
     return false;
@@ -198,7 +198,7 @@ export function runRexCommand(args: string[]): Promise<number> {
   if (process.platform !== "darwin" && !explicitBin) {
     const message =
       `unsupported_platform: Rex phone panes require macOS and Superlogical Rex. ` +
-      `On macOS, install rexphone from rex/ in ${REX_INSTALL_URL} to view local Android (Wi-Fi, USB, or Emulator), ` +
+      `On macOS, install rexphone from integrations/rex/ in ${REX_INSTALL_URL} to view local Android (Wi-Fi, USB, or Emulator), ` +
       `local iPhone (isolated-tunnel WDA, USB iproxy, or Simulator), or Lusor Cloud live views.`;
     process.stdout.write(`${JSON.stringify({ success: false, error: message }, null, 2)}\n`);
     return Promise.resolve(2);
@@ -207,7 +207,7 @@ export function runRexCommand(args: string[]): Promise<number> {
   if (!bin) {
     const message =
       `rexphone_not_found: rexphone was not found on PATH or at ~/.local/bin/rexphone. ` +
-      `Install it from rex/ in ${REX_INSTALL_URL} (run ./install.sh on macOS), or set REXPHONE_BIN.`;
+      `Install it from integrations/rex/ in ${REX_INSTALL_URL} (run ./install.sh on macOS), or set REXPHONE_BIN.`;
     process.stdout.write(`${JSON.stringify({ success: false, error: message }, null, 2)}\n`);
     return Promise.resolve(2);
   }

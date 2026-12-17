@@ -8,7 +8,7 @@ Licences by directory:
 
 - MIT License: the repository root, packages/format and apps/shared-adb-lib,
   under the root LICENSE, and packages/sdk, packages/sdk-python, packages/pi
-  and rex, each with its own LICENSE.
+  and integrations/rex, each with its own LICENSE.
 - GNU Affero General Public License v3.0 only (AGPL-3.0-only):
   packages/cli, packages/local and apps/agent-service, each with its own
   LICENSE.

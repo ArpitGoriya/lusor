@@ -16,7 +16,7 @@ export interface LocalTarget {
 const SIBLING_CLI = fileURLToPath(new URL("../../cli/dist/cli.js", import.meta.url));
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 const NOT_INSTALLED =
-  "Local mode runs the lusor CLI on this computer, and it was not found. Install it with `npm install -g lusor`, " +
+  "Local mode runs the lusor CLI on this computer, and it was not found. Install it with `npm install -g lusor-ai`, " +
   "or set LUSOR_CLI_BIN to the path of the lusor command or of its dist/cli.js.";
 
 export function isLocal(target: LocalTarget): boolean {

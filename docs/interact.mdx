@@ -142,12 +142,12 @@ If the screen can't be read, the turn still completes with its `output`, `data` 
 
 ### Watch the video a local turn ends on
 
-On your own phone, `npx lusor interact` takes `--formats video`. The turn runs its steps, then records a clip of the video on the screen it ended on and reads it with your own vision model and transcriber, as a [local video scrape](/core/scrape#local-video-scraping) does. It opens nothing and does not swipe. Hosted turns do not take `video` yet.
+On your own phone, `npx lusor-ai interact` takes `--formats video`. The turn runs its steps, then records a clip of the video on the screen it ended on and reads it with your own vision model and transcriber, as a [local video scrape](/core/scrape#local-video-scraping) does. It opens nothing and does not swipe. Hosted turns do not take `video` yet.
 
 ```bash
 export OPENAI_API_KEY="sk-..."
 
-npx lusor interact app://tiktok --direct '{"type":"state"}' --formats video --video-prompt "Which product is shown?"
+npx lusor-ai interact app://tiktok --direct '{"type":"state"}' --formats video --video-prompt "Which product is shown?"
 ```
 
 `--max-seconds <n>` sets the clip's length, `4` to `60` seconds, `15` by default. `--video-prompt <text>` asks the video a question and adds `answer` and `match`, because `--prompt` is the turn's task. `video` is read alone, with no other format, and `data.videos` holds the video. To watch several videos of a feed, use a [local video crawl](/core/crawl#local-video-crawling). From code, `runLocal` takes the turn with `interact_formats: ["video"]` and the clip's length as `maxSecondsPerVideo`.

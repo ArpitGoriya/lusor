@@ -306,12 +306,12 @@ When `screen` is present, use its `seq` and `elements` to pick the updated `ref`
 `lusor interact` runs `--direct` turns locally on an Android phone over `adb`, on an iPhone through the WebDriverAgent runner, or on Lusor Cloud with `--cloud`. Read the returned `id`, `seq`, and `ref` from the first `state` turn. On the next turn, pass the returned session id with `--id` and pass `ref` and `seq` in `--direct`, then end the session with `--stop`:
 
 ```bash
-STATE=$(npx lusor interact app://settings --direct '{"type":"state"}')
+STATE=$(npx lusor-ai interact app://settings --direct '{"type":"state"}')
 TASK_ID=$(printf '%s' "$STATE" | jq -r .id)
 SEQ=$(printf '%s' "$STATE" | jq -r '.output | fromjson | .seq')
 REF=$(printf '%s' "$STATE" | jq -r '.output | fromjson | .elements[0].ref')
-npx lusor interact --id "$TASK_ID" --direct "{\"type\":\"tap\",\"ref\":\"$REF\",\"seq\":$SEQ}" --formats markdown
-npx lusor interact --id "$TASK_ID" --stop
+npx lusor-ai interact --id "$TASK_ID" --direct "{\"type\":\"tap\",\"ref\":\"$REF\",\"seq\":$SEQ}" --formats markdown
+npx lusor-ai interact --id "$TASK_ID" --stop
 ```
 
 A local interact id starts with `local-`, needs no Lusor API key or model key for `--direct` or `--code`, and stores its snapshot state under `<artifacts>/sessions/<id>/interact-snapshot.json`. Pass the same `--artifacts` directory on later turns. Cross-turn snapshot `ref` values verify live screen continuity before acting. If the screen changed or `seq` is outdated, that action does not tap or type, though earlier actions in a list may already have run. The turn returns an `error` starting with `stale_ref:`, and `output` holds the failed result JSON with `code: "stale_ref"`, `expectedSeq`, `currentSeq`, and the fresh `screen` when available. If `screen` is absent because the automatic refresh failed, run a fresh `state` call before retrying. If another turn is already running on the same local `--id`, the overlapping command exits with code `2` and a `busy:` error.

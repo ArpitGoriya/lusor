@@ -2,7 +2,7 @@
 
 ## [0.1.0]
 
-First release.
+First release of `lusor-ai` (installs the `lusor` and `lusor-ai` commands).
 
 - `lusor devices`, `lusor run`, `lusor scrape` and `lusor crawl` drive your own phone with your own model key, with no Lusor account. An Android phone connects over `adb`. An iPhone or iOS Simulator connects through the Lusor WebDriverAgent runner: pass `--wda-url <url>` or set `LUSOR_WDA_URL`.
 - `--read tree` reads the phone's UI tree and is the default. `--read hybrid` also shows your model screenshots, and `--read screen` shows it screenshots only. `lusor scrape --read hybrid --formats markdown,screenshot` returns a page's text and a screenshot of its first screen.

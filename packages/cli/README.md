@@ -1,4 +1,4 @@
-# lusor
+# lusor-ai
 
 Turn mobile apps into agent-ready data from the command line. Scrape, crawl and interact with mobile app data on iOS and Android devices, locally or on Lusor Cloud.
 
@@ -9,17 +9,19 @@ Without `--cloud`, a command runs on your computer. It drives your own Android p
 Run it without installing:
 
 ```bash
-npx lusor --help
-bunx --bun lusor --help
+npx lusor-ai --help
+bunx --bun lusor-ai --help
 ```
 
 Or install it once:
 
 ```bash
-npm install -g lusor
+npm install -g lusor-ai
 ```
 
-`lusor` needs Node 22.19 or later, or Bun. With Bun, run it as `bunx --bun lusor`: `--bun` makes Bun run the command itself, so it works without Node and when an older Node is on your `PATH`.
+Installing `lusor-ai` globally adds the `lusor` command (and `lusor-ai`) to your `PATH`.
+
+`lusor-ai` needs Node 22.19 or later, or Bun. With Bun, run it as `bunx --bun lusor-ai`: `--bun` makes Bun run the command itself, so it works without Node and when an older Node is on your `PATH`.
 
 ## Run on your own phone
 
@@ -32,14 +34,14 @@ You need:
 ```bash
 export DEEPSEEK_API_KEY="sk-..."
 
-npx lusor devices
-npx lusor run "Open Settings and turn on dark mode"
-npx lusor scrape app://settings --max-screens 2
-npx lusor crawl app://settings
+npx lusor-ai devices
+npx lusor-ai run "Open Settings and turn on dark mode"
+npx lusor-ai scrape app://settings --max-screens 2
+npx lusor-ai crawl app://settings
 
 export OPENAI_API_KEY="sk-..."
-npx lusor scrape app://tiktok --formats video --prompt "Which product is shown?"
-npx lusor crawl app://tiktok --formats video --limit 3 --prompt "Which product is shown?"
+npx lusor-ai scrape app://tiktok --formats video --prompt "Which product is shown?"
+npx lusor-ai crawl app://tiktok --formats video --limit 3 --prompt "Which product is shown?"
 ```
 
 - `devices` prints the phones it finds as a JSON array: the Android phones attached over `adb`, and an iPhone whose runner answers at `LUSOR_WDA_URL` or `http://127.0.0.1:8100`. It prints `[]` when it finds none.
@@ -63,11 +65,11 @@ A local command drives an iPhone through the Lusor WebDriverAgent runner, which 
 3. Point `lusor` at the runner with `--wda-url`, or set `LUSOR_WDA_URL` once:
 
 ```bash
-npx lusor devices --wda-url http://127.0.0.1:8100
-npx lusor run "Open Settings and turn on dark mode" --wda-url http://127.0.0.1:8100
+npx lusor-ai devices --wda-url http://127.0.0.1:8100
+npx lusor-ai run "Open Settings and turn on dark mode" --wda-url http://127.0.0.1:8100
 
 export LUSOR_WDA_URL=http://127.0.0.1:8100
-npx lusor scrape app://settings --record
+npx lusor-ai scrape app://settings --record
 ```
 
 - When `LUSOR_WDA_URL` is set, `run`, `scrape`, `crawl` and `interact` drive that iPhone unless `--device` names another phone.
@@ -83,12 +85,12 @@ npx lusor scrape app://settings --record
 ```bash
 export LUSOR_API_KEY="your_api_key"
 
-npx lusor devices --cloud
-npx lusor run "Open Settings and tell me which Android version this phone runs" --cloud
-npx lusor scrape app://settings/general/about --cloud --formats markdown,screenshot
-npx lusor crawl app://settings/general --cloud --limit 30 --max-depth 1
-npx lusor map app://settings --cloud --search about
-npx lusor search "fluffy slippers" --cloud --app tiktok
+npx lusor-ai devices --cloud
+npx lusor-ai run "Open Settings and tell me which Android version this phone runs" --cloud
+npx lusor-ai scrape app://settings/general/about --cloud --formats markdown,screenshot
+npx lusor-ai crawl app://settings/general --cloud --limit 30 --max-depth 1
+npx lusor-ai map app://settings --cloud --search about
+npx lusor-ai search "fluffy slippers" --cloud --app tiktok
 ```
 
 - `map` lists the screens of an app that Lusor already knows, as addresses `scrape` can follow. It never opens the app.
@@ -109,11 +111,11 @@ npx lusor search "fluffy slippers" --cloud --app tiktok
 ```bash
 export LUSOR_WDA_URL=http://127.0.0.1:8100
 
-ID=$(npx lusor interact app://settings --direct '[{"type":"state"},{"type":"screenshot"}]' | jq -r .id)
-npx lusor interact --id "$ID" --direct '{"type":"tap","ref":"e0","seq":1}' --formats markdown
-npx lusor interact --id "$ID" --code 'await page.goBack(); const snap = await page.snapshot(); return snap.elements.length;'
-npx lusor interact --id "$ID" --prompt "Which row is below General?"
-npx lusor interact --id "$ID" --stop
+ID=$(npx lusor-ai interact app://settings --direct '[{"type":"state"},{"type":"screenshot"}]' | jq -r .id)
+npx lusor-ai interact --id "$ID" --direct '{"type":"tap","ref":"e0","seq":1}' --formats markdown
+npx lusor-ai interact --id "$ID" --code 'await page.goBack(); const snap = await page.snapshot(); return snap.elements.length;'
+npx lusor-ai interact --id "$ID" --prompt "Which row is below General?"
+npx lusor-ai interact --id "$ID" --stop
 ```
 
 - The output carries the interact's `id`. Pass it with `--id` for the next turn, and with `--stop` to end the interact.
@@ -133,8 +135,8 @@ npx lusor interact --id "$ID" --stop
 On your own phone over `adb`:
 
 ```bash
-npx lusor browser
-npx lusor browser --device "$ANDROID_SERIAL"
+npx lusor-ai browser
+npx lusor-ai browser --device "$ANDROID_SERIAL"
 ```
 
 It forwards a local port to Chrome on the phone and prints `{ "mode": "local", "device", "endpointUrl", "wsUrl", "port" }`. The forward stays open until you press Ctrl-C, then it is removed. `--device` takes the phone's adb serial, the same value `adb` reads from `ANDROID_SERIAL`. Leave it out when one phone is attached.
@@ -152,7 +154,7 @@ On Lusor Cloud:
 
 ```bash
 DEVICE_ID="your-device-id"
-npx lusor browser --cloud --device "$DEVICE_ID"
+npx lusor-ai browser --cloud --device "$DEVICE_ID"
 ```
 
 `DEVICE_ID` is the phone's `id` from `lusor devices --cloud`. It prints `{ "mode": "cloud", "device", "url", "authHeader" }`. Connect to `url` with your API key in the `Authorization` header. The output never contains the key itself.
@@ -165,13 +167,13 @@ const browser = await chromium.connectOverCDP(url, {
 
 ## Live phone panes in Rex
 
-On macOS inside Superlogical Rex, `lusor rex` delegates to `rexphone` (from `rex/` in the [Lusor repository](https://github.com/lusor-ai/lusor)) to open and control live phone panes beside your terminal. It works with Android over Wi-Fi, USB, or Emulator, iPhone over isolated-tunnel WebDriverAgent, USB `iproxy`, or Simulator, and Lusor Cloud live views.
+On macOS inside Superlogical Rex, `lusor rex` delegates to `rexphone` (from `integrations/rex/` in the [Lusor repository](https://github.com/lusor-ai/lusor)) to open and control live phone panes beside your terminal. It works with Android over Wi-Fi, USB, or Emulator, iPhone over isolated-tunnel WebDriverAgent, USB `iproxy`, or Simulator, and Lusor Cloud live views.
 
 ```bash
-npx lusor rex devices
-npx lusor rex open
-npx lusor run "Open Settings and turn on dark mode" --watch
-npx lusor scrape app://settings/general/about --cloud --watch
+npx lusor-ai rex devices
+npx lusor-ai rex open
+npx lusor-ai run "Open Settings and turn on dark mode" --watch
+npx lusor-ai scrape app://settings/general/about --cloud --watch
 ```
 
 - `lusor rex <setup|devices|open|ls|focus|close|screenshot|doctor|skill>` forwards arguments to `rexphone`.

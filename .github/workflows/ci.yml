@@ -83,7 +83,7 @@ jobs:
         run: cargo check --jobs 2
 
       - name: Check and test Rex phone panes
-        working-directory: rex
+        working-directory: integrations/rex
         run: |
           for f in \
             Sources/RexPhone.swift \

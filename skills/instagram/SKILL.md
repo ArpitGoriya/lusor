@@ -54,27 +54,27 @@ Newer versions reorder these tabs and may put Messages in the bar. Pick a tab by
 - To scroll the list: `swipe({ startX: 540, startY: 1800, endX: 540, endY: 600, durationMs: 300 })`.
 
 ## Login Flow (credentials via `type_secret`)
-When the task requires signing in, use the credential vault. NEVER type credential
-values with `type()` and NEVER ask the human to paste one (see the agent guidelines, Credentials). The available secret ids are listed in the CREDENTIALS section of your
+When the task requires signing in, use the credential vault. Never type credential
+values with `device_fill` and never ask the human to paste one (see the agent guidelines, Credentials). The available secret ids are listed in the CREDENTIALS section of your
 system prompt (e.g. `instagram.username`, `instagram.password`). If no CREDENTIALS
 section exists, the session has no vault: do not attempt login; call `request_human()`.
 
-1. Launch the app: `open_app({ app: "com.instagram.android" })`. If the "Join Instagram" welcome screen appears, tap "I already have a profile" to open the login form (username/email/mobile number and password fields with a "Log in" button); if you land on the Home feed you are already logged in.
+1. Launch the app: `device_openApp({ app: "com.instagram.android" })`. If the "Join Instagram" welcome screen appears, tap "I already have a profile" to open the login form (username/email/mobile number and password fields with a "Log in" button); if you land on the Home feed you are already logged in.
 2. Observe the screen with `device_snapshot`: each login form field carries a snapshot `ref` (e.g. `e4`).
-3. Type the username by id (taps + focuses the field, then types on-device):
-   `type_secret({ secret_id: "instagram.username", index: <username-field-index>, clear: true })`
-4. Type the password the same way:
-   `type_secret({ secret_id: "instagram.password", index: <password-field-index>, clear: true })`
+3. Focus the username field with `device_tap({ selector: { ref: "<username-field-ref>" } })`, then type the username by id:
+   `type_secret({ secret_id: "instagram.username", clear: true })`
+4. Focus the password field with `device_tap({ selector: { ref: "<password-field-ref>" } })`, then type the password by id:
+   `type_secret({ secret_id: "instagram.password", clear: true })`
 5. Tap the **Log in** button.
 6. Expect post-login interstitials ("Save your login info?", "Turn on notifications"):
-   dismiss with "Not now" / `key({key:"back"})` per Common Pitfalls below.
+   dismiss with "Not now" or `device_back({})` per Common Pitfalls below.
 
 Notes:
-- You never see the credential values; `type_secret` resolves them in the harness
-  and returns only `{ ok, secret_id, index }`. Refer to credentials by id everywhere
-  (progress cells, done() rows included).
+- You never see the credential values; `type_secret` resolves them outside your context
+  and returns only `{ ok, secret_id }` when typing into the focused field. Refer to credentials by id everywhere
+  (progress cells, `done()` rows included).
 - An unknown `secret_id` returns an error listing the available ids; retry with one
-  of those; do not fall back to `type()` with a guessed value.
+  of those instead of falling back to `device_fill` with a guessed value.
 - 2FA prompts are out of scope for the vault flow: call `request_human()` if one appears.
 
 ## Feed & Posts

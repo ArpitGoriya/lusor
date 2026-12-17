@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createInteractEngine } from "@lusor/local/interact-engine";
-import { createDeviceRuns, type DeviceElement, type DeviceHooks } from "../src/extensions/device-tools.js";
+import { createDeviceRuns, deviceNamespace, type DeviceElement, type DeviceHooks } from "../src/extensions/device-tools.js";
+import { registerIos } from "../src/extensions/mobile-use/ios.js";
 import { SCREENSHOT_RULE, TOOL_SNIPPETS } from "../src/extensions/mobile-use/prompt.js";
 import { proseStopMessage } from "../src/extensions/mobile-use/recovery.js";
 import { createTyping } from "../src/extensions/mobile-use/typing.js";
@@ -92,6 +93,14 @@ describe("mobile-use prompt snippets and device tool descriptions", () => {
     expect(scrollTool?.description.toLowerCase()).not.toContain("half a screen");
   });
 
+  test("device_scroll description warns against blind up-scroll pull-to-refresh loops", () => {
+    const runs = createDeviceRuns(makeMinimalHooks());
+    const scrollTool = runs.tools.find((t) => t.name === "device_scroll");
+    expect(scrollTool).toBeDefined();
+    expect(scrollTool?.description).toContain('blind loop of "up" scrolls');
+    expect(scrollTool?.description).toContain("pull-to-refresh");
+  });
+
   test("TOOL_SNIPPETS.codemode directs page.* usage without mixing tools.device_*", () => {
     expect(TOOL_SNIPPETS.codemode).toContain("Drive the phone through `page.*` inside codemode; do not mix `page.*` and `tools.device_*`.");
     expect(TOOL_SNIPPETS.codemode).not.toContain("`await tools.device_*({...})` works the same.");
@@ -164,5 +173,86 @@ describe("mobile-use prompt snippets and device tool descriptions", () => {
     const stopMsg = proseStopMessage("Check settings", null);
     expect(stopMsg).toContain("device_snapshot");
     expect(stopMsg).not.toContain("get_ui_state");
+  });
+
+  test("deviceNamespace directs page.* inside codemode without mixing tools.device_*", () => {
+    for (const fromShot of [false, true]) {
+      const ns = deviceNamespace(fromShot, false);
+      expect(ns.description).toContain("Drive the phone through `page.*` inside codemode");
+      expect(ns.description).not.toContain("tools.device_*({...})");
+      expect(ns.instructions).toContain("Drive the phone through `page.*` inside codemode; do not mix `page.*` and `tools.device_*`.");
+      expect(ns.instructions).toContain("`await tools.kill({app})`");
+      expect(ns.instructions).toContain("`await tools.key({keyCode})`");
+      expect(ns.instructions).toContain("outside codemode");
+      expect(ns.instructions).not.toContain("works the same");
+    }
+  });
+
+  test("coveredMessage omits legacy [N] index markers", () => {
+    const typing = createTyping({
+      egress: { scrub: (s: string) => s },
+      pi: { on: () => {} },
+      lastInteractiveElements: [],
+    } as unknown as MobileSession);
+
+    const named = typing.coveredMessage(
+      "type",
+      { index: 4, text: "Email", resource_id: "", class_name: "EditText", bounds: { left: 0, top: 0, right: 100, bottom: 40 }, stable_id: "e4" },
+      "\"Cookie banner\"",
+    );
+    expect(named).toContain("\"Email\"");
+    expect(named).not.toContain("[4]");
+    expect(named).toContain("device_snapshot");
+
+    const unnamed = typing.coveredMessage(
+      "type",
+      { index: 7, text: "", resource_id: "", class_name: "EditText", bounds: { left: 0, top: 0, right: 100, bottom: 40 }, stable_id: "e7" },
+      "another element",
+    );
+    expect(unnamed).toContain("the target element");
+    expect(unnamed).not.toContain("[7]");
+  });
+
+  test("iOS iosSaveRead refusal and type_secret/set_value schemas drop stale [N] and 0-based advice", async () => {
+    const registered: Array<{ name: string; parameters?: { properties?: Record<string, { description?: string }> } }> = [];
+    const mobile = {
+      config: { platform: "ios", vault_enabled: true },
+      vault: {},
+      deviceReadFields: () => ({}),
+      deviceProgressField: () => ({}),
+      firstScreenAsTheAppReads: () => {},
+      sessionCheckerProblem: () => null,
+      deviceScriptHooks: () => ({}),
+      registerToolMU: (tool: { name: string; parameters?: { properties?: Record<string, { description?: string }> } }) => {
+        registered.push(tool);
+      },
+      registerDeviceMode: () => {},
+      interactEngine: { setTransport: () => {} },
+    } as unknown as MobileSession;
+
+    registerIos(mobile);
+
+    expect(mobile.iosSaveRead).toBeDefined();
+    const saveRes = await mobile.iosSaveRead!(1);
+    expect(saveRes.ok).toBe(false);
+    if (!saveRes.ok) {
+      expect(saveRes.message).toContain("from_clipboard");
+      expect(saveRes.message).toContain("from_secret_id");
+      expect(saveRes.message).not.toContain("0-based");
+    }
+
+    const typeSecret = registered.find((t) => t.name === "type_secret");
+    const typeSecretIndexDesc = typeSecret?.parameters?.properties?.index?.description ?? "";
+    expect(typeSecretIndexDesc).toContain("Legacy optional");
+    expect(typeSecretIndexDesc).toContain("device_tap");
+    expect(typeSecretIndexDesc).not.toContain("[N]");
+    expect(typeSecretIndexDesc).not.toContain("latest UI state");
+
+    const setValue = registered.find((t) => t.name === "set_value");
+    const setValueIndexDesc = setValue?.parameters?.properties?.index?.description ?? "";
+    expect(setValueIndexDesc).toContain("Legacy optional");
+    expect(setValueIndexDesc).toContain("device_snapshot");
+    expect(setValueIndexDesc).not.toContain("[N]");
+    expect(setValueIndexDesc).not.toContain("latest UI state");
   });
 });

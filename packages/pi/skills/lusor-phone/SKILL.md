@@ -63,7 +63,7 @@ Use `mode: "local"` when the user means a phone attached to this computer: an An
 - `lusor_interact`, `lusor_scrape`, `lusor_crawl` and `lusor_agent` run to their end within the call and use no credits. Continue a local interact with its `local-` id, and end it with `stop: true`.
 - `direct` and `code` turns need no key. `prompt` turns and `lusor_agent` use the user's own model key, such as `DEEPSEEK_API_KEY`.
 - A local scrape returns markdown and screenshots: it takes no `schema`. A local crawl works on Android. `lusor_map`, `lusor_search` and `lusor_account` work on Lusor Cloud only.
-- If a call says the `lusor` CLI was not found, tell the user to run `npm install -g lusor`.
+- If a call says the `lusor` CLI was not found, tell the user to run `npm install -g lusor-ai`.
 
 ## App addresses
 

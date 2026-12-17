@@ -19,7 +19,7 @@ Full setup and connection steps are at [docs.lusor.ai/connect/herdr](https://doc
 - `Ctrl+Shift+Y` on Linux and Windows, or `Cmd+Shift+Y` on a Mac, hides or shows the phones column. Outside this layout the same key splits the focused pane with Lusor Phones.
 - Dragging the column's left edge resizes it, and dragging the line between the list and the screen moves it.
 - While the column, its screen block or the Herdr window is hidden, the screen stops streaming and resumes within a second of showing again.
-- Everything else is the Lusor Phones mod, described in its own recipe: picking a phone, the `npx lusor` tabs, the live screen of a phone on this computer, the screenshot turns of a cloud phone, and the links to the Lusor app, each tagged `?utm_source=herdr&utm_medium=gallery&utm_campaign=lusor-phones`.
+- Everything else is the Lusor Phones mod, described in its own recipe: picking a phone, the `npx lusor-ai` tabs, the live screen of a phone on this computer, the screenshot turns of a cloud phone, and the links to the Lusor app, each tagged `?utm_source=herdr&utm_medium=gallery&utm_campaign=lusor-phones`.
 
 ## Built from
 
@@ -49,7 +49,7 @@ Full setup and connection steps are at [docs.lusor.ai/connect/herdr](https://doc
 - Keep the block ids `phones` and `phones-screen`: the screen looks them up to pause while hidden.
 - Keep `"props": { "view": "panel" }` on the screen block. Without it the block takes a `pane-N` slot like a pane and never pauses.
 - Install all three mod folders. `lusor-phones-frames` holds the frames, and the screen writes nowhere else.
-- `npx lusor` needs the `lusor` package from npm and Node 22 or later.
+- `npx lusor-ai` needs the `lusor-ai` package from npm and Node 22 or later.
 
 ## Done when
 

@@ -1,6 +1,6 @@
 # Lusor Phones
 
-Every phone Lusor can drive, in a Herdr pane beside your code. The list shows the Android phones and iPhones on this computer, over USB, Wi-Fi, an Android emulator or the iOS Simulator, and the Lusor Cloud Phones and paired phones in your Lusor workspace. Pick one to run `npx lusor run`, `scrape`, `crawl` or `browser` on it in a new tab, and open its live screen to tap, swipe and type on it.
+Every phone Lusor can drive, in a Herdr pane beside your code. The list shows the Android phones and iPhones on this computer, over USB, Wi-Fi, an Android emulator or the iOS Simulator, and the Lusor Cloud Phones and paired phones in your Lusor workspace. Pick one to run `npx lusor-ai run`, `scrape`, `crawl` or `browser` on it in a new tab, and open its live screen to tap, swipe and type on it.
 
 ![Lusor Phones](preview.png)
 
@@ -35,7 +35,7 @@ Full setup and connection steps are at [docs.lusor.ai/connect/herdr](https://doc
 - iPhone rows: the runner's `/status` says whether it is the iOS Simulator. A runner on `127.0.0.1` or `localhost` is `USB`, since `iproxy` forwards it there, and a non-loopback tunnel address is `Wi-Fi`.
 - Cloud rows: a `cloud_managed` phone is a `Lusor Cloud Phone`, any other is a `Paired phone`, and `connected` decides `Online` or `Offline`.
 - Clicking a row picks the phone everywhere: the pick is shared state, so every Lusor Phones pane and screen follows it.
-- `Run` opens a `Lusor run` tab that executes `npx --yes lusor run "<task>"`. `Scrape` and `Crawl` take an `app://` address, and `Browser` needs no text. Enter in the field runs `Run`. Each tab gets `--device <serial>` for Android, `--wda-url <url>` for an iPhone or `--cloud --device <id>` for a cloud phone. A cloud tab starts as `env LUSOR_USER_AGENT=lusor-herdr/0.1.0 npx --yes lusor …`, so the CLI sends that `User-Agent` too. `--record` is added while `Record video` is ticked, for a phone on this computer only, and never to `Browser`. The CLI saves `recording.mp4` and `steps.json` under `./lusor-artifacts` and uploads nothing. A task can't start with a dash, and a wrong address shows a short line in `blocked` under the buttons.
+- `Run` opens a `Lusor run` tab that executes `npx --yes lusor-ai run "<task>"`. `Scrape` and `Crawl` take an `app://` address, and `Browser` needs no text. Enter in the field runs `Run`. Each tab gets `--device <serial>` for Android, `--wda-url <url>` for an iPhone or `--cloud --device <id>` for a cloud phone. A cloud tab starts as `env LUSOR_USER_AGENT=lusor-herdr/0.1.0 npx --yes lusor-ai …`, so the CLI sends that `User-Agent` too. `--record` is added while `Record video` is ticked, for a phone on this computer only, and never to `Browser`. The CLI saves `recording.mp4` and `steps.json` under `./lusor-artifacts` and uploads nothing. A task can't start with a dash, and a wrong address shows a short line in `blocked` under the buttons.
 - `Screen` splits the pane to the right with `lusor-phones-screen`. It is hidden when the layout already has that pane.
 - The screen of a phone on this computer streams at up to 30 frames a second. On the screen, a click is a tap and a press of half a second or more is a long press. A drag is a swipe that lasts as long as the drag did, from 120 ms to 2 seconds. The scroll wheel is one swipe per pause. Typed text goes as one `type` after a 400 ms pause, and Enter, Backspace, Tab, Escape and the arrow keys go as keys. Keys with Ctrl or Cmd pass through to Herdr. The screen takes keys once it has been clicked.
 - A cloud phone shows a screenshot, not a stream. Picking one takes a screenshot. Each tap, swipe, text or key runs on the phone, waits 600 ms and takes a new screenshot. Refresh takes one on demand. Nothing polls.
@@ -71,7 +71,7 @@ Full setup and connection steps are at [docs.lusor.ai/connect/herdr](https://doc
 - `on_size_change` reports window pixels. Divide by `settings().zoom` before sizing the screen, or the phone overflows its pane at any zoom but 100%.
 - Each view needs its own frame files, or two views overwrite each other's picture. A mod pane can't learn its own id, so panes reuse `pane-N` slots.
 - Herdr's own `PATH` can find the wrong `node`. The helpers start through `$SHELL -lic`, with cases for fish, the sh family and any other shell.
-- `npx lusor` needs the `lusor` package from npm. `Browser` works on Android only. `--record` works on this computer only, and Lusor Cloud refuses it.
+- `npx lusor-ai` needs the `lusor-ai` package from npm. `Browser` works on Android only. `--record` works on this computer only, and Lusor Cloud refuses it.
 - The iPhone runner and its media streams carry no viewer authentication and bind only to `127.0.0.1` or a point-to-point tunnel interface, never a shared Wi-Fi LAN address. Reach a remote runner through an isolated tunnel such as SSH port forwarding or an encrypted CoreDevice tunnel, then set `LUSOR_WDA_URL` to that tunnel address.
 - Over USB, the iPhone's live video needs its own forward: `iproxy 9302 9302`, and `iproxy 9300 9300` while a Broadcast runs. Without it the screen shows screenshots instead of video.
 - `adb shell input text` takes ASCII reliably. Other characters depend on the phone's keyboard.
@@ -84,7 +84,7 @@ Full setup and connection steps are at [docs.lusor.ai/connect/herdr](https://doc
 - With an Android phone on USB, one over Wi-Fi and an emulator, each shows a row with the right connection, and an unauthorized phone shows `Allow debugging on the phone`.
 - With the iPhone runner forwarded by `iproxy 8100 8100`, an iPhone row shows `USB`. With `LUSOR_WDA_URL` set to a non-loopback tunnel address, it shows `Wi-Fi`. A Simulator shows `Simulator`.
 - With `LUSOR_API_KEY` set, the Lusor Cloud Phones and paired phones of the workspace show under `Lusor Cloud`. Without it, the section shows `Get an API key` and `Add a Lusor Cloud Phone`, and both open the Lusor app with the `utm_source=herdr&utm_medium=gallery&utm_campaign=lusor-phones` query.
-- `Run` with a task opens a `Lusor run` tab with `npx --yes lusor run "<task>" --device <serial> --record` for an Android phone on this computer.
+- `Run` with a task opens a `Lusor run` tab with `npx --yes lusor-ai run "<task>" --device <serial> --record` for an Android phone on this computer.
 - `Screen` shows a live picture within a few seconds. A click on a list item opens it on the phone, and a drag scrolls it.
 - On a cloud phone, a tap shows the new screen within a few seconds, and `Live View` opens the task's Live View.
 - A frame helper exits within 10 seconds of its last screen pane closing.

@@ -238,7 +238,7 @@ The `lusor` CLI can watch one video of a feed app on your own Android phone or i
 ```bash
 export OPENAI_API_KEY="sk-..."
 
-npx lusor scrape app://tiktok --formats video --prompt "Which product is shown?"
+npx lusor-ai scrape app://tiktok --formats video --prompt "Which product is shown?"
 ```
 
 The scrape opens the app where it was left and records one clip of the video on screen. Your vision model reads 4 still frames of the clip and your transcriber reads its audio, both at once. The scrape does not swipe. `ffmpeg` must be on your `PATH`, and `video` is read alone, with no other format. The scrape does not tap a feed tab. For `app://instagram/reels` or `app://youtube/shorts`, open the Reels or Shorts tab on the phone first.
@@ -296,7 +296,7 @@ A local video scrape runs on one phone. It reads one clip of the video, with no 
 - **A page opened from the app's own search** (for example Settings, then search, then a result) can make the next scrape of that app fail, because the read can start from the wrong page.
 - **`json` over a longer page reads the text alone.** On a one-screen page, the fields are read from the text and the screenshot. When more than one screen is read, only the text is used, so a value the page shows only as a picture is not found.
 - **No `actions`, and no other formats yet.** `summary`, `links`, `images` and the other Firecrawl formats are refused with `unsupported_format`.
-- **`video` runs only on your own phone.** The hosted API refuses `video` with `unsupported_format`. `npx lusor scrape --formats video` watches one video on your own phone, as Local video scraping above describes, and `npx lusor crawl --formats video` watches several.
+- **`video` runs only on your own phone.** The hosted API refuses `video` with `unsupported_format`. `npx lusor-ai scrape --formats video` watches one video on your own phone, as Local video scraping above describes, and `npx lusor-ai crawl --formats video` watches several.
 
 ## Related
 
