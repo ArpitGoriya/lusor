@@ -51,35 +51,39 @@ describe("a tree device run", () => {
   test("goes to a screen without calling the screen reader provider", async () => {
     const trap = new Proxy({}, { get: (_, key) => () => { throw new Error(`provider called: ${String(key)}`); } }) as ScreenReaderProvider;
     registerScreenReaderProvider(trap);
-    const el = (label: string, y: number): DeviceElement => ({ index: null, label, desc: "", ident: "", cls: "TextView", frame: [0, y, 393, 44] });
-    const screens: DeviceRead[] = [
-      { els: [el("General", 200)], text: JSON.stringify({ title: "Settings" }) },
-      { els: [el("About", 200)], text: JSON.stringify({ title: "General" }) },
-    ];
-    let shown = 0;
-    const taps: InteractDispatchRequest[] = [];
-    const hooks: DeviceHooks = {
-      platform: "android", sessionId: "s", readMode: "tree", egress: { project: (value) => value }, size: () => size,
-      shot: async () => ({ error: "no screenshot" }), ask: async () => ({}),
-      readTree: async () => screens[shown],
-      engine: createInteractEngine<DeviceElement>({
-        platform: "android", readMode: "tree", size: () => size,
-        readScreen: async () => { throw new Error("unexpected engine read"); },
-        dispatch: async (request) => {
-          taps.push(request);
-          shown = 1;
-          return { ok: true };
-        },
-      }),
-      openUrl: async () => ({ ok: false, text: "", details: {} }),
-      backButton: () => null, progress: async () => {}, mayContinue: () => true, foregroundApp: () => "com.android.settings",
-      foregroundNow: async () => "com.android.settings", currentTree: () => "",
-    };
-    const runs = createDeviceRuns(hooks);
-    const ctx = {} as ExtensionToolContext;
-    await runs.execute("call-1", undefined, undefined, ctx, (sig, run) => run.goto({ route: ["General"] }, sig, ctx));
-    expect(taps).toHaveLength(1);
-    expect(taps).toMatchObject([{ verb: "tap", params: { x: 197, y: 222 }, capture: false }]);
-    expect(shown).toBe(1);
+    try {
+      const el = (label: string, y: number): DeviceElement => ({ index: null, label, desc: "", ident: "", cls: "TextView", frame: [0, y, 393, 44] });
+      const screens: DeviceRead[] = [
+        { els: [el("General", 200)], text: JSON.stringify({ title: "Settings" }) },
+        { els: [el("About", 200)], text: JSON.stringify({ title: "General" }) },
+      ];
+      let shown = 0;
+      const taps: InteractDispatchRequest[] = [];
+      const hooks: DeviceHooks = {
+        platform: "android", sessionId: "s", readMode: "tree", egress: { project: (value) => value }, size: () => size,
+        shot: async () => ({ error: "no screenshot" }), ask: async () => ({}),
+        readTree: async () => screens[shown],
+        engine: createInteractEngine<DeviceElement>({
+          platform: "android", readMode: "tree", size: () => size,
+          readScreen: async () => { throw new Error("unexpected engine read"); },
+          dispatch: async (request) => {
+            taps.push(request);
+            shown = 1;
+            return { ok: true };
+          },
+        }),
+        openUrl: async () => ({ ok: false, text: "", details: {} }),
+        backButton: () => null, progress: async () => {}, mayContinue: () => true, foregroundApp: () => "com.android.settings",
+        foregroundNow: async () => "com.android.settings", currentTree: () => "",
+      };
+      const runs = createDeviceRuns(hooks);
+      const ctx = {} as ExtensionToolContext;
+      await runs.execute("call-1", undefined, undefined, ctx, (sig, run) => run.goto({ route: ["General"] }, sig, ctx));
+      expect(taps).toHaveLength(1);
+      expect(taps).toMatchObject([{ verb: "tap", params: { x: 197, y: 222 }, capture: false }]);
+      expect(shown).toBe(1);
+    } finally {
+      registerScreenReaderProvider(null);
+    }
   });
 });

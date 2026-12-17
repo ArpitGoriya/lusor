@@ -149,7 +149,7 @@ export interface PictureChromePage {
 let provider: ScreenReaderProvider | null = null;
 
 /** With none registered, no screen reader is created and a session reads the UI tree. */
-export function registerScreenReaderProvider(next: ScreenReaderProvider): void {
+export function registerScreenReaderProvider(next: ScreenReaderProvider | null): void {
   provider = next;
 }
 
