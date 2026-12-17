@@ -24,8 +24,13 @@ import { androidDeviceScreen, androidDeviceScreenNodes, type DeviceScreen } from
 import { androidTitleOf } from "@lusor/local/element-ids";
 import { iosScreenApp } from "@lusor/local/app-map";
 import { normalizeReadProjection, parseReadProjection } from "@lusor/local/interact-engine";
-import { showsKeyguard } from "../../screen-guard.js";
-import { enrichTreeWithOcr, repeatScreenWithOcr, type TreeOcrFallbackResult } from "../../tree-ocr-fallback.js";
+import type { DeviceDetails } from "@lusor/local/device-driver";
+import {
+  deviceLockStateFromDetails, nodesHaveSystemUi, type AndroidLockJudgment,
+} from "../../screen-guard.js";
+import {
+  enrichTreeWithOcr, isChromeOnlyOrEmptyScreen, repeatScreenWithOcr, type TreeOcrFallbackResult,
+} from "../../tree-ocr-fallback.js";
 import { DEVICE_SNAPSHOT_TOOL, SCREENSHOT_RULE, TOOL_SNIPPETS } from "./prompt.js";
 import {
   CaptureField, ProgressField, type ProgressFieldInput, CaptureOptionsSchema, type CaptureOptions,
@@ -103,6 +108,29 @@ interface ScreenReads {
   }): Promise<TreeOcrFallbackResult | null>;
   androidScreenWithOcr(bundle: CaptureBundle, opts: CaptureOptions, signal?: AbortSignal): Promise<{ text: string; ocrFallbackCount: number }>;
   uiStateResult(opts: CaptureOptions, signal?: AbortSignal): Promise<ScreenResult>;
+}
+
+export async function isAndroidOcrScreenBlocked(opts: {
+  ownAndroid: boolean;
+  nodes: readonly StructuredNode[];
+  deviceDetails: (signal?: AbortSignal) => Promise<DeviceDetails | null>;
+  checkAndroidLockScreen: (signal?: AbortSignal) => Promise<AndroidLockJudgment>;
+  signal?: AbortSignal;
+}): Promise<boolean> {
+  if (!opts.ownAndroid || !nodesHaveSystemUi(opts.nodes)) return false;
+  const budget = AbortSignal.timeout(3_000);
+  const details = await opts
+    .deviceDetails(opts.signal ? AbortSignal.any([opts.signal, budget]) : budget)
+    .catch((error) => {
+      if (opts.signal?.aborted) throw error;
+      return null;
+    });
+  if (deviceLockStateFromDetails(details) === "locked") return true;
+  const verdict = await opts.checkAndroidLockScreen(opts.signal).catch((error) => {
+    if (opts.signal?.aborted) throw error;
+    return "uncertain" as const;
+  });
+  return verdict !== "unlocked";
 }
 
 export function createScreenReads(mobile: MobileSession): ScreenReads {
@@ -674,14 +702,30 @@ export function createScreenReads(mobile: MobileSession): ScreenReads {
     });
     const filtered = (opts.only !== undefined && opts.only !== "all")
       || (opts.verbosity === "compact" && rendered.length === 0 && bundle.nodes.length > 0);
-    const fallback = filtered
+    const size = mobile.lastCaptureSize ?? { width: 0, height: 0 };
+    const needsOcrCheck =
+      !filtered &&
+      readPolicy.base === "hybrid" &&
+      readPolicy.modeNow() === "hybrid" &&
+      !screenshotsBlocked() &&
+      isChromeOnlyOrEmptyScreen(screen, size).chromeOnly;
+    const blockedScreen = needsOcrCheck
+      ? await isAndroidOcrScreenBlocked({
+          ownAndroid: Boolean(config.own_android),
+          nodes: bundle.nodes,
+          deviceDetails: (sig) => driver.deviceDetails(sig),
+          checkAndroidLockScreen: (sig) => driver.checkAndroidLockScreen(sig),
+          signal,
+        })
+      : false;
+    const fallback = !needsOcrCheck || blockedScreen
       ? null
       : await enrichChromeOnlyTree({
           screen,
           els: baseEls,
-          size: mobile.lastCaptureSize ?? { width: 0, height: 0 },
+          size,
           tree: bundle.elements,
-          blockedScreen: showsKeyguard(bundle.nodes),
+          blockedScreen,
           signal,
         });
     if (fallback) {

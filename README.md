@@ -1,14 +1,11 @@
-<p align="center">
-  <a href="https://lusor.ai">
-    <img src=".github/assets/lusor-hero.svg" alt="Lusor: Mobile infrastructure for AI agents" width="100%">
-  </a>
-</p>
+https://github.com/user-attachments/assets/16eac55f-952c-48aa-9e01-51fecf0780d3
 
 <p align="center">
   <a href="https://docs.lusor.ai"><img src="https://img.shields.io/badge/docs-docs.lusor.ai-111111" alt="Docs"></a>
   <a href="https://www.npmjs.com/package/@lusor/sdk"><img src="https://img.shields.io/npm/v/@lusor/sdk?color=111111&label=%40lusor%2Fsdk" alt="@lusor/sdk on npm"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111" alt="MIT license"></a>
-  <a href="https://github.com/lusor-ai/lusor/stargazers"><img src="https://img.shields.io/github/stars/lusor-ai/lusor?style=flat&color=111111" alt="GitHub stars"></a>
+  <a href="https://www.npmjs.com/package/lusor-ai"><img src="https://img.shields.io/npm/v/lusor-ai?color=111111&label=lusor-ai" alt="lusor-ai on npm"></a>
+  <a href="NOTICE"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%2F%20MIT-111111" alt="AGPL-3.0 and MIT licenses"></a>
+  <a href="https://github.com/lusor-ai/lusor"><img src="https://img.shields.io/github/stars/lusor-ai/lusor?style=flat&color=111111" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
@@ -16,9 +13,7 @@
   <a href="https://discord.gg/9tET4gQPV4"><img src="https://img.shields.io/badge/Join%20the%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord"></a>
 </p>
 
-**Turn mobile apps into agent-ready data.** Scrape, crawl and interact with mobile app data on iOS and Android devices. Lusor agents use real apps on a real phone: your own iPhone or Android, or a Lusor Phone in the cloud. Give an agent a task in plain language. It opens the apps, taps, types and swipes, asks you when it needs you, and reports back with a recording of every step.
-
-<!-- Demo slot: a recorded task on a real phone goes here (GIF or video, under 10 MB). -->
+**Turn mobile apps into agent-ready data.** Scrape, crawl and interact with mobile app data on iOS and Android devices. Lusor agents use real apps on a real phone: your own iPhone or Android, or a Lusor Phone in the cloud. Give an agent a task in plain language. It opens the apps, taps, types and swipes, asks you when it needs you, and can save a recording of every step.
 
 ## Why Lusor
 
@@ -26,7 +21,7 @@
 - **48.2 s median per task, $2.95 for all 116.** Measured model cost for the whole run, helper checks included.
 - **Your phone or a cloud phone.** Your own iPhone or Android, or a Lusor Phone in the cloud.
 - **Seven AI apps, one setup.** Use Lusor from Claude, ChatGPT, Cursor, Codex, Grok, Hermes or Pi. [Power your agent](#power-your-agent)
-- **The phone part, handled.** Connecting the phone, reading the screen and acting on it, with agent runs recorded by default. You send a task and get the result.
+- **The phone part, handled.** Connecting the phone, reading the screen and acting on it, with recordings enabled by default on Lusor Cloud and opt-in with `--record` on local runs. You send a task and get the result.
 
 ⭐ Star this repo to follow new releases.
 
@@ -163,10 +158,10 @@ Give your AI app your phones through the Lusor MCP server at `https://mcp.lusor.
 | [`apps/shared-adb-lib`](apps/shared-adb-lib) | A Rust library that checks each command's fields and text against a denylist. `apps/ios-wda` links it and runs the check before it acts. MIT. |
 | [`integrations/herdr`](integrations/herdr) | Herdr Mod and Layout for listing phones, launching `lusor-ai` tasks and viewing live screens beside your terminals. MIT. |
 | [`integrations/rex`](integrations/rex) | Rex phone panes (`rexphone`) for viewing and driving local Android, iPhone and Lusor Cloud screens inside Superlogical Rex on macOS. MIT. |
-| [`examples`](examples) | Runnable TypeScript examples: run an agent, get structured output, and drive a phone directly. |
-| [`skills`](skills) | App skills: plain-Markdown guides that teach an agent to use a specific app, one folder per app. |
-| [`skills-unverified`](skills-unverified) | Community and draft skills, before they are verified on a real phone. |
-| [`benchmarks/androidworld`](benchmarks/androidworld) | Evidence from Lusor's AndroidWorld run, including the six app skills written for AndroidWorld's test apps, which were in Lusor's skill catalog during the 9 November run. Published as benchmark evidence; Lusor's agent doesn't load them. |
+| [`examples`](examples) | Runnable TypeScript examples: run an agent, get structured output, and drive a phone directly. MIT. |
+| [`skills`](skills) | App skills: plain-Markdown guides that teach an agent to use a specific app, one folder per app. MIT. |
+| [`skills-unverified`](skills-unverified) | Community and draft skills, before they are verified on a real phone. MIT. |
+| [`benchmarks/androidworld`](benchmarks/androidworld) | Evidence from Lusor's AndroidWorld run, including the six app skills written for AndroidWorld's test apps, which were in Lusor's skill catalog during the 9 November run. Published as benchmark evidence; Lusor's agent doesn't load them. MIT. |
 
 ## Open source and Lusor Cloud
 
@@ -216,9 +211,9 @@ npx lusor-ai crawl app://tiktok --formats video --limit 5
 npx lusor-ai browser
 ```
 
-`devices` prints a JSON array of the phones it finds, and `[]` when it finds none. `run`, `scrape` and `crawl` each print one JSON object. The exit code is 0 when the command completed, 1 when the run failed, and 2 when the request was refused before anything ran. You can leave out `--device` when exactly one phone is found. `npx lusor-ai --help` lists every option, and the [`lusor-ai` README](packages/cli/README.md) covers each command.
+`devices` prints a JSON array of the phones it finds, and `[]` when no phones are connected. When `adb` is missing and no iPhone runner responds, it prints a structured error and exits 2. `run`, `scrape` and `crawl` each print one JSON object. The exit code is 0 when the command completed, 1 when the run failed, and 2 when the request was refused before anything ran. You can leave out `--device` when exactly one phone is found. `npx lusor-ai --help` lists every option, and the [`lusor-ai` README](packages/cli/README.md) covers each command.
 
-Lusor Local reads the UI tree by default. With `--read hybrid` the model also looks at screenshots, and with `--read screen` it reads screenshots only. Both send the phone's screenshots to the model you run with, which must accept images. `scrape --read hybrid --formats markdown,screenshot` also saves the first screen's screenshot and returns its path.
+Lusor Local reads the UI tree by default and sends that screen text to your configured model provider. With `--read hybrid` the model also looks at screenshots, and with `--read screen` it reads screenshots only. Both send the phone's screenshots to the model you run with, which must accept images. `scrape --read hybrid --formats markdown,screenshot` also saves the first screen's screenshot and returns its path.
 
 A local crawl reads the UI tree. On an Android phone over `adb`, it opens the rows of the start page and reads each page they open. It moves each list with a slow drag and judges each open and each Back on the UI tree. `--limit` takes 1 or more pages, 10 by default, and `--max-depth` takes 0 to 2, 2 by default.
 
@@ -226,7 +221,7 @@ A local crawl reads the UI tree. On an Android phone over `adb`, it opens the ro
 
 The vision model is any OpenAI-compatible `/chat/completions` endpoint that accepts images: set `LUSOR_VIDEO_READER_BASE_URL`, `LUSOR_VIDEO_READER_API_KEY` and `LUSOR_VIDEO_READER_MODEL`, or set `OPENAI_API_KEY`. The transcriber reads `LUSOR_VIDEO_TRANSCRIBER_API_KEY` or `OPENAI_API_KEY`. `LUSOR_VIDEO_TRANSCRIBER_BASE_URL` and `LUSOR_VIDEO_TRANSCRIBER_MODEL` name another endpoint and model, `whisper-1` by default. Without a transcriber key, each `transcript` is `null` and `warning` says why. An iPhone clip carries the app's audio when ReplayKit Broadcast sends it. An Android clip is video only, so it has no transcript. Each video's frames are saved in the session directory, and `--record` also keeps each clip. `ffmpeg` must be on your `PATH`.
 
-`--record` saves a video of the run as `recording.mp4` and the list of its steps as `steps.json`. Screen trees and recordings go under `./lusor-artifacts/sessions/<session id>/`. `--artifacts <dir>` names another directory. An Android phone records with `adb screenrecord`. Nothing is uploaded.
+Local runs record video only when you pass `--record`. It saves `recording.mp4` and `steps.json` under `./lusor-artifacts/sessions/<session id>/`, or the directory named by `--artifacts <dir>`. An Android phone records with `adb screenrecord`. Recording files stay on your machine and are never uploaded to Lusor, while your configured model, vision and transcription providers receive the screen content, video frames and app audio you choose to send.
 
 `lusor browser` forwards a local port to Chrome on an Android phone over `adb` and prints its `wsUrl`. Connect Playwright to it with `chromium.connectOverCDP`. Chrome has to be running on the phone, and the forward stays open until you press Ctrl-C.
 
@@ -295,7 +290,7 @@ Use Lusor only with accounts and apps you are allowed to use, and follow each ap
 
 ## License
 
-The repository root, `packages/sdk`, `packages/sdk-python`, `packages/format`, `packages/pi`, `apps/shared-adb-lib`, `integrations/herdr` and `integrations/rex` are MIT. See [LICENSE](LICENSE). `packages/cli`, `packages/local` and `apps/agent-service` are AGPL-3.0-only, and each carries its own LICENSE. `apps/ios-wda` is a fork of WebDriverAgent under the BSD 3-Clause License, in [`apps/ios-wda/LICENSE`](apps/ios-wda/LICENSE). [NOTICE](NOTICE) lists every license in the repository, including the third-party code.
+The repository root, `packages/cli`, `packages/local` and `apps/agent-service` are licensed under GNU AGPL-3.0-only. See [LICENSE](LICENSE). `packages/sdk`, `packages/sdk-python`, `packages/pi`, `packages/format`, `apps/shared-adb-lib`, `integrations/herdr`, `integrations/rex`, `examples`, `skills`, `skills-unverified`, `benchmarks` and `docs` are licensed under the MIT License, each with its own `LICENSE` file. `apps/ios-wda` is a fork of WebDriverAgent under the BSD 3-Clause License, in [`apps/ios-wda/LICENSE`](apps/ios-wda/LICENSE). [NOTICE](NOTICE) lists every license in the repository, including the third-party code.
 
 ---
 

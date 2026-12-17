@@ -1,5 +1,6 @@
 import { installSystemProbeGate } from "@lusor/local/system-probe";
 import { parseUi } from "@lusor/local/typed-task";
+import { deviceLockStateFromDetails, startupLockDecision, SYSTEM_UI } from "../../screen-guard.js";
 import {
   DEVICE_SNAPSHOT_TOOL, callerInstructions, callerPromptValues, workspaceOwn, isRoutedTurnTool,
 } from "./prompt.js";
@@ -44,17 +45,46 @@ export function registerStartup(mobile: MobileSession) {
   const LOCK_CHECK_MS = 1_500;
   async function phoneIsLocked(signal?: AbortSignal): Promise<boolean> {
     const budget = AbortSignal.timeout(LOCK_CHECK_MS);
-    const record = driver.deviceDetails(signal ? AbortSignal.any([signal, budget]) : budget).then((d) => d?.locked === true, (error) => {
+    const details = await driver.deviceDetails(signal ? AbortSignal.any([signal, budget]) : budget).catch((error) => {
       console.warn(
         `[mobile-use] the lock check failed for ${config.session_id}; the run starts as before:`,
         error instanceof Error ? error.message : String(error),
       );
-      return false;
+      return null;
     });
-    const tree = driver.keyguardInTree(signal).catch(() => null);
-    const [recordLocked, keyguard] = await Promise.all([record, tree]);
-    if (keyguard) console.info(`[lock-check] ${JSON.stringify({ session_id: config.session_id, at: "start", record: recordLocked, keyguard })}`);
-    return recordLocked || keyguard === true;
+    const decision = startupLockDecision(details);
+    if (decision === "locked") {
+      console.info(
+        `[lock-check] ${JSON.stringify({
+          session_id: config.session_id,
+          at: "start",
+          record: true,
+          device_lock: deviceLockStateFromDetails(details),
+        })}`,
+      );
+      return true;
+    }
+    if (decision === "unlocked") return false;
+    if (config.device_shell) {
+      const front = await mobile.foregroundNow(signal).catch(() => "");
+      if (front && front !== SYSTEM_UI) return false;
+    }
+    const verdict = await driver.checkAndroidLockScreen(signal).catch((error) => {
+      if (signal?.aborted) throw error;
+      return "uncertain" as const;
+    });
+    const locked = verdict === "locked";
+    console.info(
+      `[lock-check] ${JSON.stringify({
+        session_id: config.session_id,
+        at: "start",
+        record: false,
+        device_lock: deviceLockStateFromDetails(details),
+        checker: verdict,
+        locked,
+      })}`,
+    );
+    return locked;
   }
   async function parkOnLockedPhone(startPrompt: string): Promise<boolean> {
     if (!transcript || stopSignal?.aborted) return false;

@@ -51,7 +51,7 @@ The package includes the `lusor-phone` skill. It tells Pi which tool fits a job,
 The tools call the Lusor API at `https://api.lusor.ai`. Set `LUSOR_API_URL` to use another address. With `mode: "local"`, the tools also drive an Android phone over `adb` or an iPhone through the WebDriverAgent runner via the `lusor` CLI, using the same `seq` and `e0`, `e1`, ... snapshot refs and `stale_ref` recovery.
 
 <Note>
-Generational snapshot-ref and `stale_ref` updates in `@lusor/pi-phone-use` and the `lusor` CLI ship in the next npm release of those packages. Lusor Cloud `/v1/interact` already supports them.
+`lusor-ai` on npm and Lusor Cloud `/v1/interact` already support generational snapshot refs and `stale_ref` recovery. Generational snapshot-ref and `stale_ref` updates in `@lusor/pi-phone-use` ship in the next npm release of `@lusor/pi-phone-use`.
 </Note>
 
 ## Connect over remote MCP

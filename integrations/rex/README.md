@@ -2,7 +2,7 @@
 
 Live, interactive Android and iOS phone panes inside Superlogical Rex on macOS.
 
-https://github.com/user-attachments/assets/1eef7417-33f0-4231-b1a7-283408e66181
+https://github.com/user-attachments/assets/47fee0be-ae82-4ff0-8358-652454ab6e77
 
 Rex phone panes ship under the MIT License with zero external npm dependencies. A thin Swift overlay, `RexPhone.app`, tracks Rex splits, tabs, zooms, and floating layers. A local Node bridge handles phone discovery, frame streaming, and input dispatch.
 
@@ -18,6 +18,7 @@ Rex phone panes ship under the MIT License with zero external npm dependencies. 
 ## Install
 
 ```bash
+cd integrations/rex
 ./install.sh
 ```
 
@@ -109,7 +110,7 @@ Optional settings live in `~/.rexphone/config.json`:
 Run the zero-dependency Node test suite and shell syntax checks with Node 22 or later:
 
 ```bash
-node --check bridge/*.mjs && node --test tests/*.test.mjs && bash -n bin/rexphone bin/rexphone-pane install.sh uninstall.sh
+for f in bridge/*.mjs; do node --check "$f"; done && node --test tests/*.test.mjs && for f in bin/rexphone bin/rexphone-pane install.sh uninstall.sh; do bash -n "$f"; done
 ```
 
 ## Uninstall

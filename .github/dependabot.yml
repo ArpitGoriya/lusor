@@ -12,6 +12,8 @@ updates:
       - /packages/sdk
       - /packages/format
       - /packages/local
+      - /packages/cli
+      - /packages/pi
       - /apps/agent-service
     schedule:
       interval: weekly

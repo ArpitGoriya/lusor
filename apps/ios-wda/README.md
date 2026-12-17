@@ -35,24 +35,59 @@ The runner serves its routes one at a time, except `/status` and `/vision/screen
 
 The `WebDriverAgentBroadcast` ReplayKit extension sends the screen as H.264 on device port 9300 and the app's sound as AAC on port 9301. It never captures the microphone. The screenshot stream sends H.264 on port 9302 by default and carries no audio. The stream listeners bind the same address as the HTTP server and follow the same `USE_IP` rules. A stream does not start when `USE_IP` is refused. `LusorBroadcastPipeline/` is the Rust library that encodes and serves both streams.
 
-## Build
+## Build and run
 
-Build on macOS with Xcode and Rust installed. The Xcode build compiles `LusorBroadcastPipeline` with `cargo` and embeds the broadcast extension in the runner. From the repository root, prepare the shared device library and build the runner for a device or simulator:
+Build on macOS with Xcode and Rust installed. The Xcode build compiles `LusorBroadcastPipeline` with `cargo` and embeds the broadcast extension in the runner.
+
+First, from the repository root, build the shared device denylist static archives once (and rerun whenever `apps/shared-adb-lib` changes):
 
 ```bash
 bash apps/ios-wda/Scripts/build-denylist-lib.sh
+```
 
-xcodebuild build-for-testing \
-  -project apps/ios-wda/WebDriverAgent.xcodeproj \
-  -scheme WebDriverAgentRunner \
-  -destination 'generic/platform=iOS' \
-  CODE_SIGNING_ALLOWED=NO
+### iOS Simulator (unsigned)
 
+Build the runner unsigned for an iOS Simulator, then launch it against a booted simulator UDID (`xcrun simctl list devices booted`):
+
+```bash
 xcodebuild build-for-testing \
   -project apps/ios-wda/WebDriverAgent.xcodeproj \
   -scheme WebDriverAgentRunner \
   -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath apps/ios-wda/build/sim \
+  CODE_SIGNING_ALLOWED=NO
+
+xcodebuild test-without-building \
+  -project apps/ios-wda/WebDriverAgent.xcodeproj \
+  -scheme WebDriverAgentRunner \
+  -destination "platform=iOS Simulator,id=<SIMULATOR_UDID>" \
+  -derivedDataPath apps/ios-wda/build/sim \
   CODE_SIGNING_ALLOWED=NO
 ```
+
+The Simulator runner answers directly on `http://127.0.0.1:8100`.
+
+### Physical iPhone (signed)
+
+Physical iPhones require code signing with your Apple Development team. Pass your team ID (or configure signing for `WebDriverAgentRunner` and `WebDriverAgentBroadcast` in Xcode), build for your connected iPhone UDID (`xcrun devicectl list devices`), and start the runner:
+
+```bash
+xcodebuild build-for-testing \
+  -project apps/ios-wda/WebDriverAgent.xcodeproj \
+  -scheme WebDriverAgentRunner \
+  -destination "id=<DEVICE_UDID>" \
+  -derivedDataPath apps/ios-wda/build/device \
+  DEVELOPMENT_TEAM="<YOUR_TEAM_ID>" \
+  -allowProvisioningUpdates
+
+xcodebuild test-without-building \
+  -project apps/ios-wda/WebDriverAgent.xcodeproj \
+  -scheme WebDriverAgentRunner \
+  -destination "id=<DEVICE_UDID>" \
+  -derivedDataPath apps/ios-wda/build/device \
+  DEVELOPMENT_TEAM="<YOUR_TEAM_ID>"
+```
+
+For an iPhone over USB, forward port `8100` (and `9300`, `9301`, `9302` for video and app-audio streams) with `iproxy 8100 8100` so `lusor` can reach it at `http://127.0.0.1:8100`.
 
 The runner uses WebDriverAgent's BSD license. The separate `LICENSE` file contains its terms.

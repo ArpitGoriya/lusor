@@ -64,8 +64,11 @@ import { TypedProvenance } from "@lusor/local/typed-provenance";
 import { foregroundId, type FrameFailureReason } from "@lusor/local/device-driver";
 import { TREE_READS_NO_PICTURE, type ReadEvent, type ReadKind } from "@lusor/local/read-gate";
 import { createGuardedPhoneDriver } from "../../device-driver-factory.js";
+import { mapShotImage } from "../../map-shot.js";
 import {
-  isSystemSurface, SCREENSHOT_EXPOSURE_ERROR, SEND_CHECKED_TOOLS, showsKeyguard, type GuardedPhoneDriver,
+  ANDROID_LOCK_CHECK, isSystemSurface, nodesHaveSystemUi, parseAndroidLockScreenAnswer,
+  SCREENSHOT_EXPOSURE_ERROR, SEND_CHECKED_TOOLS, SYSTEM_UI,
+  type AndroidLockJudgment, type GuardedPhoneDriver,
 } from "../../screen-guard.js";
 import { createReadPolicy } from "../../read-policy.js";
 import { sessionReadMode, frameTrackerOn, readEnvironment } from "./environment.js";
@@ -228,8 +231,28 @@ async function createSession(
       baseReadMode: () => readPolicy.base,
       onRead: noteRead,
       screenshotsBlocked: () => screenshotsBlocked(),
-      isCurrentTreeWithNodes: () => readIsCurrent() && latestReadIsTree && lastCaptureNodes.length > 0,
-      currentTreeShowsKeyguard: () => showsKeyguard(lastCaptureNodes),
+      isCurrentScreenSystemUi: () =>
+        (readIsCurrent() && latestReadIsTree && nodesHaveSystemUi(lastCaptureNodes)) ||
+        readPolicy.observedApp() === SYSTEM_UI,
+      judgeLockScreen: async (shot, signal): Promise<AndroidLockJudgment> => {
+        if (sessionCheckerProblem() !== null || readPolicy.modeNow() === "tree" || screenshotsBlocked()) {
+          return "uncertain";
+        }
+        const resized = await mapShotImage(Buffer.from(shot.data, "base64"));
+        if (!resized || screenshotsBlocked()) return "uncertain";
+        const answers = await jevAskEgress(
+          "lock-check: android lock screen",
+          { screen: resized },
+          { screen: ANDROID_LOCK_CHECK },
+          {
+            signal,
+            onUsage: onJudgeUsage,
+            logFields: { session_id: config.session_id },
+            mayDispatch: () => !screenshotsBlocked(),
+          },
+        );
+        return parseAndroidLockScreenAnswer(answers);
+      },
       foregroundNow: (signal) => foregroundNow(signal),
       askForeground: (signal) => readPolicy.ask(signal),
       knownApp,

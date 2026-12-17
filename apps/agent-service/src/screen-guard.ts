@@ -1,4 +1,5 @@
 import { formatElements, type StructuredNode } from "@lusor/format";
+import type { JevAnswer, JevImage, JevQuestion } from "@lusor/local/checker";
 import {
   foregroundId,
   type CaptureOutcome,
@@ -25,12 +26,14 @@ import {
   type ScreenReadOutcome,
   type ScreenReadRequest as DriverScreenReadRequest,
   type ScreenshotOutcome,
+  type ScreenshotReply,
   type ScreenshotRequest,
   type ShellOutcome,
   type StreamFrameRequest,
   type VaultCapability,
   type VerbOutcome,
 } from "@lusor/local/device-driver";
+import { JEV_YES } from "@lusor/local/frame-box";
 import type { InterruptionPress } from "@lusor/local/interact-core";
 import { conclusiveRead } from "@lusor/local/ios-rows";
 import { gatedDriver, type ReadEvent, type ReadMode } from "@lusor/local/read-gate";
@@ -65,14 +68,73 @@ const SYSTEM_SURFACES: ReadonlySet<string> = new Set([
   "com.google.android.packageinstaller", "com.google.android.gms",
 ]);
 
-const KEYGUARD_ID = /^com\.android\.systemui:id\/\w*(?:keyguard|bouncer|pin_?view|pinentry|passwordentry|lockpattern)/i;
+export type AndroidLockJudgment = "locked" | "unlocked" | "uncertain";
+export type StartupLockDecision = "locked" | "unlocked" | "ambiguous";
 
-const KEYGUARD_READ_MS = 3_000;
+export const ANDROID_LOCK_CHECK: JevQuestion = {
+  type: "choice",
+  instructions:
+    "Is `screen` showing an Android lock screen or device-unlock credential prompt, or is the phone unlocked?",
+  criteria: {
+    lock_screen:
+      "Android lock screen, lock-screen clock or swipe-to-unlock screen, Always-On Display, PIN pad, pattern grid, password or passcode entry, SIM PIN or PUK prompt, Emergency Call lock screen, or confirm-device-credential prompt",
+    unlocked:
+      "Unlocked phone screen: normal app, home screen, app switcher, keyboard, unlocked notification shade or Quick Settings panel, volume bar, or ordinary in-app dialog",
+  },
+};
+
+const LOCK_DETAILS_READ_MS = 3_000;
+const LOCK_JEV_CHECK_MS = 10_000;
+const LOCK_STREAM_MAX_AGE_MS = 500;
+const LOCK_SCREENSHOT_STALE_TOLERANCE_MS = 2_000;
 const SEND_TREE_READ_MS = 10_000;
 const FOREIGN_REFUSALS_BEFORE_ASK = 3;
 
-export function showsKeyguard(nodes: ReadonlyArray<Pick<StructuredNode, "resource_id" | "visibility_pct">>): boolean {
-  return nodes.some((n) => (n.visibility_pct ?? 100) > 0 && KEYGUARD_ID.test(n.resource_id ?? ""));
+export function nodesHaveSystemUi(
+  nodes: ReadonlyArray<Pick<StructuredNode, "resource_id" | "visibility_pct"> & { package_name?: string | null }>,
+): boolean {
+  for (const n of nodes) {
+    if ((n.visibility_pct ?? 100) <= 0) continue;
+    if (n.package_name === SYSTEM_UI || (n.resource_id ?? "").startsWith(`${SYSTEM_UI}:`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function deviceLockStateFromDetails(details: DeviceDetails | null): "unlocked" | "locked" | "uncertain" {
+  if (!details || details.status !== "connected" || details.device_info?.screen_lock_events !== true) {
+    return "uncertain";
+  }
+  if (details.screen_lock_state === "locked" || details.locked === true) return "locked";
+  if (details.screen_lock_state === "unlocked" && details.locked === false) return "unlocked";
+  return "uncertain";
+}
+
+export function startupLockDecision(details: DeviceDetails | null): StartupLockDecision {
+  if (details?.locked === true || details?.screen_lock_state === "locked") return "locked";
+  if (deviceLockStateFromDetails(details) === "unlocked") return "unlocked";
+  return "ambiguous";
+}
+
+export function parseAndroidLockScreenAnswer(answers: Record<string, JevAnswer>): AndroidLockJudgment {
+  const ans = answers.screen;
+  if (!ans?.choice) return "uncertain";
+  if (ans.choice === "lock_screen") return "locked";
+  if (ans.choice !== "unlocked") return "uncertain";
+  const unlockedProb = ans.probabilities?.unlocked ?? ans.confidence;
+  const lockProb = ans.probabilities?.lock_screen ?? 0;
+  if (
+    typeof unlockedProb === "number" &&
+    Number.isFinite(unlockedProb) &&
+    unlockedProb >= JEV_YES &&
+    typeof lockProb === "number" &&
+    Number.isFinite(lockProb) &&
+    lockProb <= 1 - JEV_YES
+  ) {
+    return "unlocked";
+  }
+  return "uncertain";
 }
 
 export function isLauncher(id: string): boolean {
@@ -247,8 +309,8 @@ export interface ScreenGuardConfig {
   baseReadMode: () => ReadMode;
   onRead: (read: ReadEvent) => void;
   screenshotsBlocked: () => boolean;
-  isCurrentTreeWithNodes: () => boolean;
-  currentTreeShowsKeyguard: () => boolean;
+  isCurrentScreenSystemUi: () => boolean;
+  judgeLockScreen?: (shot: JevImage, signal?: AbortSignal) => Promise<AndroidLockJudgment>;
   currentConclusiveIosTree?: () => string | null;
   turnListingTrees?: () => string[];
   foregroundNow: (signal?: AbortSignal) => Promise<string>;
@@ -281,7 +343,7 @@ export interface GuardedPhoneDriver {
   guardedScreenRead(req: PageMotionReadRequest): Promise<PageMotion | { error: string }>;
   guardedScreenRead(req: ForegroundMatchReadRequest): Promise<void>;
 
-  keyguardInTree(signal?: AbortSignal): Promise<boolean | null>;
+  checkAndroidLockScreen(signal?: AbortSignal): Promise<AndroidLockJudgment>;
   clearToolSendApproval(callId: string): void;
   noteIosTreeRead(tree: string): void;
   resetForeignRefusals(): void;
@@ -314,17 +376,79 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
   let foreignRefusals = 0;
   const approvedToolCalls = new Set<string>();
 
-  async function keyguardInTree(signal?: AbortSignal): Promise<boolean | null> {
-    const budget = AbortSignal.timeout(KEYGUARD_READ_MS);
+  function inlineScreenshotImage(reply: ScreenshotReply | null): JevImage | null {
+    if (!reply || reply.ok === false || !isStateObject(reply.capture)) return null;
+    const cap = reply.capture;
+    const mimeType =
+      typeof cap.mime_type === "string" && cap.mime_type
+        ? cap.mime_type
+        : typeof cap.mimeType === "string" && cap.mimeType
+          ? cap.mimeType
+          : "image/png";
+    if (typeof cap.png_base64 === "string" && cap.png_base64.length > 0) {
+      return { data: cap.png_base64, mimeType };
+    }
+    if (typeof cap.data === "string" && cap.data.length > 0) {
+      return { data: cap.data, mimeType };
+    }
+    if (cap.data instanceof Uint8Array && cap.data.length > 0) {
+      return { data: Buffer.from(cap.data).toString("base64"), mimeType };
+    }
+    return null;
+  }
+
+  async function captureInternalLockImage(timedSignal: AbortSignal, parentSignal?: AbortSignal): Promise<JevImage | null> {
     try {
-      const read = await raw.capture(
-        { captureType: "sidecar_get_ui_state", sessionId: cfg.sessionId },
-        signal ? AbortSignal.any([signal, budget]) : budget,
+      const frame = await raw.streamFrame(
+        { sessionId: cfg.sessionId, maxAgeMs: LOCK_STREAM_MAX_AGE_MS, settle: false },
+        timedSignal,
       );
-      return read.answered && !read.reply.error && read.reply.nodes?.length ? showsKeyguard(read.reply.nodes) : null;
+      if (frame.answered && frame.reply.data.length > 0) {
+        return {
+          data: Buffer.from(frame.reply.data).toString("base64"),
+          mimeType: frame.reply.mimeType || "image/png",
+        };
+      }
+    } catch (error) {
+      if (parentSignal?.aborted) throw error;
+      if (timedSignal.aborted) return null;
+    }
+
+    if (cfg.screenshotsBlocked() || timedSignal.aborted) return null;
+    const startedAt = Date.now();
+    try {
+      const shot = await raw.takeScreenshot({ sessionId: cfg.sessionId }, timedSignal);
+      if (!shot.answered || !shot.reply || shot.reply.ok === false) return null;
+      const inline = inlineScreenshotImage(shot.reply);
+      if (inline) return inline;
+      if (cfg.screenshotsBlocked() || timedSignal.aborted) return null;
+      const latest = await raw.latestScreenshot(timedSignal);
+      if (!latest.answered || latest.reply.data.length === 0) return null;
+      if (latest.reply.takenAtMs !== undefined && latest.reply.takenAtMs < startedAt - LOCK_SCREENSHOT_STALE_TOLERANCE_MS) {
+        return null;
+      }
+      return {
+        data: Buffer.from(latest.reply.data).toString("base64"),
+        mimeType: latest.reply.mimeType || "image/png",
+      };
+    } catch (error) {
+      if (parentSignal?.aborted) throw error;
+      return null;
+    }
+  }
+
+  async function checkAndroidLockScreenWithChecker(signal?: AbortSignal): Promise<AndroidLockJudgment> {
+    signal?.throwIfAborted();
+    if (!cfg.judgeLockScreen || cfg.screenshotsBlocked()) return "uncertain";
+    const budget = AbortSignal.timeout(LOCK_JEV_CHECK_MS);
+    const timedSignal = signal ? AbortSignal.any([signal, budget]) : budget;
+    const shot = await captureInternalLockImage(timedSignal, signal);
+    if (!shot || cfg.screenshotsBlocked()) return "uncertain";
+    try {
+      return await cfg.judgeLockScreen(shot, timedSignal);
     } catch (error) {
       if (signal?.aborted) throw error;
-      return null;
+      return "uncertain";
     }
   }
 
@@ -380,15 +504,10 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
   }
 
   async function deviceLockState(signal?: AbortSignal): Promise<"unlocked" | "locked" | "uncertain"> {
-    const budget = AbortSignal.timeout(KEYGUARD_READ_MS);
+    const budget = AbortSignal.timeout(LOCK_DETAILS_READ_MS);
     try {
       const details = await raw.deviceDetails(signal ? AbortSignal.any([signal, budget]) : budget);
-      if (!details || details.status !== "connected" || details.device_info?.screen_lock_events !== true) {
-        return "uncertain";
-      }
-      if (details.screen_lock_state === "locked" || details.locked === true) return "locked";
-      if (details.screen_lock_state === "unlocked" && details.locked === false) return "unlocked";
-      return "uncertain";
+      return deviceLockStateFromDetails(details);
     } catch (error) {
       if (signal?.aborted) throw error;
       return "uncertain";
@@ -403,27 +522,51 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
     if (!cfg.ownAndroid || leavesApp(verb, params) || !(LOCK_GATED_VERBS.has(verb) || (verb === "list_rows" && params.scroll))) {
       return { refusal: null };
     }
-    const treeCurrent = cfg.isCurrentTreeWithNodes();
-    const treeShows = treeCurrent && cfg.currentTreeShowsKeyguard();
     const front = cfg.deviceShell ? await cfg.foregroundNow(signal) : undefined;
-    const clear = front !== undefined && front !== "" && front !== SYSTEM_UI;
-    if (!treeShows && clear) return { refusal: null, front };
+    if (front !== undefined && front !== "" && front !== SYSTEM_UI) {
+      return { refusal: null, front };
+    }
     const at = performance.now();
-    const keyguard = await keyguardInTree(signal);
-    const deviceLock = !treeShows && keyguard === null ? await deviceLockState(signal) : undefined;
+    const deviceLock = await deviceLockState(signal);
+    if (deviceLock === "locked") {
+      console.error(
+        `[lock-check] ${JSON.stringify({
+          session_id: cfg.sessionId,
+          verb,
+          front: front ?? null,
+          ms: Math.round(performance.now() - at),
+          device_lock: deviceLock,
+        })}`,
+      );
+      return { refusal: PHONE_LOCKED, front };
+    }
+    const systemUi = front === SYSTEM_UI || cfg.isCurrentScreenSystemUi();
+    if (deviceLock === "unlocked" && !systemUi && (!cfg.deviceShell || front !== "")) {
+      console.error(
+        `[lock-check] ${JSON.stringify({
+          session_id: cfg.sessionId,
+          verb,
+          front: front ?? null,
+          system_ui: false,
+          ms: Math.round(performance.now() - at),
+          device_lock: deviceLock,
+        })}`,
+      );
+      return { refusal: null, front };
+    }
+    const checker = await checkAndroidLockScreenWithChecker(signal);
     console.error(
       `[lock-check] ${JSON.stringify({
         session_id: cfg.sessionId,
         verb,
         front: front ?? null,
-        tree_shows: treeShows,
+        system_ui: systemUi,
         ms: Math.round(performance.now() - at),
-        keyguard,
-        ...(deviceLock !== undefined ? { device_lock: deviceLock } : {}),
+        device_lock: deviceLock,
+        checker,
       })}`,
     );
-    const allowed = keyguard === false || (!treeShows && keyguard === null && deviceLock === "unlocked");
-    return { refusal: allowed ? null : PHONE_LOCKED, front };
+    return { refusal: checker === "unlocked" ? null : PHONE_LOCKED, front };
   }
 
   async function foreignAppRefusal(
@@ -643,7 +786,7 @@ export function createGuardedScreenDriver(raw: PresenceDriver, cfg: ScreenGuardC
   return {
     guardedScreenAction,
     guardedScreenRead,
-    keyguardInTree,
+    checkAndroidLockScreen: checkAndroidLockScreenWithChecker,
     clearToolSendApproval: (callId) => { approvedToolCalls.delete(callId); },
     noteIosTreeRead: () => {},
     resetForeignRefusals: () => { foreignRefusals = 0; },

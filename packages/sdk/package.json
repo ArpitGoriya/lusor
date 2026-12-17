@@ -1,10 +1,15 @@
 {
   "name": "@lusor/sdk",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "TypeScript client for the Lusor API. Scrape, crawl and interact with mobile app data on iOS and Android devices.",
   "homepage": "https://docs.lusor.ai",
   "bugs": {
     "email": "support@lusor.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lusor-ai/lusor.git",
+    "directory": "packages/sdk"
   },
   "keywords": [
     "lusor",

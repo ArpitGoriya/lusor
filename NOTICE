@@ -2,16 +2,17 @@ Lusor
 Copyright (c) 2026 Lusor, Inc.
 
 Unless a directory carries its own licence, the contents of this repository
-are licensed under the MIT License (see LICENSE).
+are licensed under the GNU Affero General Public License v3.0 only (see
+LICENSE).
 
 Licences by directory:
 
-- MIT License: the repository root, packages/format and apps/shared-adb-lib,
-  under the root LICENSE, and packages/sdk, packages/sdk-python, packages/pi
-  and integrations/rex, each with its own LICENSE.
-- GNU Affero General Public License v3.0 only (AGPL-3.0-only):
-  packages/cli, packages/local and apps/agent-service, each with its own
+- GNU Affero General Public License v3.0 only (AGPL-3.0-only): the repository
+  root, packages/cli, packages/local and apps/agent-service, each with its own
   LICENSE.
+- MIT License: packages/sdk, packages/sdk-python, packages/pi, packages/format,
+  apps/shared-adb-lib, integrations/herdr, integrations/rex, examples, skills,
+  skills-unverified, benchmarks and docs, each with its own LICENSE.
 - BSD License (3-Clause): apps/ios-wda, under apps/ios-wda/LICENSE. It is a
   fork of WebDriverAgent, Copyright (c) 2015-present, Facebook, Inc., based on
   Appium WebDriverAgent v16.5.0.

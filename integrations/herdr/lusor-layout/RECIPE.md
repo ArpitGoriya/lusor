@@ -49,7 +49,7 @@ Full setup and connection steps are at [docs.lusor.ai/connect/herdr](https://doc
 - Keep the block ids `phones` and `phones-screen`: the screen looks them up to pause while hidden.
 - Keep `"props": { "view": "panel" }` on the screen block. Without it the block takes a `pane-N` slot like a pane and never pauses.
 - Install all three mod folders. `lusor-phones-frames` holds the frames, and the screen writes nowhere else.
-- `npx lusor-ai` needs the `lusor-ai` package from npm and Node 22 or later.
+- `npx lusor-ai` needs the `lusor-ai` package from npm and Node 22.19 or later.
 
 ## Done when
 
