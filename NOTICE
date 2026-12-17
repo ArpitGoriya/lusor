@@ -12,7 +12,7 @@ Licences by directory:
   LICENSE.
 - MIT License: packages/sdk, packages/sdk-python, packages/pi, packages/format,
   apps/shared-adb-lib, integrations/herdr, integrations/rex, examples, skills,
-  skills-unverified, benchmarks and docs, each with its own LICENSE.
+  kits, skills-unverified, benchmarks and docs, each with its own LICENSE.
 - BSD License (3-Clause): apps/ios-wda, under apps/ios-wda/LICENSE. It is a
   fork of WebDriverAgent, Copyright (c) 2015-present, Facebook, Inc., based on
   Appium WebDriverAgent v16.5.0.
