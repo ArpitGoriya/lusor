@@ -65,6 +65,11 @@ export interface LocalClipAudio {
   filename: string;
 }
 
+export interface LocalVideoClipCaptureOptions {
+  /** Aborting ends recording early and returns a playable clip for the duration recorded so far. */
+  stopSignal?: AbortSignal;
+}
+
 export interface LocalVideoClip {
   method: LocalClipMethod;
   seconds: number;
@@ -89,6 +94,9 @@ const FIRST_PACKET_MS = 5000;
 const KEY_FRAME_WAIT_MS = 5000;
 const CLIP_GRACE_MS = 300;
 const PHONE_STOP_TIMEOUT_MS = 10_000;
+const PID_WAIT_MS = 2000;
+const FLUSH_WAIT_MS = 5000;
+const KILL_WAIT_MS = 1000;
 const FFMPEG_TIMEOUT_MS = 60_000;
 const ADB_TIMEOUT_MS = 15_000;
 const PULL_TIMEOUT_MS = 120_000;
@@ -128,6 +136,18 @@ function tool(bin: string, args: string[], signal: AbortSignal): Promise<{ code:
 
 function notFound(err: unknown): boolean {
   return typeof err === "object" && err !== null && "code" in err && err.code === "ENOENT";
+}
+
+async function settlesWithin(promise: Promise<unknown>, ms: number): Promise<boolean> {
+  const timer = new AbortController();
+  try {
+    return await Promise.race([
+      promise.then(() => true, () => true),
+      delay(ms, false, { signal: timer.signal }).catch(() => false),
+    ]);
+  } finally {
+    timer.abort();
+  }
 }
 
 async function ffmpeg(ffmpegPath: string, args: string[], signal: AbortSignal): Promise<void> {
@@ -271,7 +291,7 @@ class IosStream {
     }
   }
 
-  async record(seconds: number, dir: string, signal: AbortSignal): Promise<Recorded> {
+  async record(seconds: number, dir: string, signal: AbortSignal, stopSignal?: AbortSignal): Promise<Recorded> {
     const method = this.method;
     if (!method) throw new MediaStreamError("the phone's stream is not running");
     const { host, audioPort, ffmpegPath } = this.target;
@@ -316,9 +336,11 @@ class IosStream {
     };
     const done = new AbortController();
     const linked = AbortSignal.any([signal, done.signal]);
+    const waitSignal = stopSignal ? AbortSignal.any([linked, stopSignal]) : linked;
     let video: MediaTcpStream | undefined;
     let audio: Promise<MediaTcpStream | undefined> | undefined;
     const warnings: string[] = [];
+    const startedAt = Date.now();
     try {
       if (withAudio) audioFile = await ScratchStream.create(dir, "audio", "aac");
       try {
@@ -337,7 +359,9 @@ class IosStream {
           }, () => undefined);
         }
         await firstKeyFrame(keyFrame, video.ended, linked);
-        await Promise.race([delay(seconds * 1000 + CLIP_GRACE_MS, undefined, { signal: linked }).catch(() => undefined), video.ended]);
+        if (!waitSignal.aborted) {
+          await Promise.race([delay(seconds * 1000 + CLIP_GRACE_MS, undefined, { signal: waitSignal }).catch(() => undefined), video.ended]);
+        }
         if (signal.aborted) throw new MediaStreamError("the clip was cancelled");
       } finally {
         done.abort();
@@ -363,7 +387,10 @@ class IosStream {
       "-copyts", ...inputs, "-map", "0:v:0", ...(hasAudio ? ["-map", "1:a:0"] : []), "-c", "copy", "-movflags", "+faststart", "-f", "mp4", mp4Path,
     ], signal);
     if ((await playableMp4Size(mp4Path)) === undefined) throw new MediaStreamError("ffmpeg wrote no playable MP4");
-    return { mp4Path, hasAudio, videoSeconds: Number(lastVideoUs) / 1_000_000, ...(warnings.length ? { warning: warnings.join("; ") } : {}) };
+    const ptsSeconds = Number(lastVideoUs) / 1_000_000;
+    const elapsedSeconds = Math.min(seconds, Math.max(0.1, (Date.now() - startedAt) / 1000));
+    const videoSeconds = ptsSeconds > 0 ? Math.min(seconds, ptsSeconds) : elapsedSeconds;
+    return { mp4Path, hasAudio, videoSeconds, ...(warnings.length ? { warning: warnings.join("; ") } : {}) };
   }
 
   async stop(): Promise<string | undefined> {
@@ -380,19 +407,101 @@ class IosStream {
   }
 }
 
-async function screenrecordClip(options: LocalVideoClipOptions, serial: string, seconds: number, dir: string, signal: AbortSignal): Promise<Recorded> {
+async function screenrecordClip(
+  options: LocalVideoClipOptions,
+  serial: string,
+  seconds: number,
+  dir: string,
+  signal: AbortSignal,
+  stopSignal?: AbortSignal,
+): Promise<Recorded> {
   const adbPath = options.adbPath ?? "adb";
   const remotePath = `/data/local/tmp/lusor-clip-${randomUUID()}.mp4`;
   const limit = Math.max(1, Math.ceil(seconds));
   const adb = (args: string[], timeoutMs: number, abort?: AbortSignal) =>
     tool(adbPath, ["-s", serial, ...args], abort ? AbortSignal.any([abort, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs));
+  const script = `'echo $$; exec screenrecord --bit-rate ${SCREENRECORD_BIT_RATE} --time-limit ${limit} "$1"'`;
+  const startedAt = Date.now();
+  let stoppedEarly = false;
+  let stoppedAt: number | undefined;
   try {
-    const recorded = await adb(
-      ["shell", "screenrecord", "--bit-rate", String(SCREENRECORD_BIT_RATE), "--time-limit", String(limit), remotePath],
-      limit * 1000 + SCREENRECORD_EXTRA_MS,
-      signal,
-    );
-    if (recorded.code !== 0) throw new Error(`screenrecord exited ${recorded.code}: ${lastLine(recorded.stderr)}`);
+    let pid: string | undefined;
+    let exited = false;
+    let exitCode = -1;
+    let spawnError: unknown;
+    let stderr = "";
+    let pidSeen!: () => void;
+    let exitSeen!: () => void;
+    const pidRead = new Promise<void>((resolve) => (pidSeen = resolve));
+    const exit = new Promise<void>((resolve) => (exitSeen = resolve));
+    const timeout = AbortSignal.timeout(limit * 1000 + SCREENRECORD_EXTRA_MS);
+    const runSignal = AbortSignal.any([signal, timeout]);
+    const child = spawn(adbPath, ["-s", serial, "shell", "sh", "-c", script, "_", remotePath], {
+      stdio: ["ignore", "pipe", "pipe"],
+      signal: runSignal,
+    });
+    let stdout = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      if (stdout.includes("\n")) return;
+      stdout += chunk;
+      const newline = stdout.indexOf("\n");
+      if (newline < 0) return;
+      const line = stdout.slice(0, newline).trim();
+      if (/^\d+$/.test(line)) pid = line;
+      pidSeen();
+    });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr = (stderr + chunk).slice(-STDERR_TAIL);
+    });
+    child.on("error", (err) => {
+      spawnError = err;
+      exited = true;
+      pidSeen();
+      exitSeen();
+    });
+    child.on("close", (code) => {
+      exitCode = code ?? -1;
+      exited = true;
+      pidSeen();
+      exitSeen();
+    });
+
+    const stopEarly = async () => {
+      if (exited || signal.aborted) return;
+      stoppedEarly = true;
+      stoppedAt ??= Date.now();
+      await settlesWithin(pidRead, PID_WAIT_MS);
+      if (pid && !exited && !signal.aborted) {
+        await adb(["shell", "kill", "-INT", pid], ADB_TIMEOUT_MS, signal).catch(() => undefined);
+      }
+      if (!exited && !(await settlesWithin(exit, FLUSH_WAIT_MS))) {
+        child.kill("SIGTERM");
+        if (!exited && !(await settlesWithin(exit, KILL_WAIT_MS))) child.kill("SIGKILL");
+      }
+    };
+
+    let stopping: Promise<void> | undefined;
+    const onStop = () => {
+      stopping ??= stopEarly();
+    };
+    if (stopSignal) {
+      if (stopSignal.aborted) onStop();
+      else stopSignal.addEventListener("abort", onStop, { once: true });
+    }
+    try {
+      await exit;
+      if (stopping) await stopping;
+    } finally {
+      stopSignal?.removeEventListener("abort", onStop);
+    }
+
+    if (signal.aborted) throw new MediaStreamError("the clip was cancelled");
+    if (timeout.aborted) throw new Error("screenrecord timed out");
+    if (spawnError !== undefined) throw spawnError;
+    if (!stoppedEarly && exitCode !== 0) {
+      throw new Error(`screenrecord exited ${exitCode}: ${lastLine(stderr)}`);
+    }
+
     const mp4Path = join(dir, "clip.mp4");
     const maxBytes = Math.min(CLIP_MAX_BYTES, Math.ceil((SCREENRECORD_BIT_RATE / 8) * limit * 2) + 16 * 1024 * 1024);
     const pulled = await boundedStreamPull({
@@ -405,7 +514,11 @@ async function screenrecordClip(options: LocalVideoClipOptions, serial: string, 
     if (pulled.overflowed) throw new Error(`the pulled clip exceeded ${maxBytes} bytes`);
     if (pulled.validationFailed) throw new Error("the pulled clip is not a playable MP4");
     if (!pulled.ok) throw new Error(`adb exec-out failed: ${lastLine(pulled.stderr ?? "") || `exit ${pulled.code ?? -1}`}`);
-    return { mp4Path, hasAudio: false };
+    return {
+      mp4Path,
+      hasAudio: false,
+      ...(stoppedEarly ? { videoSeconds: Math.min(seconds, Math.max(0.1, ((stoppedAt ?? Date.now()) - startedAt) / 1000)) } : {}),
+    };
   } finally {
     const cleanup = await adb(["shell", "rm", "-f", remotePath], ADB_TIMEOUT_MS).catch((err: unknown) => ({ code: -1, stderr: message(err) }));
     if (cleanup.code !== 0) console.warn(`[clip] could not remove ${remotePath} from the device: ${lastLine(cleanup.stderr) || `exit ${cleanup.code}`}`);
@@ -423,12 +536,17 @@ async function frameClip(
   dir: string,
   ffmpegPath: string,
   signal: AbortSignal,
+  stopSignal?: AbortSignal,
 ): Promise<Recorded> {
+  if (signal.aborted) throw new MediaStreamError("the clip was cancelled");
   const shots: Array<{ file: string; at: number }> = [];
-  const until = Date.now() + seconds * 1000;
-  while (Date.now() < until && !signal.aborted) {
+  const startedAt = Date.now();
+  const until = startedAt + seconds * 1000;
+  const pollSignal = stopSignal ? AbortSignal.any([signal, stopSignal]) : signal;
+  let stoppedEarly = false;
+  while (Date.now() < until && !signal.aborted && !stopSignal?.aborted) {
     const began = Date.now();
-    const outcome = await driver.streamFrame({ maxAgeMs: 1000 }, signal).catch(() => undefined);
+    const outcome = await driver.streamFrame({ maxAgeMs: 1000 }, pollSignal).catch(() => undefined);
     if (outcome?.answered) {
       const { data, mimeType, takenAtMs } = outcome.reply;
       const at = takenAtMs !== undefined && Number.isFinite(takenAtMs) ? takenAtMs : Date.now();
@@ -438,16 +556,45 @@ async function frameClip(
         shots.push({ file, at });
       }
     }
+    if (stopSignal?.aborted) {
+      stoppedEarly = true;
+      break;
+    }
     const wait = FRAME_POLL_MS - (Date.now() - began);
-    if (wait > 0) await delay(Math.min(wait, Math.max(0, until - Date.now())), undefined, { signal }).catch(() => undefined);
+    if (wait > 0) await delay(Math.min(wait, Math.max(0, until - Date.now())), undefined, { signal: pollSignal }).catch(() => undefined);
   }
   if (signal.aborted) throw new MediaStreamError("the clip was cancelled");
+  if (stopSignal?.aborted) stoppedEarly = true;
+  if (shots.length === 0) {
+    const outcome = await driver.streamFrame({ maxAgeMs: 1000 }, signal).catch(() => undefined);
+    if (signal.aborted) throw new MediaStreamError("the clip was cancelled");
+    if (outcome?.answered) {
+      const { data, mimeType, takenAtMs } = outcome.reply;
+      const at = takenAtMs !== undefined && Number.isFinite(takenAtMs) ? takenAtMs : Date.now();
+      const file = `shot-${String(shots.length + 1).padStart(5, "0")}.${frameExtension(mimeType)}`;
+      await pinnedFileConfinement.writeOwnerFile(join(dir, file), data);
+      shots.push({ file, at });
+    }
+  }
   const last = shots.at(-1);
   if (!last) throw new MediaStreamError("no screenshots were captured");
-  const endAt = Math.max(until, last.at + FRAME_POLL_MS);
-  const duration = (from: number, to: number) => Math.max(0.05, Math.min(seconds, (to - from) / 1000)).toFixed(3);
+  const stoppedAt = Date.now();
+  const elapsedMs = Math.max(0, stoppedAt - startedAt);
+  const rawSpanMs = Math.max(0, last.at - shots[0]!.at);
+  const targetTotalMs = stoppedEarly ? Math.min(seconds * 1000, Math.max(elapsedMs, rawSpanMs)) : seconds * 1000;
+  const tailMs = Math.max(
+    50,
+    stoppedEarly ? Math.min(FRAME_POLL_MS, Math.max(100, targetTotalMs - rawSpanMs)) : Math.max(FRAME_POLL_MS, targetTotalMs - rawSpanMs),
+  );
+  const endAt = last.at + tailMs;
+  const segmentSeconds = (from: number, to: number) => Math.max(0.05, Math.min(seconds, (to - from) / 1000));
   const lines = ["ffconcat version 1.0"];
-  shots.forEach((shot, i) => lines.push(`file '${shot.file}'`, `duration ${duration(shot.at, shots[i + 1]?.at ?? endAt)}`));
+  let totalSeconds = 0;
+  shots.forEach((shot, i) => {
+    const dur = segmentSeconds(shot.at, shots[i + 1]?.at ?? endAt);
+    totalSeconds += dur;
+    lines.push(`file '${shot.file}'`, `duration ${dur.toFixed(3)}`);
+  });
   lines.push(`file '${last.file}'`);
   const listPath = join(dir, "shots.ffconcat");
   await pinnedFileConfinement.writeOwnerFile(listPath, `${lines.join("\n")}\n`);
@@ -457,7 +604,8 @@ async function frameClip(
     "-movflags", "+faststart", "-f", "mp4", mp4Path,
   ], signal);
   if ((await playableMp4Size(mp4Path)) === undefined) throw new MediaStreamError("ffmpeg wrote no playable MP4");
-  return { mp4Path, hasAudio: false, videoSeconds: (last.at - shots[0].at) / 1000 };
+  const videoSeconds = Math.min(seconds, Math.max(0.1, Math.round(totalSeconds * 1000) / 1000));
+  return { mp4Path, hasAudio: false, videoSeconds };
 }
 
 async function extractFrames(
@@ -468,8 +616,8 @@ async function extractFrames(
   ffmpegPath: string,
   signal: AbortSignal,
 ): Promise<LocalClipFrame[]> {
-  const limit = Math.max(0, Math.min(seconds, recorded.videoSeconds ?? seconds));
-  const times = [...new Set(Array.from({ length: count }, (_, i) => Math.floor(Math.min(limit, (seconds * (i + 0.5)) / count) * 1000) / 1000))];
+  const span = Math.max(0, Math.min(seconds, recorded.videoSeconds ?? seconds));
+  const times = [...new Set(Array.from({ length: count }, (_, i) => Math.floor(((span * (i + 0.5)) / count) * 1000) / 1000))];
   const frames: LocalClipFrame[] = [];
   let failure: unknown;
   const grab = async (at: number | undefined, index: number) => {
@@ -547,10 +695,15 @@ export class LocalVideoClipCapture {
     return "frame_capture";
   }
 
-  /** Records `seconds` (clamped to 1..60) of the screen from now. */
-  async capture(seconds: number, signal: AbortSignal = new AbortController().signal): Promise<LocalVideoClip> {
+  /** Records up to `seconds` (clamped to 1..60) of the screen from now, stopping early when `options.stopSignal` aborts. */
+  async capture(
+    seconds: number,
+    signal: AbortSignal = new AbortController().signal,
+    options?: LocalVideoClipCaptureOptions,
+  ): Promise<LocalVideoClip> {
     const method = await this.start(signal);
     const length = clipSeconds(seconds);
+    const stopSignal = options?.stopSignal;
     const ffmpegPath = this.options.ffmpegPath ?? "ffmpeg";
     const dir = join(this.sessionDir, `clip-${randomUUID()}`);
     await pinnedFileConfinement.ownerDir(dir, this.options.artifactDir);
@@ -559,19 +712,23 @@ export class LocalVideoClipCapture {
       let used = method;
       let recorded: Recorded;
       try {
-        recorded = method === "adb_screenrecord" && this.options.serial ? await screenrecordClip(this.options, this.options.serial, length, dir, signal)
-          : this.stream ? await this.stream.record(length, dir, signal)
-          : await frameClip(this.options.driver, length, dir, ffmpegPath, signal);
+        recorded = method === "adb_screenrecord" && this.options.serial
+          ? await screenrecordClip(this.options, this.options.serial, length, dir, signal, stopSignal)
+          : this.stream ? await this.stream.record(length, dir, signal, stopSignal)
+          : await frameClip(this.options.driver, length, dir, ffmpegPath, signal, stopSignal);
       } catch (err) {
         if (signal.aborted || method === "frame_capture") throw err;
         warnings.push(`${method}: ${message(err)}; this clip was taken from screenshots`);
         used = "frame_capture";
-        recorded = await frameClip(this.options.driver, length, dir, ffmpegPath, signal);
+        recorded = await frameClip(this.options.driver, length, dir, ffmpegPath, signal, stopSignal);
       }
       if (recorded.warning) warnings.push(recorded.warning);
       const mp4 = await readOwned(recorded.mp4Path, CLIP_MAX_BYTES);
       if (!mp4) throw new MediaStreamError("the clip is empty");
-      const frames = await extractFrames(recorded, dir, length, this.framesPerClip, ffmpegPath, signal);
+      const actualSeconds = recorded.videoSeconds !== undefined && Number.isFinite(recorded.videoSeconds) && recorded.videoSeconds > 0
+        ? Math.min(length, Math.round(recorded.videoSeconds * 1000) / 1000)
+        : length;
+      const frames = await extractFrames(recorded, dir, actualSeconds, this.framesPerClip, ffmpegPath, signal);
       let audioFile: LocalClipAudio | undefined;
       if (recorded.hasAudio) {
         audioFile = await extractAudio(recorded.mp4Path, dir, ffmpegPath, signal).catch((err: unknown) => {
@@ -582,7 +739,7 @@ export class LocalVideoClipCapture {
       }
       return {
         method: used,
-        seconds: length,
+        seconds: actualSeconds,
         mp4,
         hasAudio: recorded.hasAudio,
         ...(audioFile ? { audioFile } : {}),

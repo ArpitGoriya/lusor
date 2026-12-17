@@ -1,0 +1,22 @@
+{
+  "name": "lusor",
+  "description": "AI agents and app data on your own iPhone or Android through Lusor.",
+  "owner": {
+    "name": "Lusor",
+    "email": "hello@lusor.ai"
+  },
+  "plugins": [
+    {
+      "name": "lusor",
+      "source": "./plugins/lusor",
+      "version": "1.3.0",
+      "description": "Control your own iPhone or Android and read real mobile app data in Claude. Connects to Lusor's hosted MCP server with 19 lusor_* tools, slash commands (/setup, /agent, /scrape, /map, /crawl, /interact), and workflow skills.",
+      "skills": [
+        "./skills/lusor",
+        "./skills/phone-app-data",
+        "./skills/phone-tasks",
+        "./skills/phone-setup"
+      ]
+    }
+  ]
+}

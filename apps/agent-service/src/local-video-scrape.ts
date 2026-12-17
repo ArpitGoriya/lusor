@@ -6,6 +6,7 @@ import { pinnedFileConfinement } from "@lusor/local/file-confinement";
 import { localSessionDir, LocalStepRecorder } from "@lusor/local/local-recorder";
 import { LocalVideoClipCapture, type LocalClipAudio, type LocalClipFrame, type LocalVideoClipOptions } from "@lusor/local/local-video-clip";
 import { createGuardedPhoneDriver } from "./device-driver-factory.js";
+import { watchLocalVideoLoop, type LocalAudioFeaturesProvider, type LocalFrameDecoder } from "./local-video-loop.js";
 import type { GuardedPhoneDriver } from "./screen-guard.js";
 import {
   isVideoFormat, launchRefused, parseAddress, resolveAppId, ScrapeAddressError, type ScrapeAddress, type ScrapeDocument, type ScrapeSpec, type ScrapeVideo,
@@ -294,6 +295,10 @@ export interface LocalVideoScrapeOptions {
   wdaUrl?: string;
   /** Ports, tool paths and other clip-capture settings. */
   clip?: Omit<Partial<LocalVideoClipOptions>, "platform" | "sessionId" | "artifactDir" | "driver" | "serial" | "wdaUrl">;
+  /** Optional live audio-feature provider for audio-confirmed loop detection. */
+  audioFeatures?: LocalAudioFeaturesProvider;
+  /** Optional loop-watcher tuning. */
+  loop?: { pollIntervalMs?: number; decodeFrame?: LocalFrameDecoder };
   /** Keeps each clip as `video-clips/video-NN.mp4` and writes `steps.json` in the session directory. */
   record?: boolean;
   signal?: AbortSignal;
@@ -427,9 +432,9 @@ function listed(indexes: readonly number[]): string {
 
 /**
  * Watches videos on one local phone. A scrape and a crawl open the address's app; a turn watches the screen the phone shows.
- * Each video is one clip of `maxSecondsPerVideo` seconds: its still frames go to the user's vision model, its sound to the
- * user's transcriber, and the frames are saved under `<artifactDir>/sessions/<session id>/video-frames/`, or for a turn under
- * `<artifactDir>/sessions/<session id>/video-turns/<turn>/video-frames/` so a later turn keeps them. A crawl swipes up to
+ * Each video records until one loop completes or up to `maxSecondsPerVideo` seconds: its still frames go to the user's
+ * vision model, its sound to the user's transcriber, and the frames are saved under `<artifactDir>/sessions/<session id>/video-frames/`,
+ * or for a turn under `<artifactDir>/sessions/<session id>/video-turns/<turn>/video-frames/` so a later turn keeps them. A crawl swipes up to
  * the next video until it has watched `limit` of them, and a `stopWhen` match ends it before the next swipe. Every launch and
  * swipe goes through the phone's screen guards.
  */
@@ -523,13 +528,29 @@ export async function runLocalVideoScrape(options: LocalVideoScrapeOptions): Pro
         warnings.push(whole);
         mine.warnings.push(page);
       };
+      const loopStop = new AbortController();
+      const watcherDone = new AbortController();
+      const loopWatch = watchLocalVideoLoop({
+        streamFrame: (request, s) => guard.guardedScreenRead({ kind: "stream_frame", request, signal: s }),
+        appId: address?.app ?? appId,
+        stopController: loopStop,
+        signal: AbortSignal.any([signal, watcherDone.signal]),
+        audioFeatures: options.audioFeatures,
+        pollIntervalMs: options.loop?.pollIntervalMs,
+        decodeFrame: options.loop?.decodeFrame,
+      });
       let clip;
       try {
-        clip = await step("video_clip", { video: index + 1, seconds }, () => capture!.capture(seconds, signal));
+        clip = await step("video_clip", { video: index + 1, seconds }, () =>
+          capture!.capture(seconds, signal, { stopSignal: loopStop.signal }),
+        );
       } catch (err) {
         if (index === 0 || signal.aborted) throw err;
         warnings.push(`video ${index + 1} could not be captured, so the run stopped: ${errorText(err)}`);
         break;
+      } finally {
+        watcherDone.abort();
+        await loopWatch.catch(() => undefined);
       }
       if (clip.warning) note(`video ${index + 1}: ${clip.warning}`, clip.warning);
       const [readSettled, heardSettled] = await Promise.allSettled([

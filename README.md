@@ -234,6 +234,21 @@ Verified output from the full [`mobile-qa-checkout`](kits/mobile-qa-checkout) Ki
 
 ---
 
+## How Lusor compares
+
+| Framework | Agent harness & deterministic SDK | Playwright-style `page.*` & refs (Android + iOS) | App-data & video retrieval | Primary focus |
+| --- | --- | --- | --- | --- |
+| **Lusor** | Yes. Pi runtime (`ExtensionFactory` + `codemode` tool) and `@lusor/pi-phone-use`; deterministic `--code` / `--direct` and `@lusor/sdk` over the same `InteractEngine`. | Yes. `page.getByText`, `page.getByLabel`, `page.getByTestId`, `page.snapshot()`, and generational `{ ref, seq }` with `StaleRefError` across Android and iOS. | Yes. Local `scrape`, `crawl`, and `--formats video` (iPhone ReplayKit H.264 with app audio; Android video clips). `--cloud` (Lusor Cloud) adds `map` and hosted video-app `search()` on enabled workspaces. | Mobile app data and closed-loop agent automation |
+| **Callstack `agent-device`** | No. Device-driver CLI, MCP server, and Node client without an agent runtime or codemode; exports `.ad` and Maestro YAML replays. | Partial. Ships `@e2` accessibility refs and `--settle` diffs; uses a custom Node API (`client.apps.open`, `interactions.press`) rather than Playwright `page.*`. | No. No `scrape`, `crawl`, `map`, or video/audio retrieval. | Coding-agent QA, React Native debugging, and CI verification |
+| **Mobilerun (`droidrun/mobilerun`)** | Partial. Custom Python agent extensions (`@function` tools and `mobilerun-agents`), with raw-coordinate JSONL macro replay; no coding-agent runtime or live codemode REPL. | No. Custom Python calls (`phone.tap_text()`, `agent.do()`, `agent.expect()`); macros replay raw coordinates. | Partial. Supports prompt-based Pydantic `output=` extraction; no `scrape`, `crawl`, `map`, or video retrieval. | General mobile agent and cloud phone fleet |
+| **Mobile Next `mobile-mcp`** | No. Focused MCP server with a `/mobile-mirror` terminal pane; no agent runtime or deterministic SDK. | No. Coordinate clicks (`mobile_click_on_screen_at_coordinates`) and element refs without a Playwright `page.*` API. | No. Device control, logs, and crash reports only. | Minimal MCP bridge for real and simulated phones |
+| **Midscene.js** | No. Vision-driven E2E test runner in YAML and JavaScript; skips accessibility trees and selectors by design. | No on mobile. Wraps Playwright on web; uses screenshot `act`, `tap`, and `query` on Android and iOS. | Partial. `query()` reads one visible screen; no `scrape`, `crawl`, `map`, or video retrieval. | Vision-driven E2E UI testing |
+| **Minitap `mobile-use`** | No. Python LangGraph agent loop with Docker-based local setup; no deterministic SDK. | No. Natural-language CLI prompt interface. | Partial. Prompt-based `--output-description` JSON output; no `scrape`, `crawl`, `map`, or video retrieval. | Natural-language mobile task agent |
+
+Use `agent-device` or Midscene.js when you mainly want QA and E2E testing for apps you own, or `mobile-mcp` when you want a minimal MCP device bridge; use Lusor when you want a closed-loop Pi agent, deterministic `page.*` scripts with generational refs, and app-data retrieval in one stack.
+
+---
+
 ## Lusor Cloud capabilities
 
 Lusor Cloud ([app.lusor.ai](https://app.lusor.ai)) runs hosted Android and iPhone fleets, paired personal phones, and the full Lusor API.

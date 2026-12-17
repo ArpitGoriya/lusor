@@ -1,0 +1,18 @@
+{
+  "name": "lusor",
+  "owner": {
+    "name": "Lusor",
+    "email": "hello@lusor.ai"
+  },
+  "metadata": {
+    "description": "Lusor plugins: AI agents and app data on real phones.",
+    "version": "1.3.0"
+  },
+  "plugins": [
+    {
+      "name": "lusor",
+      "source": "./plugins/lusor",
+      "description": "AI agents and app data (scrape, search, map, crawl, interact) on your own iPhone or Android."
+    }
+  ]
+}

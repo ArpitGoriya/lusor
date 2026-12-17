@@ -1,0 +1,17 @@
+{
+  "name": "lusor",
+  "description": "Lusor plugins: AI agents and app data on real phones.",
+  "owner": {
+    "name": "Lusor",
+    "email": "hello@lusor.ai"
+  },
+  "plugins": [
+    {
+      "name": "lusor",
+      "description": "AI agents and app data (scrape, search, map, crawl, interact) on your own iPhone or Android.",
+      "source": "./plugins/lusor",
+      "category": "automation",
+      "homepage": "https://docs.lusor.ai/connect"
+    }
+  ]
+}
