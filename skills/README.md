@@ -28,6 +28,14 @@ this folder together with Lusor's MCP skills:
 npx skills add lusor-ai/skills
 ```
 
+Or add Lusor's [skillshare](https://github.com/runkids/skillshare) hub to
+browse and install the core skill and Kits:
+
+```bash
+skillshare hub add https://raw.githubusercontent.com/lusor-ai/lusor/main/skillshare-hub.json --label lusor
+skillshare search --hub lusor
+```
+
 This folder stays the source: open changes to app skills here, not in the
 catalog.
 
