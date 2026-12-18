@@ -180,6 +180,40 @@ npx lusor-ai scrape app://settings/general/about --cloud --watch
 - `--watch` on `run`, `scrape`, `crawl` and `interact` opens or reuses a Rex phone pane without stealing focus.
 - Inside Rex, `run`, `scrape`, `crawl` and `interact` report tab status with OSC 7501 without affecting JSON stdout.
 
+## Diagnostics and AI client setup
+
+Run `lusor doctor` to inspect your local setup, cloud key, and MCP configuration in one command:
+
+```bash
+npx lusor-ai doctor
+npx lusor-ai doctor --cloud
+npx lusor-ai doctor --wda-url http://127.0.0.1:8100 --model openai/gpt-4o-mini
+```
+
+`doctor` prints a JSON report with `ready` flags (`local`, `cloud`, `mcp`, `mcpConfigured`) and per-check fix hints covering:
+
+- Node or Bun runtime version
+- Android `adb` availability and connected devices (Wi-Fi, USB, or Android Emulators)
+- iPhone WebDriverAgent reachability and `iproxy` availability
+- `ffmpeg` availability for `--formats video` and iPhone `--record`
+- Model provider API key presence for the configured model (and local video reader and transcriber keys) without printing key values
+- Read-only Lusor Cloud `LUSOR_API_KEY` check against `GET /v1/devices`
+- Lusor MCP server reachability and configured AI clients
+
+Run `lusor init` to configure Lusor's remote MCP server (`https://mcp.lusor.ai/mcp`) in Claude Code, Cursor, Codex, and Pi:
+
+```bash
+npx lusor-ai init
+npx lusor-ai init --all
+npx lusor-ai init --client claude-code,cursor --scope project
+npx lusor-ai init --all --auth api-key --dry-run
+```
+
+- Without `--all` or `--client`, `init` detects installed clients from `PATH` and your home directory.
+- `--auth oauth` (the default) configures browser sign-in with no keys on disk. `--auth api-key` writes environment variable references for `LUSOR_API_KEY` (`${LUSOR_API_KEY}` for Claude Code and Pi, `${env:LUSOR_API_KEY}` for Cursor, `bearer_token_env_var = "LUSOR_API_KEY"` for Codex) and never writes raw secrets to files.
+- `--scope user` (the default) updates `~/.claude.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`, and `~/.pi/agent/mcp.json`. `--scope project` updates `.mcp.json`, `.cursor/mcp.json`, `.codex/config.toml`, and `.pi/mcp.json` in the current directory.
+- `init` preserves existing entries, unrelated per-server settings, and TOML comments, skips rewriting unchanged files, and refuses to overwrite malformed JSON or TOML or symbolic links. For native Pi tools alongside MCP, run `pi install npm:@lusor/pi-phone-use`.
+
 ## Commands
 
 | Command | On your own phone | With `--cloud` |
@@ -192,6 +226,8 @@ npx lusor-ai scrape app://settings/general/about --cloud --watch
 | `lusor map <address>` | Not available | Lists the app's known screens (`--search`, `--limit`) |
 | `lusor search "<query>"` | Not available | Watches the videos a video app's search finds (`--app`, `--limit`) |
 | `lusor browser` | Forwards a local port to Chrome on an Android phone until Ctrl-C | Prints the phone's Chrome DevTools address (`--device`) |
+| `lusor doctor` | Checks runtime, `adb`, WebDriverAgent, `iproxy`, `ffmpeg`, model keys, Cloud auth, and MCP clients | Requires Cloud API readiness (`LUSOR_API_KEY`) for exit code 0 |
+| `lusor init` | Configures Lusor MCP in Claude Code, Cursor, Codex, and Pi (`--all`, `--client`, `--auth`, `--scope`, `--dry-run`) | Same command |
 | `lusor rex <subcommand>` | Delegates to `rexphone` on macOS for live phone panes in Superlogical Rex | Delegates to `rexphone` on macOS for Lusor Cloud live view panes |
 
 An address is `app://<app>/<path>`. The host is the app's name, and the path is each screen's name in lowercase with dashes, such as `app://settings/general/about`.

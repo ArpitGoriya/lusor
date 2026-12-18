@@ -14,7 +14,7 @@ Sign in and reach checkout in a shopping app using Lusor Vault secrets (`secrets
 
 - **Capabilities:** `read`, `act`, `transact`
 - **Secret isolation:** Passes workspace Vault references in `phone.sessions.create({ secrets })`. Values are typed directly onto the phone and never sent in prompts or exposed to the model.
-- **Pause gate:** Mandatory human approval before tapping Place your order. The runner reads the `hitl_requested` event from `session.events()`, verifies the reported order total against `MAX_TOTAL_USD`, displays the exact item, subtotal, tax, and total, and submits an order approval through `session.answer()` only after the human types `approve`.
+- **Pause gate:** Mandatory human approval before tapping Place your order. The runner reads the `hitl_requested` event from `session.events()`, requires a raw JSON `checkout_approval` object in USD (`type`, `currency`, `item`, `itemPriceUsd`, `taxUsd`, `totalUsd`) with no surrounding prose or extra keys, verifies `totalUsd` against `MAX_TOTAL_USD`, displays the verified item, price, tax, and total, and submits an order approval through `session.answer()` only after the human types `approve`.
 
 ## Inputs
 
@@ -53,4 +53,4 @@ The runner validates and prints JSON matching [`output.schema.json`](output.sche
 
 - Never place an order without pausing in `awaiting_human`, verifying the final item, tax, and order total against `MAX_TOTAL_USD`, and receiving an explicit `approve` answer.
 - Never paste raw passwords, card numbers, or 2FA codes into prompts, logs, or source files. Always reference saved workspace Vault items via `secrets`.
-- If the checkout total is missing, cannot be verified, or exceeds `MAX_TOTAL_USD`, the runner automatically declines the approval gate and cancels checkout.
+- If the checkout prompt is not a valid raw JSON `checkout_approval` object in USD, has missing or unexpected keys, or exceeds `MAX_TOTAL_USD`, the runner automatically declines the approval gate and cancels checkout.

@@ -1,16 +1,20 @@
 # Changelog
 
-## Unreleased
+## [0.3.2]
+
+Updated the package preview banner image and pinned the versioned banner URL in README and package metadata.
+
+## [0.3.1]
+
+Updated the package preview banner image.
+
+## [0.3.0]
 
 Local mode. `lusor_devices`, `lusor_interact`, `lusor_scrape`, `lusor_crawl` and `lusor_agent` take `mode: "local"` and `wda_url` to drive a phone attached to your computer through the `lusor` CLI: an Android phone or emulator over `adb`, or an iPhone or iOS Simulator through the Lusor WebDriverAgent runner. A local call needs no Lusor account, `direct` and `code` turns need no model key, and local screenshots are attached as images. When `mode` is left out, a call runs locally if it names `wda_url`, a `local-` id or a device address, or if `LUSOR_API_KEY` is not set. `lusor_map`, `lusor_search` and `lusor_account` stay on Lusor Cloud.
 
 Structured results. Every tool declares an output schema and returns a matching object, so a Pi `codemode` script reads fields directly: `(await tools.lusor_scrape({ url, schema })).json.model`. The model still gets the same text and images.
 
 `lusor_devices` `occupancy` names where the running task came from. It showed `[object Object]` before.
-
-## [0.3.1]
-
-Updated the package preview banner image.
 
 ## [0.2.2]
 

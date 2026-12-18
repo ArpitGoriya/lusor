@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.2]
+
+- `lusor init` now strips pre-existing `Authorization` headers from Codex `[mcp_servers.lusor.http_headers]` and `[mcp_servers.lusor.env_http_headers]` subtables while keeping unrelated headers and TOML comments, and refuses non-patchable inline or dotted header forms instead of carrying static credentials across auth modes or MCP origins.
+
+## [0.2.1]
+
+- `lusor doctor` now refuses non-loopback plaintext `http://` values for `LUSOR_API_URL` and `LUSOR_MCP_URL` before sending requests, and `lusor init` refuses non-loopback `http://` `LUSOR_MCP_URL` values with exit code 2.
+- `lusor doctor` now matches AI client MCP entries against the exact target Lusor MCP endpoint, reports `ready.mcpConfigured` alongside `ready.mcp`, and marks OAuth-only configs as `warn` until sign-in completes in the client.
+- `lusor doctor` validates Codex token environment variable references without echoing untrusted config values, and `lusor init` omits parser excerpts when reporting malformed JSON or TOML configs.
+- `lusor init` now preserves unrelated per-server settings, custom JSON headers, and TOML comments when updating existing Lusor entries, refuses non-patchable inline or dotted TOML forms, and refuses to replace symbolic links.
+
+## [0.2.0]
+
+- Added `lusor doctor` to inspect local runtime, Android `adb` devices (Wi-Fi, USB, and emulators), iPhone WebDriverAgent and `iproxy`, `ffmpeg`, model provider keys, Lusor Cloud `LUSOR_API_KEY` auth, and MCP client configuration in one JSON report with fix hints and readiness exit codes.
+- Added `lusor init` to configure Lusor's remote MCP server in Claude Code, Cursor, Codex, and Pi with auto-detection, `--all`, `--client`, `--auth oauth|api-key`, `--scope user|project`, and `--dry-run`. Existing config entries and TOML comments are preserved, unchanged files are skipped, and raw API keys are never written to disk.
+
 ## [0.1.0]
 
 First release of `lusor-ai` (installs the `lusor` and `lusor-ai` commands).

@@ -36,6 +36,8 @@ Usage:
   lusor map <app://address> --cloud [--device <id>] [--search <words>] [--limit <n>]
   lusor search "<query>" --cloud --app <tiktok|instagram|youtube> [--device <id>] [--limit <n>]
   lusor browser [--device <id>] [--cloud]
+  lusor doctor [--wda-url <url>] [--model <provider/model>] [--cloud]
+  lusor init [--all] [--client <list>] [--auth <oauth|api-key>] [--scope <user|project>] [--dry-run]
   lusor rex <setup|devices|open|ls|focus|close|screenshot|doctor|skill> [args...]
 
 Without --cloud, a command runs on this computer with your own model key. It drives an Android phone
@@ -94,6 +96,11 @@ rex delegates to rexphone on macOS to open and control live phone panes in Super
 (Android over Wi-Fi, USB, or Emulator; iPhone over isolated-tunnel WDA, USB iproxy, or Simulator;
 and Lusor Cloud live views). Passing --watch to run, scrape, crawl or interact opens or reuses
 a Rex phone pane while the command runs, and commands inside Rex report tab status via OSC 7501.
+
+doctor checks local runtime, Android adb devices, iPhone WebDriverAgent and iproxy, ffmpeg, model
+provider keys, Lusor Cloud API authentication, and MCP client configuration. init configures Lusor
+MCP in Claude Code, Cursor, Codex, and Pi (auto-detected by default, or selected with --all or
+--client; use --auth oauth for browser sign-in or --auth api-key for LUSOR_API_KEY env references).
 
 Every command prints JSON. A failure's "error" reads "<code>: <detail>".
 Exit codes: 0 completed, 1 the run failed, 2 the request was refused before anything ran.
@@ -706,6 +713,14 @@ async function main(argv: string[]): Promise<number> {
   let activeStatusCommand: string | undefined;
   try {
     if (argv[0] === "rex") return await runRexCommand(argv.slice(1));
+    if (argv[0] === "doctor") {
+      const { runDoctorCommand } = await import("./doctor.js");
+      return await runDoctorCommand(argv.slice(1));
+    }
+    if (argv[0] === "init") {
+      const { runInitCommand } = await import("./init.js");
+      return await runInitCommand(argv.slice(1));
+    }
     const { values, positionals, tokens } = parseArgs({ args: argv, options: FLAGS, allowPositionals: true, strict: false, tokens: true });
     if (values.version === true) {
       process.stdout.write(`${version}\n`);
@@ -722,6 +737,16 @@ async function main(argv: string[]): Promise<number> {
     }
     const [command, ...rest] = positionals;
     if (!command) throw new Refusal("bad_request", "name a command; run lusor --help");
+    if (command === "doctor" || command === "init") {
+      const index = argv.indexOf(command);
+      const subArgv = index >= 0 ? [...argv.slice(0, index), ...argv.slice(index + 1)] : argv;
+      if (command === "doctor") {
+        const { runDoctorCommand } = await import("./doctor.js");
+        return await runDoctorCommand(subArgv);
+      }
+      const { runInitCommand } = await import("./init.js");
+      return await runInitCommand(subArgv);
+    }
     if (!cloud && command !== "browser") {
       const watchTokens = tokens.flatMap((token) => (token.kind === "option" && token.name === "watch" ? [token] : []));
       for (const token of watchTokens) {
