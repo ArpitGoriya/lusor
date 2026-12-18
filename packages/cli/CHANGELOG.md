@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.3]
+
+- Local Android `adb` runs now read the device's real lock and screen-on state from `dumpsys window`, so unlocked local Android phones and emulators are no longer refused as locked during `lusor scrape`, `lusor crawl`, `lusor interact`, and `lusor run`.
+
 ## [0.2.2]
 
 - `lusor init` now strips pre-existing `Authorization` headers from Codex `[mcp_servers.lusor.http_headers]` and `[mcp_servers.lusor.env_http_headers]` subtables while keeping unrelated headers and TOML comments, and refuses non-patchable inline or dotted header forms instead of carrying static credentials across auth modes or MCP origins.

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readClipboard, writeClipboard } from "../src/clipboard.js";
 import type { ClipboardOutcome, OpenIntentOutcome, OpenIntentRequest } from "../src/device-driver.js";
-import { AdbDriver } from "../src/drivers/adb.js";
+import { AdbDriver, parseAndroidWindowLockState } from "../src/drivers/adb.js";
 import { parseUiautomatorXml, uiautomatorRotation } from "../src/drivers/uiautomator.js";
 
 const dir = mkdtempSync(join(tmpdir(), "lusor-adb-"));
@@ -153,5 +153,148 @@ describe("parseUiautomatorXml", () => {
   test("reads the rotation", () => {
     expect(uiautomatorRotation(XML)).toBe(1);
     expect(uiautomatorRotation("<hierarchy>")).toBe(0);
+  });
+});
+
+const ANDROID_15_POLICY_UNLOCKED = `WINDOW MANAGER POLICY STATE (dumpsys window policy)
+    mSafeMode=false mSystemReady=true mSystemBooted=true
+    mAwake=true
+    mScreenOnEarly=true mScreenOnFully=true
+    mKeyguardDrawComplete=true mWindowManagerDrawComplete=true
+    mShowingDream=false mDreamingLockscreen=false
+    isKeyguardShowing=false
+    KeyguardServiceDelegate
+      showing=false
+      inputRestricted=false
+      occluded=false
+      secure=false
+      dreaming=false
+      screenState=SCREEN_STATE_ON
+      interactiveState=INTERACTIVE_STATE_AWAKE
+`;
+
+describe("parseAndroidWindowLockState", () => {
+  test("returns unlocked for Android 15 unlocked dumpsys window policy output", () => {
+    expect(parseAndroidWindowLockState(ANDROID_15_POLICY_UNLOCKED)).toBe("unlocked");
+  });
+
+  test("returns locked when keyguard, lockscreen, dreaming, or screen-off flags are set", () => {
+    expect(
+      parseAndroidWindowLockState(`mAwake=true\nmScreenOnFully=true\nmDreamingLockscreen=false\nisKeyguardShowing=true`),
+    ).toBe("locked");
+    expect(
+      parseAndroidWindowLockState(`mAwake=true\nmScreenOnFully=true\nmDreamingLockscreen=true\nisKeyguardShowing=false`),
+    ).toBe("locked");
+    expect(
+      parseAndroidWindowLockState(`mAwake=false\nmScreenOnFully=false\nmDreamingLockscreen=false\nisKeyguardShowing=false`),
+    ).toBe("locked");
+    expect(
+      parseAndroidWindowLockState(`mAwake=true\nmScreenOnFully=false\nisKeyguardShowing=false`),
+    ).toBe("locked");
+    expect(
+      parseAndroidWindowLockState(`mInteractive=false\nisKeyguardShowing=false`),
+    ).toBe("locked");
+    expect(
+      parseAndroidWindowLockState(`mShowingLockscreen=true\nmAwake=true`),
+    ).toBe("locked");
+  });
+
+  test("handles legacy mShowingLockscreen and mCurrentFocus fallback", () => {
+    expect(parseAndroidWindowLockState(`mShowingLockscreen=false\nmAwake=true`)).toBe("unlocked");
+    expect(
+      parseAndroidWindowLockState(`mShowingLockscreen=false\nmCurrentFocus=Window{a1b2c3 u0 com.android.settings/com.android.settings.Settings}`),
+    ).toBe("unlocked");
+    expect(
+      parseAndroidWindowLockState(`mShowingLockscreen=false\nmCurrentFocus=Window{a1b2c3 u0 StatusBar}`),
+    ).toBe("uncertain");
+    expect(parseAndroidWindowLockState(`mShowingLockscreen=false\nmCurrentFocus=null`)).toBe("uncertain");
+  });
+
+  test("scopes showing=true/false to KeyguardServiceDelegate", () => {
+    expect(
+      parseAndroidWindowLockState(`KeyguardServiceDelegate\n  showing=true\n  screenState=SCREEN_STATE_ON`),
+    ).toBe("locked");
+    expect(
+      parseAndroidWindowLockState(`KeyguardServiceDelegate\n  showing=false\n  screenState=SCREEN_STATE_ON\n  interactiveState=INTERACTIVE_STATE_AWAKE`),
+    ).toBe("unlocked");
+    expect(
+      parseAndroidWindowLockState(`InputMethod\n  showing=true\nmAwake=true\nmScreenOnFully=true\nisKeyguardShowing=false`),
+    ).toBe("unlocked");
+  });
+
+  test("returns uncertain for empty, garbage, or incomplete output", () => {
+    expect(parseAndroidWindowLockState("")).toBe("uncertain");
+    expect(parseAndroidWindowLockState("   \n\t  ")).toBe("uncertain");
+    expect(parseAndroidWindowLockState("error: device offline")).toBe("uncertain");
+    expect(parseAndroidWindowLockState("mAwake=true\nmScreenOnFully=true")).toBe("uncertain");
+    expect(parseAndroidWindowLockState("isKeyguardShowing=false")).toBe("uncertain");
+  });
+});
+
+describe("AdbDriver.deviceDetails", () => {
+  function makeStubAdb(name: string, scriptBody: string): { driver: AdbDriver; logPath: string } {
+    const bin = join(dir, name);
+    const logPath = `${bin}.log`;
+    writeFileSync(bin, `#!/bin/sh\necho "$*" >> "${logPath}"\n${scriptBody}\n`, { mode: 0o755 });
+    return { driver: new AdbDriver("emulator-5554", dir, bin), logPath };
+  }
+
+  test("returns unlocked details from dumpsys window policy in one adb call", async () => {
+    const { driver: stub, logPath } = makeStubAdb(
+      "adb-unlocked",
+      `cat <<'EOF'\n${ANDROID_15_POLICY_UNLOCKED}EOF`,
+    );
+    const details = await stub.deviceDetails();
+    expect(details).toEqual({
+      status: "connected",
+      locked: false,
+      screen_lock_state: "unlocked",
+      device_info: { platform: "android", slow_drag_ms: 800, screen_lock_events: true },
+    });
+    expect(readFileSync(logPath, "utf8").trimEnd().split("\n")).toEqual([
+      "-s emulator-5554 shell dumpsys window policy",
+    ]);
+  });
+
+  test("returns locked details when keyguard is showing", async () => {
+    const { driver: stub } = makeStubAdb(
+      "adb-locked",
+      `printf 'mAwake=true\\nmScreenOnFully=true\\nisKeyguardShowing=true\\n'`,
+    );
+    expect(await stub.deviceDetails()).toEqual({
+      status: "connected",
+      locked: true,
+      screen_lock_state: "locked",
+      device_info: { platform: "android", slow_drag_ms: 800, screen_lock_events: true },
+    });
+  });
+
+  test("falls back to full dumpsys window when policy output is uncertain", async () => {
+    const { driver: stub, logPath } = makeStubAdb(
+      "adb-fallback",
+      `if [ "$*" = "-s emulator-5554 shell dumpsys window policy" ]; then\n  printf ''\nelse\n  printf 'mShowingLockscreen=false\\nmCurrentFocus=Window{1 u0 com.android.settings/.Settings}\\n'\nfi`,
+    );
+    expect(await stub.deviceDetails()).toEqual({
+      status: "connected",
+      locked: false,
+      screen_lock_state: "unlocked",
+      device_info: { platform: "android", slow_drag_ms: 800, screen_lock_events: true },
+    });
+    expect(readFileSync(logPath, "utf8").trimEnd().split("\n")).toEqual([
+      "-s emulator-5554 shell dumpsys window policy",
+      "-s emulator-5554 shell dumpsys window",
+    ]);
+  });
+
+  test("preserves fail-closed details when adb fails or output is unparseable", async () => {
+    const { driver: failing } = makeStubAdb("adb-fail", "exit 1");
+    expect(await failing.deviceDetails()).toEqual({
+      device_info: { platform: "android", slow_drag_ms: 800 },
+    });
+
+    const { driver: empty } = makeStubAdb("adb-empty", "printf ''");
+    expect(await empty.deviceDetails()).toEqual({
+      device_info: { platform: "android", slow_drag_ms: 800 },
+    });
   });
 });

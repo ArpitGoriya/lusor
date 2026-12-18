@@ -1,4 +1,4 @@
-export { AdbDriver } from "./drivers/adb.js";
+export { AdbDriver, parseAndroidWindowLockState, type AndroidWindowLockState } from "./drivers/adb.js";
 export { WdaDriver, type WdaDriverOptions } from "./drivers/wda.js";
 export {
   connectMediaTcpStream,

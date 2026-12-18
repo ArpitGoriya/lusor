@@ -50,6 +50,104 @@ const LAUNCHABLE_APPS = new RegExp(
 );
 const UNSUPPORTED_SWIPE_PARAMS = ["catch_after_ms", "catch_hold_ms", "catch_back_px", "hold_end_ms"];
 const SLOW_DRAG_MS = 800;
+const DEVICE_DETAILS_TIMEOUT_MS = 2_500;
+const DEVICE_DETAILS_MAX_BYTES = 1024 * 1024;
+
+export type AndroidWindowLockState = "locked" | "unlocked" | "uncertain";
+
+interface BoolFlagPresence {
+  hasTrue: boolean;
+  hasFalse: boolean;
+}
+
+function extractBoolFlag(text: string, name: string): BoolFlagPresence {
+  let hasTrue = false;
+  let hasFalse = false;
+  const re = new RegExp(`\\b${name}=(true|false)\\b`, "g");
+  for (const match of text.matchAll(re)) {
+    if (match[1] === "true") hasTrue = true;
+    else if (match[1] === "false") hasFalse = true;
+  }
+  return { hasTrue, hasFalse };
+}
+
+function extractKeyguardDelegateShowing(text: string): BoolFlagPresence {
+  let hasTrue = false;
+  let hasFalse = false;
+  let delegateIndent: number | null = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (line.trim() === "") continue;
+    const indent = line.length - line.trimStart().length;
+    if (/^\s*KeyguardServiceDelegate\b/.test(line)) {
+      delegateIndent = indent;
+      const inline = /\bshowing=(true|false)\b/.exec(line);
+      if (inline?.[1] === "true") hasTrue = true;
+      else if (inline?.[1] === "false") hasFalse = true;
+      continue;
+    }
+    if (delegateIndent !== null) {
+      if (indent <= delegateIndent) {
+        delegateIndent = null;
+        continue;
+      }
+      const match = /\bshowing=(true|false)\b/.exec(line);
+      if (match?.[1] === "true") hasTrue = true;
+      else if (match?.[1] === "false") hasFalse = true;
+    }
+  }
+  return { hasTrue, hasFalse };
+}
+
+function hasNonKeyguardCurrentFocus(text: string): boolean {
+  const match = /\bmCurrentFocus=([^\r\n]+)/.exec(text);
+  if (!match) return false;
+  const value = match[1].trim();
+  if (value === "" || value === "null") return false;
+  return !/\b(?:Keyguard|StatusBar|NotificationShade|Bouncer|Lockscreen)\b/i.test(value);
+}
+
+export function parseAndroidWindowLockState(dumpsysWindowOutput: string): AndroidWindowLockState {
+  if (!dumpsysWindowOutput || dumpsysWindowOutput.trim() === "") return "uncertain";
+
+  const isKeyguardShowing = extractBoolFlag(dumpsysWindowOutput, "isKeyguardShowing");
+  const mShowingLockscreen = extractBoolFlag(dumpsysWindowOutput, "mShowingLockscreen");
+  const mDreamingLockscreen = extractBoolFlag(dumpsysWindowOutput, "mDreamingLockscreen");
+  const delegateShowing = extractKeyguardDelegateShowing(dumpsysWindowOutput);
+  const mAwake = extractBoolFlag(dumpsysWindowOutput, "mAwake");
+  const mScreenOnFully = extractBoolFlag(dumpsysWindowOutput, "mScreenOnFully");
+  const mInteractive = extractBoolFlag(dumpsysWindowOutput, "mInteractive");
+  const screenStateOff = /\bscreenState=SCREEN_STATE_OFF\b/.test(dumpsysWindowOutput);
+  const interactiveStateSleep = /\binteractiveState=INTERACTIVE_STATE_SLEEP\b/.test(dumpsysWindowOutput);
+
+  if (
+    isKeyguardShowing.hasTrue
+    || mShowingLockscreen.hasTrue
+    || mDreamingLockscreen.hasTrue
+    || delegateShowing.hasTrue
+    || mAwake.hasFalse
+    || mScreenOnFully.hasFalse
+    || mInteractive.hasFalse
+    || screenStateOff
+    || interactiveStateSleep
+  ) {
+    return "locked";
+  }
+
+  const keyguardExplicitlyFalse =
+    isKeyguardShowing.hasFalse || mShowingLockscreen.hasFalse || delegateShowing.hasFalse;
+  const awakeExplicitlyTrue =
+    mAwake.hasTrue
+    || mScreenOnFully.hasTrue
+    || mInteractive.hasTrue
+    || /\bscreenState=SCREEN_STATE_ON\b/.test(dumpsysWindowOutput)
+    || /\binteractiveState=INTERACTIVE_STATE_AWAKE\b/.test(dumpsysWindowOutput);
+
+  if (keyguardExplicitlyFalse && (awakeExplicitlyTrue || hasNonKeyguardCurrentFocus(dumpsysWindowOutput))) {
+    return "unlocked";
+  }
+
+  return "uncertain";
+}
 
 function encodeAdbChunk(text: string): string {
   let out = "";
@@ -419,7 +517,51 @@ export class AdbDriver implements DeviceDriver {
     }
   }
 
-  async deviceDetails(): Promise<DeviceDetails | null> {
+  private async readWindowLockState(signal?: AbortSignal): Promise<AndroidWindowLockState> {
+    try {
+      const policy = await this.adb(
+        ["shell", "dumpsys", "window", "policy"],
+        signal,
+        DEVICE_DETAILS_TIMEOUT_MS,
+        DEVICE_DETAILS_MAX_BYTES,
+      );
+      if (policy.code !== 0) return "uncertain";
+      if (!policy.overflowed) {
+        const parsed = parseAndroidWindowLockState(policy.stdout.toString("utf8"));
+        if (parsed !== "uncertain") return parsed;
+      }
+      const full = await this.adb(
+        ["shell", "dumpsys", "window"],
+        signal,
+        DEVICE_DETAILS_TIMEOUT_MS,
+        DEVICE_DETAILS_MAX_BYTES,
+      );
+      if (full.code !== 0 || full.overflowed) return "uncertain";
+      return parseAndroidWindowLockState(full.stdout.toString("utf8"));
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      return "uncertain";
+    }
+  }
+
+  async deviceDetails(signal?: AbortSignal): Promise<DeviceDetails | null> {
+    const lockState = await this.readWindowLockState(signal);
+    if (lockState === "unlocked") {
+      return {
+        status: "connected",
+        locked: false,
+        screen_lock_state: "unlocked",
+        device_info: { platform: "android", slow_drag_ms: SLOW_DRAG_MS, screen_lock_events: true },
+      };
+    }
+    if (lockState === "locked") {
+      return {
+        status: "connected",
+        locked: true,
+        screen_lock_state: "locked",
+        device_info: { platform: "android", slow_drag_ms: SLOW_DRAG_MS, screen_lock_events: true },
+      };
+    }
     return { device_info: { platform: "android", slow_drag_ms: SLOW_DRAG_MS } };
   }
 
