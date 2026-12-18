@@ -1,7 +1,11 @@
 ---
 title: "Claude"
-description: "Add Lusor to Claude as a custom connector."
+description: "Connect Claude and Claude Code to your real iPhone, Android, or cloud Lusor Phone through Lusor's remote MCP server."
 ---
+
+To let Claude control your real iPhone or Android phone, pair the phone with Lusor and add Lusor's remote MCP server at `https://mcp.lusor.ai/mcp`. Sign in with your Lusor account through a custom connector in Claude on the web, Desktop or mobile, or run the [Claude Code](#claude-code) command below.
+
+On iOS 27, pair your iPhone over Wi-Fi with the [Lusor iPhone app](/help/install-the-iphone-app) and no computer, or use the Mac path. On iOS 17 to 26, pair through the [Lusor Mac app](/help/connect-your-iphone) on an Apple silicon Mac with full Xcode and a USB cable for first setup, then Wi-Fi. On Android 12 or later, pair through [Lusor Launcher](/help/connect-your-android) with one-time sign-in code approval on a computer, or add a cloud [Lusor Phone](/help/lusor-phones).
 
 Custom connectors work on Claude's Free, Pro, Max, Team and Enterprise plans, on the web, Claude Desktop and the mobile apps. On the Free plan you can add one custom connector.
 
@@ -54,5 +58,5 @@ Then run `/mcp` in Claude Code, select `lusor` and choose **Authenticate** to si
 To connect without signing in, set **Authentication** to **No sign in** when you add the connector. Under **Request headers**, add `Authorization` with the value `Bearer lusor_...` (a key from your workspace's **API keys** page). Everyone who uses that connector then shares that key's workspace.
 
 <Note>
-Claude reaches Lusor from Anthropic's cloud, not from your computer, so this works the same in every Claude app. See [Connect an AI app](/connect) for what Lusor allows over MCP.
+Claude reaches Lusor from Anthropic's cloud, not from your computer, so this works the same in every Claude app. See [Connect an AI app](/connect#signing-in) for sign-in details and what Lusor allows over MCP, or [Authentication](/authentication) for workspace API keys.
 </Note>
