@@ -1,0 +1,139 @@
+---
+title: "LangChain"
+description: "Load Lusor's MCP tools into a LangChain or LangGraph agent in TypeScript or Python with MCPAdapter."
+---
+
+LangChain's `MCPAdapter` turns Lusor's remote MCP server (`https://mcp.lusor.ai/mcp`) into LangChain tools ready for `createAgent` / `create_agent` and custom LangGraph graphs.
+
+Server-side LangChain deployments authenticate with a workspace API key kept in `LUSOR_API_KEY` on your server (giving all 26 MCP tools). On a local workstation in Python, FastMCP also supports interactive browser OAuth (`auth="oauth"`, giving the 19 sign-in tools).
+
+## Prerequisites
+
+- **TypeScript:** Node.js 20.10 or later, `@langchain/mcp-adapters@^2.0.0`, `langchain`, `@langchain/core`, and `@langchain/langgraph`, plus your model provider's LangChain package and API key for agent calls.
+- **Python:** Python 3.11 or later and `langchain[mcp]>=1.4.0` (the beta `langchain.mcp` namespace built on FastMCP), plus your model provider's LangChain package and API key for agent calls.
+- **Lusor account and key:** Create a workspace API key in the [Lusor app](https://app.lusor.ai) under **API keys** and load it into `LUSOR_API_KEY` from a secret manager or an untracked server environment (keep keys out of shell history, repository config, and static headers). Pair a phone or add a Lusor Phone under **Phones**.
+
+## TypeScript
+
+Install the packages:
+
+```bash
+npm install langchain @langchain/mcp-adapters@^2.0.0 @langchain/core @langchain/langgraph
+```
+
+Load `LUSOR_API_KEY` in your server environment. For the optional `createAgent` step, also install your model provider's LangChain package (such as `@langchain/openai`), load its API key, and set `LANGCHAIN_MODEL` (for example `openai:gpt-4o-mini`).
+
+The script below starts with a deterministic first read (`adapter.listTools()` and calling `lusor_list_phones` directly with zero model or Lusor credit charge). When `LANGCHAIN_MODEL` is set, `createAgent` receives only `[listPhones]` so the model has list-only permissions and cannot invoke mutating or paid phone tools. Without `LANGCHAIN_MODEL`, the script makes no model call and requires no model provider key:
+
+```ts agent.ts
+import { MCPAdapter } from "@langchain/mcp-adapters";
+import { createAgent } from "langchain";
+
+const apiKey = process.env.LUSOR_API_KEY;
+if (!apiKey) throw new Error("Set LUSOR_API_KEY in your environment.");
+
+const adapter = new MCPAdapter({
+  prefixToolNameWithServerName: false,
+  servers: {
+    lusor: {
+      url: "https://mcp.lusor.ai/mcp",
+      headers: { Authorization: `Bearer ${apiKey}` },
+    },
+  },
+});
+
+try {
+  // Deterministic first read with no model or Lusor credit charge
+  const tools = await adapter.listTools();
+  console.log("Loaded Lusor MCP tools:", tools.length);
+  const listPhones = tools.find((tool) => tool.name === "lusor_list_phones");
+  if (!listPhones) throw new Error("lusor_list_phones tool was not returned.");
+  console.log("Phones:", await listPhones.invoke({}));
+
+  // Optional model-driven check when LANGCHAIN_MODEL and provider key are configured
+  const model = process.env.LANGCHAIN_MODEL;
+  if (model) {
+    const agent = createAgent({ model, tools: [listPhones] });
+    const result = await agent.invoke({
+      messages: [{ role: "user", content: "List my Lusor phones without opening any app." }],
+    });
+    console.log(result.messages.at(-1)?.text);
+  }
+} finally {
+  await adapter.close();
+}
+```
+
+`@langchain/mcp-adapters` 2.0 prefixes tool names with the server key by default (`lusor_lusor_list_phones`); passing `prefixToolNameWithServerName: false` keeps Lusor's `lusor_*` tool names as returned by the server. Always call `await adapter.close()` in a `finally` block so open connections are released.
+
+## Python
+
+Install LangChain with the `mcp` extra (`langchain[mcp]>=1.4.0`):
+
+```bash
+pip install "langchain[mcp]"
+```
+
+Load `LUSOR_API_KEY` in your environment. For the optional `create_agent` step, set `LANGCHAIN_MODEL` and load your model provider's key and package. The script runs the deterministic read-only check first. When `LANGCHAIN_MODEL` is set, `create_agent` receives only `[list_phones]` so the model has list-only permissions and cannot invoke mutating or paid phone tools. Without `LANGCHAIN_MODEL`, the script makes no model call and requires no model provider key:
+
+```python agent.py
+import asyncio
+import os
+
+from fastmcp.client import Client
+from langchain.agents import create_agent
+from langchain.mcp import MCPAdapter
+
+
+async def main() -> None:
+    api_key = os.environ["LUSOR_API_KEY"]
+    client = Client("https://mcp.lusor.ai/mcp", auth=api_key)
+    async with MCPAdapter(client) as adapter:
+        # Deterministic first read with no model or Lusor credit charge
+        tools = await adapter.list_tools()
+        print("Loaded Lusor MCP tools:", len(tools))
+        list_phones = next((tool for tool in tools if tool.name == "lusor_list_phones"), None)
+        if list_phones is None:
+            raise RuntimeError("lusor_list_phones tool was not returned.")
+        print("Phones:", await list_phones.ainvoke({}))
+
+        # Optional model-driven check when LANGCHAIN_MODEL and provider key are configured
+        model = os.environ.get("LANGCHAIN_MODEL")
+        if model:
+            agent = create_agent(model, [list_phones])
+            result = await agent.ainvoke(
+                {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "List my Lusor phones without opening any app.",
+                        }
+                    ]
+                }
+            )
+            print(result["messages"][-1].text)
+
+
+asyncio.run(main())
+```
+
+On a local computer, pass `auth="oauth"` to `Client("https://mcp.lusor.ai/mcp", auth="oauth")` to sign in with your Lusor account in the browser instead of setting `LUSOR_API_KEY`.
+
+## Expected result
+
+`listTools()` / `list_tools()` reports `26` tools with an API key (or `19` with Python OAuth), and invoking `lusor_list_phones` prints the phones in your Lusor workspace with their ids and online status without opening an app or charging credits. When `LANGCHAIN_MODEL` is configured, the agent can call only `lusor_list_phones` and returns the same phone summary. Pass additional tools from `tools` only when you intentionally allow the model to open apps or run paid tasks.
+
+## Calling the Lusor API directly
+
+If you prefer a smaller set of custom LangChain tools over loading every MCP tool, wrap [`@lusor/sdk`](/sdks/typescript) in TypeScript or the [`lusor` Python SDK](/sdks/python) so your code controls parameters like `maxCredits` and `device`.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `401 Unauthorized` | `LUSOR_API_KEY` is missing, revoked, or not sent in `Authorization: Bearer ...` | Set a valid workspace key in `LUSOR_API_KEY` via your secret manager or runtime environment and restart the process. |
+| `ImportError` for `langchain.mcp` in Python | Older LangChain or Python 3.10 installed | Upgrade to Python 3.11+ and `pip install -U "langchain[mcp]>=1.4.0"`. |
+| Node process hangs after `agent.invoke()` | `MCPAdapter` connection stayed open | Keep `await adapter.close()` inside a `finally` block. |
+| `device_required` when running a phone task | Your workspace has multiple phones | Ask the agent to list phones first, or name the target phone id in the prompt. |
+
+See [Connect an AI app](/connect) for MCP tool boundaries and [Safety & Human Approvals](/core/safety-and-human-approvals) for spend caps and Vault secrets.

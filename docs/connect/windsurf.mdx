@@ -1,0 +1,78 @@
+---
+title: "Windsurf"
+description: "Add Lusor to Windsurf Cascade as a remote Streamable HTTP MCP server in mcp_config.json."
+---
+
+Windsurf Cascade connects to remote Streamable HTTP MCP servers and runs OAuth sign-in in your browser.
+
+## Prerequisites
+
+- [Windsurf](https://windsurf.com) installed. On Teams or Enterprise plans, an admin must enable MCP access (and allowlist `https://mcp.lusor.ai/mcp` if an allowlist is active).
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor to Windsurf
+
+Open `mcp_config.json` from Windsurf itself so you edit the exact file your build reads. Depending on your build, Windsurf reads `~/.codeium/windsurf/mcp_config.json` (`%USERPROFILE%\.codeium\windsurf\mcp_config.json` on Windows) or `~/.config/devin/mcp_config.json` (`%AppData%\devin\mcp_config.json` on Windows).
+
+<Steps>
+  <Step title="Open mcp_config.json and add Lusor">
+    Open **Settings**, then **Tools**, then **Windsurf Settings**, then **Add Server**, and select **View Raw Config** (or **Open MCP config file** from Cascade's MCP menu). Add `lusor` under `mcpServers` using `serverUrl`:
+
+    ```json mcp_config.json
+    {
+      "mcpServers": {
+        "lusor": {
+          "serverUrl": "https://mcp.lusor.ai/mcp"
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Refresh and sign in">
+    Select **Refresh** in Cascade's MCP panel. Sign in to Lusor in the browser window that opens and choose your workspace.
+  </Step>
+  <Step title="Verify and try a read-only check">
+    Confirm `lusor` shows active in Cascade's MCP panel with its 19 sign-in tools. In Cascade, ask: *"List my Lusor phones."*
+
+    Expected result: Cascade calls `lusor_list_phones` and lists each phone's name, id, and online status without opening any app.
+  </Step>
+</Steps>
+
+## Use an API key instead
+
+Windsurf natively expands `${env:VAR_NAME}` in `headers` so no static API key enters `mcp_config.json`. Set `LUSOR_API_KEY` in the environment that launches Windsurf (via a secret manager or launch profile, keeping keys out of shell history and repository config), then add the `headers` block in your user-level `mcp_config.json`:
+
+```json mcp_config.json
+{
+  "mcpServers": {
+    "lusor": {
+      "serverUrl": "https://mcp.lusor.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:LUSOR_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Use a key from **API keys** in the [Lusor app](https://app.lusor.ai). An API key unlocks all 26 MCP tools.
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Cascade follows tested mobile app workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Cascade can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in the integrated terminal against local Android phones, iPhones, emulators, simulators, or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `lusor` does not appear after saving | Edited a different `mcp_config.json` path than the active build, or did not refresh | Open the config via **Open MCP config file** or **View Raw Config**, save, and select **Refresh** in the MCP panel. |
+| Remote server fails to connect with `"url"` | Some Windsurf builds require `"serverUrl"` for remote HTTP servers | Rename `"url"` to `"serverUrl"` and refresh. |
+| `401 Unauthorized` when using `${env:LUSOR_API_KEY}` | `LUSOR_API_KEY` was not set in the environment that launched Windsurf | Set `LUSOR_API_KEY` in Windsurf's launch environment (unset `${env:...}` variables expand to an empty string), or remove `headers` and use OAuth. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

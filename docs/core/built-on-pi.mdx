@@ -1,0 +1,115 @@
+---
+title: "Built on Pi"
+description: "How Lusor layers Pi extensions, JavaScript codemode, InteractEngine, and generational snapshot refs over real iOS and Android drivers."
+---
+
+Lusor's phone agent runs on the [Pi](https://pi.dev) coding agent runtime (`@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai`, and `@earendil-works/pi-codemode`). Instead of building a static workflow graph or forking an agent loop, Lusor attaches phone tools, screen guards, and context rules to Pi through ordered `ExtensionFactory` hooks over one shared `InteractEngine` narrow waist.
+
+Read the full engineering breakdown in [Why Lusor is built on the Pi coding agent](https://lusor.ai/blog/built-on-pi).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph callers ["Callers"]
+    sdk["@lusor/sdk / Python SDK"]
+    cli["npx lusor-ai CLI"]
+    mcp["Remote MCP / @lusor/pi-phone-use"]
+  end
+
+  subgraph runtime ["Pi runtime + Lusor extensions"]
+    pi["Pi agent loop\n(@earendil-works/pi-coding-agent)"]
+    code["Codemode JS\n(@earendil-works/pi-codemode)"]
+    hooks["Extension hooks\n(tool_call, context, turn_end)"]
+  end
+
+  waist["InteractEngine narrow waist\npage.* locators + { ref, seq } snapshots"]
+
+  subgraph drivers ["DeviceDriver"]
+    android["AdbDriver\nWi-Fi, USB, Emulator"]
+    ios["WdaDriver\nTunnel WDA, USB iproxy, Simulator"]
+    cloud["Lusor Cloud\nHosted phones, Vault, Live View"]
+  end
+
+  sdk --> pi
+  cli --> pi
+  mcp --> pi
+  pi --> code
+  pi --> hooks
+  code --> hooks
+  hooks --> waist
+  waist --> android
+  waist --> ios
+  waist --> cloud
+```
+
+## Why closed-loop control needs Pi extensions
+
+Third-party mobile apps change mid-task: a permission prompt covers search results, an A/B card shifts list rows, or an expired login replaces the destination screen. A static graph breaks whenever an unexpected screen appears, while calling a model after every tap wastes round-trips on predictable steps.
+
+Pi separates the model loop from tool policies:
+
+- **`ExtensionFactory` composition.** `apps/agent-service/src/session.ts` installs `createMobileUseExtension`, prompt-model restoration, `deviceCodemodeExtension` (when a phone is attached), and optional connector and analytics extensions.
+- **One serialized device queue.** Unlike file reads in a coding agent, a phone has one screen and one touch controller. Mutating actions (`DEVICE_MUTATING_TOOLS`) run sequentially through a ticket queue so taps, swipes, and typing cannot race each other.
+- **Same hooks for direct tools and scripts.** In codemode, a single model turn can run several Playwright-style `page.*` operations (`page.goto`, `page.getByText`, `page.getByLabel`, `page.snapshot()`, `page.tap`). Pi attaches `event.parentToolCallId` to every child call, so every action inside a script still passes through `tool_call` and `tool_result` hooks, the `DEVICE_SCRIPT_TOOLS` allowlist, spend caps, offline stops, and screen guards.
+
+## Context elision and generational snapshot refs
+
+Mobile sessions generate many similar screens. Lusor handles history and tap freshness separately:
+
+- **Prefix-friendly context elision.** A `pi.on("context", ...)` handler compacts older reads in fixed blocks instead of dropping one read per turn so model prompt caches stay valid. On iOS screen reads, elision defaults to keeping the newest 2 reads in full and replacing the oldest block of 8 (`SCREEN_READ_KEEP = 2`, `SCREEN_READ_BLOCK = 8`) with compact text digests; screenshots keep the newest 1 and replace pairs of 2 (`SCREENSHOT_KEEP = 1`, `SCREENSHOT_BLOCK = 2`). `SessionManager` keeps the full durable transcript in `session.jsonl`.
+- **Generational `{ ref, seq }` snapshot refs.** `InteractEngine` in `packages/local/src/interact-engine.ts` binds every element ref (`e0`, `e1`, ...) to a monotonic snapshot generation (`seq`). Before tapping or filling by ref, the engine verifies that `seq` is still the active snapshot generation. If the screen changed, the tap is blocked: `page.*` scripts throw `StaleRefError` and direct action lists return `stale_ref` with `failedIndex`, `expectedSeq`, `currentSeq`, and the fresh `screen`. Inspect the new screen and retry only the rejected step rather than replaying earlier actions.
+- **Platform-filtered skills.** `loadSkills` parses YAML front matter and loads only guides matching the phone's platform (`ios` or `android`) or platform-neutral guides, keeping discovered paths confined inside the configured skill source directory.
+
+## Three ways to run the same architecture
+
+You do not need a separate Pi installation to use Lusor:
+
+| Setup | Entry point | Account needed |
+| --- | --- | --- |
+| **Local CLI** | `npx lusor-ai` | No. Drives your own Android phone or iPhone with your own model key. |
+| **Lusor Cloud SDK and API** | `@lusor/sdk`, Python `lusor`, or `https://api.lusor.ai/v1` | Yes (`LUSOR_API_KEY`). Drives paired personal phones or Lusor Cloud Phones. |
+| **Inside an existing Pi session** | `pi install npm:@lusor/pi-phone-use` or `pi mcp add lusor --url https://mcp.lusor.ai/mcp` | OAuth sign-in for MCP, `LUSOR_API_KEY` for cloud package tools, or `mode: "local"` via the CLI. See [Pi](/connect/pi). |
+
+## Run from a clone and check extension seams
+
+Prerequisites: [Bun](https://bun.sh), `adb` (for Android over Wi-Fi, USB, or Emulator) or a running `apps/ios-wda` runner (for iPhone over isolated tunnel, USB `iproxy`, or Simulator).
+
+Install the local driver package and agent service, then run the harmless device check:
+
+```bash
+git clone https://github.com/lusor-ai/lusor.git
+cd lusor
+(cd packages/local && bun install) && (cd apps/agent-service && bun install)
+cd apps/agent-service
+bun run src/lusor-local.ts devices
+```
+
+Expected result: a JSON array of connected phones (or `[]` when none are attached).
+
+From `apps/agent-service`, `runLocal` embeds the agent runner directly in TypeScript against `AdbDriver` or `WdaDriver`, reading default `[agent]` and `[verifier]` models from `config.toml` (override with `MOBILE_USE_CONFIG_PATH`). Hosts that embed `@lusor/agent-service` can also register custom implementations before starting a run through seams such as `registerDeviceDriverFactory`, `registerModelProvider`, `registerArtifactStore`, `registerVaultFactory`, `registerInteractCodeRunner`, and `registerVideoReader`.
+
+## Common failures and recovery
+
+| Symptom or error | Cause | Fix |
+| --- | --- | --- |
+| `StaleRefError` or `stale_ref` | The screen changed between taking a snapshot and acting on `{ ref, seq }` | Read the fresh snapshot returned in the error or call `page.snapshot()`, then retry only the rejected step (note `failedIndex` in direct lists). |
+| `runner_unavailable` when calling `runLocal` with `interact_code` | Embedded `runLocal` does not register a script runner automatically | Use `npx lusor-ai interact --code`, Lusor Cloud `/v1/interact`, or register a runner with `registerInteractCodeRunner`. |
+| `bun run src/lusor-local.ts` fails to resolve `@lusor/local` | Dependencies in `packages/local` were not installed first | Run `(cd packages/local && bun install)` before running `bun install` in `apps/agent-service`. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Local CLI" icon="terminal" href="/core/local-cli">
+    Drive local Android and iOS phones with npx lusor-ai.
+  </Card>
+  <Card title="Code turns" icon="code" href="/interact/code">
+    Full reference for page.* locators, page.snapshot(), and StaleRefError.
+  </Card>
+  <Card title="Connect Pi" icon="plug" href="/connect/pi">
+    Install @lusor/pi-phone-use or add Lusor MCP to your Pi session.
+  </Card>
+  <Card title="Safety & Human Approvals" icon="shield-halved" href="/core/safety-and-human-approvals">
+    See the guards enforced inside Pi tool hooks and device drivers.
+  </Card>
+</CardGroup>

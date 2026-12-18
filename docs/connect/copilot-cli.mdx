@@ -1,0 +1,80 @@
+---
+title: "GitHub Copilot CLI"
+description: "Add Lusor to GitHub Copilot CLI as a remote HTTP MCP server with copilot mcp add or ~/.copilot/mcp-config.json."
+---
+
+GitHub Copilot CLI connects to remote HTTP MCP servers from `~/.copilot/mcp-config.json` at the user level or `.mcp.json` and `.github/mcp.json` inside a repository.
+
+## Prerequisites
+
+- GitHub Copilot CLI (`copilot`) installed and signed in to GitHub.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+- On enterprise plans, ensure `https://mcp.lusor.ai/mcp` is permitted by your organization's MCP allowlist policy.
+
+## Add Lusor to GitHub Copilot CLI
+
+<Steps>
+  <Step title="Add the server">
+    ```bash
+    copilot mcp add --transport http lusor https://mcp.lusor.ai/mcp
+    ```
+
+    This writes a `lusor` entry under `mcpServers` in `~/.copilot/mcp-config.json`.
+  </Step>
+  <Step title="Inspect and sign in">
+    Start `copilot` and run:
+
+    ```text
+    /mcp
+    ```
+
+    Select `lusor` and complete the browser OAuth sign-in to Lusor, choosing the workspace whose phones Copilot CLI should use. If `lusor` shows `needs-auth`, run `/mcp auth lusor`.
+  </Step>
+  <Step title="Try a read-only check">
+    In a Copilot CLI session, ask: *"List my Lusor phones."*
+
+    Expected result: `/mcp` shows `lusor` connected with its 19 sign-in tools, and Copilot calls `lusor_list_phones` to list each phone's name, id, and online status without opening an app.
+  </Step>
+</Steps>
+
+## Configure by hand
+
+Add the server to `~/.copilot/mcp-config.json` (user level) or `.mcp.json` / `.github/mcp.json` (project level). GitHub Copilot CLI reads `mcpServers` and does not read VS Code's `.vscode/mcp.json`.
+
+```json ~/.copilot/mcp-config.json
+{
+  "mcpServers": {
+    "lusor": {
+      "type": "http",
+      "url": "https://mcp.lusor.ai/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+Project-level `.mcp.json` overrides `~/.copilot/mcp-config.json` when server names match. Use OAuth sign-in (`/mcp`) in Copilot CLI rather than passing a plaintext API key on the command line or saving a static `Authorization` header in `mcp-config.json` or repository files.
+
+<Note>
+GitHub Copilot's cloud coding agent on GitHub.com does not support OAuth remote MCP servers. For repository cloud-agent MCP configuration, store your key as a `COPILOT_MCP_LUSOR_API_KEY` secret in GitHub repository settings and reference `"Authorization": "Bearer $COPILOT_MCP_LUSOR_API_KEY"` there instead of placing a static key in repository files.
+</Note>
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Copilot CLI knows tested mobile workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Copilot CLI can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) against local Android phones, iPhones, emulators, simulators, or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `lusor` does not appear in `/mcp` | Config was placed in `.vscode/mcp.json` instead of `~/.copilot/mcp-config.json`, `.mcp.json`, or `.github/mcp.json` | Move the `mcpServers` entry into `~/.copilot/mcp-config.json` or `.mcp.json`. |
+| Server shows `needs-auth` | OAuth token has not been authorized yet or expired | Run `/mcp auth lusor` inside Copilot CLI and sign in again. |
+| Server blocked by policy | An enterprise MCP allowlist is active | Ask your enterprise admin to allow `https://mcp.lusor.ai/mcp`. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

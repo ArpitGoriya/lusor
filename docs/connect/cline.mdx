@@ -1,0 +1,86 @@
+---
+title: "Cline"
+description: "Add Lusor to the Cline IDE extension or Cline CLI as a Streamable HTTP MCP server."
+---
+
+Cline connects to remote Streamable HTTP MCP servers with OAuth sign-in in both the IDE extension (VS Code and JetBrains) and Cline CLI. The IDE extension and Cline CLI store separate MCP settings files, so configure each one you use.
+
+## Prerequisites
+
+- Cline IDE extension (VS Code or JetBrains) or Cline CLI (`cline`) installed.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor in the Cline IDE extension
+
+<Steps>
+  <Step title="Add the Streamable HTTP server">
+    In the Cline panel toolbar, open **MCP Servers**. Choose the **Remote Servers** tab, set **Server Name** to `lusor`, enter `https://mcp.lusor.ai/mcp`, choose **Streamable HTTP**, and select **Add Server**.
+
+    Or open the **Configure** tab, select **Configure MCP Servers**, and add this entry to `cline_mcp_settings.json`:
+
+    ```json cline_mcp_settings.json
+    {
+      "mcpServers": {
+        "lusor": {
+          "type": "streamableHttp",
+          "url": "https://mcp.lusor.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    Keep `"type": "streamableHttp"` in camelCase. When `type` is omitted, Cline defaults to legacy SSE transport.
+  </Step>
+  <Step title="Authorize OAuth">
+    Select **Authorize OAuth** (or **Authenticate**) next to `lusor`. Sign in to Lusor in your browser and choose your workspace.
+  </Step>
+  <Step title="Verify and try a read-only check">
+    Confirm `lusor` shows connected with its 19 sign-in tools under **Configure**. In a Cline task, ask: *"List my Lusor phones."*
+
+    Expected result: Cline calls `lusor_list_phones` and lists each phone's name, id, and online status without opening any app.
+  </Step>
+</Steps>
+
+## Add Lusor in Cline CLI
+
+Cline CLI reads `~/.cline/data/settings/cline_mcp_settings.json` (override with `CLINE_MCP_SETTINGS_PATH`).
+
+<Steps>
+  <Step title="Add the server">
+    ```bash
+    cline mcp add lusor https://mcp.lusor.ai/mcp --transport http --yes
+    ```
+  </Step>
+  <Step title="Authorize OAuth">
+    Run `cline mcp`, select **Authorize OAuth**, choose `lusor`, and complete sign-in in your browser.
+  </Step>
+  <Step title="Verify the saved config">
+    ```bash
+    cline config mcp
+    ```
+
+    Expected result: `lusor` is listed as enabled with Streamable HTTP transport (`https://mcp.lusor.ai/mcp`).
+  </Step>
+</Steps>
+
+Use browser OAuth sign-in in both the Cline IDE extension and Cline CLI so no workspace API key is placed in shell history, repository config, or static `Authorization` headers in `cline_mcp_settings.json`. For unattended server runs that need all 26 MCP tools, use a server-side client or SDK that reads `LUSOR_API_KEY` from the environment at runtime.
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Cline follows tested mobile app workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Cline can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in its terminal against local Android phones, iPhones, emulators, simulators, or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Connection fails or hangs on handshake | `"type"` was omitted in `cline_mcp_settings.json`, causing Cline to try legacy SSE | Set `"type": "streamableHttp"` (camelCase) and restart the server in MCP settings. |
+| Calls return `401 Unauthorized` | OAuth authorization was skipped or expired | Re-run **Authorize OAuth** for `lusor` in the IDE extension or `cline mcp` in Cline CLI. |
+| Cline CLI does not see the IDE server | The IDE extension and Cline CLI read separate settings files | Run `cline mcp add` for Cline CLI in addition to the IDE extension. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

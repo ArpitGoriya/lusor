@@ -1,0 +1,82 @@
+---
+title: "Gemini CLI"
+description: "Add Lusor to Gemini CLI as a remote Streamable HTTP MCP server with gemini mcp add or settings.json."
+---
+
+Gemini CLI connects to remote Streamable HTTP MCP servers and discovers Lusor's OAuth sign-in endpoints automatically.
+
+## Prerequisites
+
+- [Gemini CLI](https://geminicli.com) installed and working in your terminal.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor to Gemini CLI
+
+<Steps>
+  <Step title="Add the server">
+    ```bash
+    gemini mcp add --scope user --transport http lusor https://mcp.lusor.ai/mcp
+    ```
+
+    `--scope user` saves Lusor in `~/.gemini/settings.json` for every project. Omit `--scope user` to save it in `.gemini/settings.json` for the current project only (project settings require trusting the folder in Gemini CLI).
+  </Step>
+  <Step title="Sign in">
+    Start `gemini` and run:
+
+    ```text
+    /mcp auth lusor
+    ```
+
+    Sign in to Lusor in your browser and choose the workspace whose phones Gemini CLI should use.
+  </Step>
+  <Step title="Verify the connection">
+    Check registered servers from the terminal:
+
+    ```bash
+    gemini mcp list
+    ```
+
+    Expected result: `lusor` appears as a configured HTTP server, and `/mcp` inside Gemini CLI shows `lusor` connected with its 19 sign-in tools.
+  </Step>
+  <Step title="Try a read-only check">
+    In a Gemini CLI session, ask: *"List my Lusor phones."*
+
+    Expected result: Gemini CLI calls `lusor_list_phones` and reports each phone's name, id, and online status without opening any app.
+  </Step>
+</Steps>
+
+## Configure by hand
+
+Put this in `~/.gemini/settings.json` (user level) or `.gemini/settings.json` (project level) to connect over OAuth. Use `httpUrl` for Streamable HTTP because Gemini CLI reserves `url` for legacy SSE:
+
+```json ~/.gemini/settings.json
+{
+  "mcpServers": {
+    "lusor": {
+      "httpUrl": "https://mcp.lusor.ai/mcp"
+    }
+  }
+}
+```
+
+Use OAuth sign-in (`/mcp auth lusor`) rather than passing a plaintext API key on the command line or writing a static `Authorization` header into `settings.json` or repository config. For unattended runs that require a workspace API key, use the [Local CLI](/core/local-cli) (`--cloud`) or [TypeScript SDK](/sdks/typescript) with `LUSOR_API_KEY` loaded from a secret manager or runtime environment.
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Gemini CLI follows tested mobile workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Gemini CLI can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) directly against local Android phones, iPhones, emulators, simulators, or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `lusor` shows **Disconnected** in `/mcp` | Config used `"url"` instead of `"httpUrl"`, or `settings.json` has invalid JSON | Change `"url"` to `"httpUrl"` in `settings.json`, check JSON syntax, and run `/mcp refresh`. |
+| Project `.gemini/settings.json` is ignored | The workspace folder is not marked trusted in Gemini CLI | Mark the folder trusted in Gemini CLI, or move the entry to `~/.gemini/settings.json` with `--scope user`. |
+| Calls fail with `401 Unauthorized` | The OAuth session expired | Run `/mcp auth lusor` inside Gemini CLI to complete browser sign-in again. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

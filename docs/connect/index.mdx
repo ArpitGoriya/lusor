@@ -9,19 +9,35 @@ Lusor runs a remote [MCP](https://modelcontextprotocol.io) server at:
 https://mcp.lusor.ai/mcp
 ```
 
-Add that URL to an AI app that supports custom MCP connectors, sign in with your Lusor account, and the app can run agents on your phones and control them directly. You don't need to wait for an app directory listing. Adding Lusor by URL works today in every app below.
+Add that URL to an AI app or coding agent and sign in with your Lusor account, or connect from a framework SDK with a workspace API key kept in `LUSOR_API_KEY`. You don't need to wait for an app directory listing. Adding Lusor by URL works today in every interactive app below.
+
+### AI apps and coding agents
 
 <CardGroup cols={2}>
-  <Card title="Claude" href="/connect/claude">Free, Pro, Max, Team and Enterprise</Card>
-  <Card title="ChatGPT" href="/connect/chatgpt">From the app directory</Card>
-  <Card title="Grok" href="/connect/grok">Every plan, including Free</Card>
-  <Card title="Hermes" href="/connect/hermes">Hermes Agent, any install</Card>
-  <Card title="Pi" href="/connect/pi">The Pi coding agent</Card>
-  <Card title="Codex" href="/connect/codex">The Codex CLI</Card>
+  <Card title="Claude" href="/connect/claude">Free, Pro, Max, Team, Enterprise, and Claude Code</Card>
+  <Card title="ChatGPT" href="/connect/chatgpt">From the app directory or custom MCP</Card>
+  <Card title="Grok" href="/connect/grok">Every plan, including Free, and Grok Build</Card>
+  <Card title="Perplexity" href="/connect/perplexity">Pro, Max, and Enterprise</Card>
   <Card title="Cursor" href="/connect/cursor">The Cursor editor and agent</Card>
-  <Card title="Perplexity" href="/connect/perplexity">Pro, Max and Enterprise</Card>
+  <Card title="Windsurf" href="/connect/windsurf">Windsurf Cascade via mcp_config.json</Card>
+  <Card title="Kiro" href="/connect/kiro">Kiro IDE and Kiro CLI</Card>
+  <Card title="Cline" href="/connect/cline">VS Code, JetBrains, and Cline CLI</Card>
+  <Card title="Codex" href="/connect/codex">The Codex CLI</Card>
+  <Card title="Gemini CLI" href="/connect/gemini-cli">Remote Streamable HTTP via httpUrl</Card>
+  <Card title="GitHub Copilot CLI" href="/connect/copilot-cli">Remote HTTP via ~/.copilot/mcp-config.json</Card>
+  <Card title="OpenClaw" href="/connect/openclaw">Gateway MCP, ClawHub, or skill.md</Card>
+  <Card title="Pi" href="/connect/pi">The Pi coding agent package or MCP</Card>
+  <Card title="Hermes" href="/connect/hermes">Hermes Agent, any install</Card>
   <Card title="OpenCode" href="/connect/opencode">The OpenCode agent</Card>
   <Card title="Factory Droid" href="/connect/droid">Droid, as a plugin or MCP server</Card>
+</CardGroup>
+
+### Frameworks and SDKs
+
+<CardGroup cols={2}>
+  <Card title="LangChain" href="/connect/langchain">TypeScript and Python MCPAdapter for LangChain and LangGraph</Card>
+  <Card title="Vercel AI SDK" href="/connect/vercel-ai-sdk">@ai-sdk/mcp client or typed @lusor/sdk tools</Card>
+  <Card title="Firecrawl + Lusor" href="/connect/firecrawl">Open web scraping paired with signed-in mobile apps</Card>
 </CardGroup>
 
 ## What the app gets
@@ -58,10 +74,10 @@ The API checks every call, so the app can do no more than an API key can. On a c
 
 ## Signing in
 
-There are two ways to authenticate. Signing in with Lusor gives the tools above; an API key also gives the Lusor Phone and advanced tools.
+There are two ways to authenticate. Signing in with Lusor gives the 19 tools above; an API key also gives the 7 Lusor Phone and API tools (26 total).
 
-- **Sign in with Lusor (OAuth).** The app shows a Lusor sign-in when you connect. You choose the workspace to connect, and the app never sees a key. This is the default in every app below.
-- **API key.** For apps that let you set request headers, send `Authorization: Bearer lusor_...` with a key from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). A key is tied to one workspace. See [Authentication](/authentication).
+- **Sign in with Lusor (OAuth).** The app shows a Lusor sign-in when you connect. You choose the workspace to connect, and the app never sees a key. This is the default in every interactive AI app and coding agent above (and is also supported locally in Python LangChain with `auth="oauth"`).
+- **API key.** For server-side SDK and framework clients (LangChain, Vercel AI SDK, and Firecrawl + Lusor) and clients that expand environment variables in headers at runtime, send an `Authorization: Bearer` header backed by the `LUSOR_API_KEY` environment variable from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). Keep API keys in a secret manager or runtime environment, never in shell history, repository config, or static plaintext headers. A key is tied to one workspace. See [Authentication](/authentication).
 
 With OAuth, requests use the workspace you select at sign-in, and the connection key is bound to it.
 

@@ -1,0 +1,97 @@
+---
+title: "OpenClaw"
+description: "Add Lusor to OpenClaw as a remote Streamable HTTP MCP server with OAuth sign-in, ClawHub packages, or lusor.ai/skill.md."
+---
+
+OpenClaw saves Lusor as a Streamable HTTP MCP server and manages OAuth sign-in through its Gateway. Once connected, Lusor's 19 sign-in tools (or 26 with an API key) are available to every OpenClaw agent run.
+
+## Prerequisites
+
+- OpenClaw installed with its Gateway running.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor to OpenClaw
+
+<Steps>
+  <Step title="Save the server">
+    ```bash
+    openclaw mcp add lusor --url https://mcp.lusor.ai/mcp --transport streamable-http --auth oauth --no-probe
+    ```
+
+    This writes a `lusor` entry under `mcp.servers` in your OpenClaw config with `transport: "streamable-http"` and `auth: "oauth"`. With the Gateway running, `--no-probe` skips probing before sign-in.
+  </Step>
+  <Step title="Sign in">
+    ```bash
+    openclaw mcp login lusor
+    ```
+
+    Run this while the Gateway is running and follow the printed link to sign in to Lusor and pick your workspace. You can also select **Sign in** next to `lusor` in the Control UI under **Settings**, then **MCP**.
+
+    If your browser runs on another device, copy the full failed redirect URL and rerun:
+
+    ```bash
+    openclaw mcp login lusor --callback-url "<full-redirect-url>"
+    ```
+  </Step>
+  <Step title="Verify the connection">
+    Run a harmless config and auth check while the Gateway is running:
+
+    ```bash
+    openclaw mcp doctor lusor
+    ```
+
+    Expected result: `doctor` reports the `lusor` server as configured with valid OAuth state and no errors. To connect live and list Lusor's tools, stop the Gateway and run `openclaw mcp probe lusor` (or `openclaw mcp doctor lusor --probe`).
+  </Step>
+  <Step title="Try a read-only check">
+    In a direct chat with your OpenClaw agent, ask: *"List my Lusor phones."*
+
+    Expected result: the agent calls `lusor_list_phones` and lists each phone's name, id, and online status without opening any app.
+  </Step>
+</Steps>
+
+## Install from ClawHub or let OpenClaw set itself up
+
+- **ClawHub plugin bundle and Kits.** Install Lusor's OpenClaw plugin bundle or the Lusor skill and five Kits from ClawHub:
+
+```bash
+openclaw plugins install @lusor/lusor
+openclaw skills install lusor
+```
+
+- **Self-setup with `skill.md`.** Paste this prompt into a direct chat so OpenClaw registers the MCP server and starts sign-in for you:
+
+```text
+Read https://lusor.ai/skill.md and set up Lusor so you can use my phones.
+```
+
+## Use an API key instead
+
+OpenClaw ignores static `Authorization` headers while `auth: "oauth"` is set. Omit `auth` and reference `LUSOR_API_KEY` from your environment so no literal key enters your config file:
+
+```json5 openclaw.json
+{
+  mcp: {
+    servers: {
+      lusor: {
+        url: "https://mcp.lusor.ai/mcp",
+        transport: "streamable-http",
+        headers: {
+          Authorization: "Bearer ${LUSOR_API_KEY}",
+        },
+      },
+    },
+  },
+}
+```
+
+Set `LUSOR_API_KEY` in the process environment that starts OpenClaw (via your secret manager or service environment rather than shell history, repository config, or a static plaintext header). An API key unlocks all 26 MCP tools.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `authentication refused (401)` | OAuth token expired, or `auth: "oauth"` is still set alongside a static `Authorization` header | Rerun `openclaw mcp login lusor`, or remove `auth: "oauth"` and verify `LUSOR_API_KEY` is set in OpenClaw's environment when using an API key. |
+| Browser sign-in fails to load the localhost callback on a remote host | The browser opened on a different machine from OpenClaw | Copy the full failed redirect URL and pass it to `openclaw mcp login lusor --callback-url "<url>"`. |
+| `openclaw mcp doctor` warns about literal header values | A plaintext API key was written directly into config | Replace the literal value with `"Bearer ${LUSOR_API_KEY}"` and set `LUSOR_API_KEY` in OpenClaw's service environment. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

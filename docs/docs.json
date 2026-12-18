@@ -99,6 +99,17 @@
             ]
           },
           {
+            "group": "Lusor Local & Guides",
+            "icon": "terminal",
+            "pages": [
+              "core/local-cli",
+              "core/kits-and-app-skills",
+              "core/built-on-pi",
+              "core/video-scraping",
+              "core/safety-and-human-approvals"
+            ]
+          },
+          {
             "group": "Agents & Sessions",
             "icon": "comments",
             "pages": [
@@ -196,21 +207,29 @@
             "pages": [
               "connect/claude",
               "connect/chatgpt",
+              "connect/cline",
               "connect/codex",
+              "connect/copilot-cli",
               "connect/cursor",
               "connect/droid",
+              "connect/gemini-cli",
               "connect/grok",
               "connect/herdr",
               "connect/hermes",
+              "connect/kiro",
+              "connect/openclaw",
               "connect/opencode",
               "connect/perplexity",
-              "connect/pi"
+              "connect/pi",
+              "connect/windsurf"
             ]
           },
           {
             "group": "Integrations",
             "pages": [
-              "connect/firecrawl"
+              "connect/firecrawl",
+              "connect/langchain",
+              "connect/vercel-ai-sdk"
             ]
           }
         ]

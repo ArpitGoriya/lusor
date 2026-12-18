@@ -1,0 +1,133 @@
+---
+title: "Video Scraping"
+description: "Watch and transcribe short-form videos on your own phone with --formats video, and see how local runs compare with Lusor Cloud."
+---
+
+The `lusor-ai` CLI can watch short-form videos on a single local Android phone or iPhone (`app://tiktok`, `app://instagram/reels`, `app://youtube/shorts`, or another `app://` feed address), extract structured fields with your own vision model, and transcribe audio with your own Whisper-compatible transcriber. Local video scraping needs no Lusor account and uses no Lusor credits.
+
+## Local single-phone vs Lusor Cloud
+
+| Capability | Local CLI (`npx lusor-ai`, no `--cloud`) | Lusor Cloud (`--cloud` / REST API) |
+| --- | --- | --- |
+| `scrape --formats video` | Supported on one phone. Watches the current video for `--max-seconds` (4 to 60 s, default 15 s). | Not supported on `POST /v1/scrape` (returns `unsupported_format`). |
+| `crawl --formats video` | Supported on one phone. Watches up to `--limit` videos, swiping up after each. | Not supported on `POST /v1/crawl` (returns `unsupported_format`). |
+| `interact --formats video` | Supported on one phone. Watches the video on the screen the turn ended on, with no swipe. | Not supported on hosted `interact`. |
+| Video-app keyword `search` | Not available locally (refused with `unsupported_option`). | `lusor search "<query>" --cloud --app <tiktok\|instagram\|youtube>` and MCP `lusor_search` on enabled workspaces (other workspaces receive `unsupported_format`). |
+| Recordings and clips | Opt-in `--record` saves local MP4 clips (`video-clips/`) and `steps.json` on your machine. Nothing is uploaded to Lusor. | Hosted video replays via `/v1/sessions/{id}/recording`, `/replay`, and WebRTC Live View. |
+| Analysis pipeline | Single-phone BYOK: extracts still frames (4 by default) and optional 16 kHz mono M4A audio for your OpenAI-compatible vision and transcription endpoints. No OCR rail reads, loop detection, comments, or multi-phone scaling. | Hosted phone fleet and real-time multi-phone video search on enabled workspaces. |
+
+## Prerequisites
+
+- **Runtime and `ffmpeg`.** Node.js 22.19+ or Bun, plus `ffmpeg` on your `PATH`.
+- **A connected local phone.**
+  - **Android:** `adb` on your `PATH` with an Android phone over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or an Android Emulator. Android clips record via `adb screenrecord` and are video only (`hasAudio: false`).
+  - **iPhone:** Lusor WebDriverAgent runner (`apps/ios-wda`) over an isolated tunnel (`--wda-url`, such as an encrypted CoreDevice tunnel or SSH loopback forward), USB `iproxy`, or an iOS Simulator. For USB or SSH forwards, forward ports `8100`, `9300` (Broadcast video), `9301` (Broadcast audio), and `9302` (screenshot stream) in separate terminals. Shared Wi-Fi LAN binds are refused.
+- **Your own vision model key.** Set `OPENAI_API_KEY` (uses `gpt-4o-mini`), or set all three `LUSOR_VIDEO_READER_*` variables below for any OpenAI-compatible `/chat/completions` endpoint that accepts images. `--model` does not select the video vision model.
+- **Optional transcriber key.** Set `OPENAI_API_KEY` or `LUSOR_VIDEO_TRANSCRIBER_API_KEY` for any OpenAI-compatible `/audio/transcriptions` endpoint (`whisper-1` by default). Without a transcriber key, `transcript` is `null` and `warning` notes how to configure one.
+
+### Environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `LUSOR_VIDEO_READER_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL for `/chat/completions` with image input |
+| `LUSOR_VIDEO_READER_API_KEY` | `OPENAI_API_KEY` | Bearer token for the vision model |
+| `LUSOR_VIDEO_READER_MODEL` | `gpt-4o-mini` (required with a custom base URL) | Vision model name |
+| `LUSOR_VIDEO_TRANSCRIBER_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL for `/audio/transcriptions` |
+| `LUSOR_VIDEO_TRANSCRIBER_API_KEY` | `OPENAI_API_KEY` | Bearer token for speech transcription |
+| `LUSOR_VIDEO_TRANSCRIBER_MODEL` | `whisper-1` | Transcription model name |
+| `LUSOR_VIDEO_TRANSCRIBER_LANGUAGE` | Unset | Optional language hint passed as `language` |
+
+## First check and runnable examples
+
+Verify that `ffmpeg` and your local phone are ready before recording a clip:
+
+```bash
+ffmpeg -version | head -n 1
+npx lusor-ai devices
+```
+
+Expected result: `ffmpeg` prints its version line and `npx lusor-ai devices` prints a non-empty JSON array for your phone.
+
+Load `OPENAI_API_KEY` (or the `LUSOR_VIDEO_READER_*` variables above) into your environment from a secret manager or an untracked `.env` file rather than pasting keys into shell history, then run any of the three local video modes:
+
+<CodeGroup>
+
+```bash Scrape one video
+npx lusor-ai scrape app://tiktok \
+  --formats video \
+  --max-seconds 10 \
+  --prompt "Which product is shown?"
+```
+
+```bash Crawl a feed
+npx lusor-ai crawl app://tiktok \
+  --formats video \
+  --limit 5 \
+  --max-seconds 15 \
+  --prompt "Summarize the main takeaway." \
+  --record
+```
+
+```bash Inspect after interact
+npx lusor-ai interact app://tiktok \
+  --direct '{"type":"state"}' \
+  --formats video \
+  --max-seconds 10 \
+  --video-prompt "Which product is shown?"
+```
+
+</CodeGroup>
+
+Rules that apply across all three commands:
+
+- `video` must be the only format in `--formats` (combining it with `markdown` or `screenshot` is refused).
+- `scrape` and `crawl` open the app where it was left and do not tap feed tabs. For `app://instagram/reels` or `app://youtube/shorts`, open the Reels or Shorts tab on the phone first.
+- `crawl --formats video` accepts `--limit` (1 or more, default `10`), `--max-seconds` (`4` to `60`, default `15`), `--prompt` (up to 2,000 characters), and `--record`. It refuses `--max-depth`, `--read`, and `--model`.
+- `interact --formats video` uses `--video-prompt` (because `--prompt` is the turn's task) and watches the screen the turn ended on without swiping.
+- From TypeScript via `runLocal` in `apps/agent-service`, pass `{ type: "video", prompt, schema, stopWhen, includeTranscript }`. `schema` populates `extracted`, `stopWhen` stops a crawl before the next swipe on a match, and `includeTranscript: false` skips sending audio to the transcriber.
+
+## Audio capture and `--record`
+
+- **iPhone audio.** On an iPhone reached via `--wda-url` or `LUSOR_WDA_URL`, clips capture H.264 video on port `9300` and 48 kHz AAC app audio on port `9301` when ReplayKit Broadcast starts and the app plays sound. Broadcast starts once per run (its system picker shows once). If Broadcast does not start, Lusor falls back to the screenshot stream on port `9302`, which is video only. `LUSOR_WDA_VIDEO_PORT`, `LUSOR_WDA_AUDIO_PORT`, and `LUSOR_WDA_SCREENSHOT_VIDEO_PORT` override local port numbers.
+- **Android video.** Android records each clip with `adb screenrecord`, which carries video only (`hasAudio: false`).
+- **Saved files.** Still frames (4 per clip by default) are saved under `<artifacts>/sessions/<session id>/video-frames/`. Adding `--record` also saves each clip under `video-clips/`, adds `clipPath`, and writes `steps.json`. Nothing is uploaded to Lusor, while your configured vision and transcription endpoints receive the frames and audio you send.
+
+## Output fields
+
+A video `scrape` returns `markdown`, `videos` (one entry), `warning`, and `metadata` (`videosRead`, `videoSecondsWatched`). A video `crawl` returns one document per video in `data` and a top-level `videoSecondsWatched`. Each entry in `videos` carries:
+
+| Field | Meaning |
+| --- | --- |
+| `handle`, `displayName` | Visible `@handle` (or `null` when not shown) and creator display name |
+| `caption`, `likes`, `comments`, `audioTitle` | Caption text, engagement counts, and sound title read from clip frames |
+| `scenes`, `onScreenText` | Short scene summaries and visible overlay text |
+| `frames` | Saved PNG frame paths and `timestampSeconds` under `video-frames/` |
+| `hasAudio`, `transcript`, `transcriptChunks` | Whether the clip had audio and the Whisper transcript (`null` if video-only or unconfigured) |
+| `answer`, `match`, `extracted` | Answer and boolean match for `--prompt` / `--video-prompt`, plus `extracted` when `runLocal` receives `schema` |
+| `clipPath`, `startMs`, `endMs` | Saved MP4 clip path (only with `--record`) and clip timestamps from run start |
+
+## Common failures and recovery
+
+| Symptom or error | Cause | Fix |
+| --- | --- | --- |
+| `video_reader_unconfigured` | Neither `OPENAI_API_KEY` nor `LUSOR_VIDEO_READER_*` is set | Set `OPENAI_API_KEY` or `LUSOR_VIDEO_READER_BASE_URL`, `LUSOR_VIDEO_READER_API_KEY`, and `LUSOR_VIDEO_READER_MODEL` in your environment. |
+| `ffmpeg` not found | `ffmpeg` is missing from `PATH` | Install `ffmpeg` (for example `brew install ffmpeg` or `apt install ffmpeg`) and verify `ffmpeg -version`. |
+| `transcript` is `null` | Android clips are video only, no transcriber key was set, or iPhone ReplayKit audio did not arrive | On iPhone, confirm port `9301` is forwarded, Broadcast started, and the app is playing sound; set `OPENAI_API_KEY` or `LUSOR_VIDEO_TRANSCRIBER_API_KEY` in your environment. |
+| `unsupported_format` when adding `--cloud` | Hosted `scrape` and `crawl` do not accept `video` | Drop `--cloud` for local single-phone video scraping, or use `lusor search "<query>" --cloud --app tiktok` on an enabled workspace. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Local CLI" icon="terminal" href="/core/local-cli">
+    Full command reference for npx lusor-ai on Android and iPhone.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Read single app pages as Markdown, JSON, screenshots, or local video.
+  </Card>
+  <Card title="Crawl" icon="layer-group" href="/core/crawl">
+    Walk list rows locally or on Lusor Cloud, or crawl feed videos locally.
+  </Card>
+  <Card title="Recordings and replay" icon="film" href="/agents/recordings-and-replay">
+    Configure local --record iPhone stream ports and cloud session replays.
+  </Card>
+</CardGroup>

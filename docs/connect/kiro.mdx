@@ -1,0 +1,95 @@
+---
+title: "Kiro"
+description: "Add Lusor to Kiro IDE and Kiro CLI as a remote MCP server in ~/.kiro/settings/mcp.json or with kiro-cli."
+---
+
+Kiro IDE and Kiro CLI share `~/.kiro/settings/mcp.json` (global) and `.kiro/settings/mcp.json` (workspace), and both handle browser-based OAuth sign-in automatically for remote HTTP MCP servers.
+
+## Prerequisites
+
+- [Kiro IDE](https://kiro.dev) or Kiro CLI (`kiro-cli`) installed.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+<Note>
+Automatic browser OAuth sign-in applies to Kiro IDE and Kiro CLI. In Kiro Web and Kiro Mobile sessions, authenticate a remote MCP server with an API key header (see below) or a Kiro Power.
+</Note>
+
+## Add Lusor to Kiro IDE and Kiro CLI
+
+<Steps>
+  <Step title="Add the server in mcp.json or via Kiro CLI">
+    **Kiro IDE:** Open the Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows and Linux), run **Kiro: Open user MCP config (JSON)** (or **Kiro: Open workspace MCP config (JSON)**), and add `lusor` under `mcpServers`:
+
+    ```json ~/.kiro/settings/mcp.json
+    {
+      "mcpServers": {
+        "lusor": {
+          "url": "https://mcp.lusor.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    **Kiro CLI:** Run one command to write the same global entry to `~/.kiro/settings/mcp.json`:
+
+    ```bash
+    kiro-cli mcp add --name lusor --url https://mcp.lusor.ai/mcp --scope global
+    ```
+  </Step>
+  <Step title="Sign in">
+    Kiro opens the Lusor OAuth sign-in in your browser automatically on first connect. Sign in to Lusor and choose your workspace.
+  </Step>
+  <Step title="Verify the connection">
+    From Kiro CLI, run a harmless status check:
+
+    ```bash
+    kiro-cli mcp status --name lusor
+    ```
+
+    Expected result: `lusor` shows as loaded with its 19 sign-in tools (`kiro-cli mcp list` lists all configured servers).
+  </Step>
+  <Step title="Try a read-only check">
+    In Kiro IDE or Kiro CLI, ask: *"List my Lusor phones."*
+
+    Expected result: Kiro calls `lusor_list_phones` and lists each phone's name, id, and online status without opening any app.
+  </Step>
+</Steps>
+
+## Use an API key instead
+
+Kiro expands `${LUSOR_API_KEY}` in `headers` from your process environment so no static key enters `mcp.json`. Keep this entry in your user-level `~/.kiro/settings/mcp.json` (never in a committed workspace `.kiro/settings/mcp.json`), set `LUSOR_API_KEY` via a secret manager or launch environment rather than shell history, and approve the variable when Kiro prompts for environment expansion:
+
+```json ~/.kiro/settings/mcp.json
+{
+  "mcpServers": {
+    "lusor": {
+      "url": "https://mcp.lusor.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LUSOR_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Use a key from **API keys** in the [Lusor app](https://app.lusor.ai). An API key unlocks all 26 MCP tools.
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Kiro knows tested mobile app flows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Kiro can also invoke [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in its terminal against local Android phones, iPhones, emulators, simulators, or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `401 Unauthorized` with `${LUSOR_API_KEY}` | `LUSOR_API_KEY` is not set in Kiro's environment, or environment variable expansion was not approved | Set `LUSOR_API_KEY` in Kiro's launch environment and approve expansion when prompted, or remove `headers` and use OAuth. |
+| Workspace config overrides global config | Kiro loads Agent config, then `.kiro/settings/mcp.json`, then `~/.kiro/settings/mcp.json` | Check `kiro-cli mcp list` and remove duplicate `lusor` entries in higher-priority files. |
+| OAuth session expired mid-run | Access token expired without a refresh token | Reconnect in Kiro or open `/mcp` in Kiro CLI to complete a fresh browser sign-in. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.
