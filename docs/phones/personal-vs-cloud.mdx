@@ -1,39 +1,55 @@
 ---
 title: "Your own phone vs Lusor Cloud Phones"
 sidebarTitle: "Personal vs Cloud"
-description: "Compare pairing your own iPhone or Android phone for free with running AI agents on Lusor Cloud Android phones ($40/month): setup, local CLI vs paired workspace, parallel runs, resets, regional IP and GPS, and billing."
+description: "Compare pairing your own iPhone or Android phone for free with running AI agents on Lusor Cloud Phones (Cloud Android and Cloud iPhone): setup, local CLI vs paired workspace, parallel runs, resets, regional IP and GPS, and billing."
 ---
 
-Pair your own iPhone or Android phone with Lusor for free when you want AI agents to use apps and accounts you are already signed in to. Choose a Lusor Cloud Android phone ($40/month per phone) when you need no hardware, parallel runs (add up to 100 Cloud Android phones in one API call), clean wipes between tasks, or a chosen regional IP and GPS.
+Pair your own iPhone or Android phone with Lusor for free when you want AI agents to use apps and accounts you are already signed in to. Choose a Lusor Cloud Phone when you need no hardware, parallel runs, clean wipes on Cloud Android, or a chosen exit country. Cloud Android is $40/month per phone. Cloud iPhone is a hosted iOS 27 virtual iPhone with strict per-seat isolation at $150/month billed monthly, or $120/month billed annually ($1,440/year, 20% savings).
 
-Both paired personal phones and Cloud Android phones run the same agents, MCP tools, and API calls inside a Lusor Cloud workspace. You can also run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) directly from your computer on your own phone with no Lusor account.
+Paired personal phones, Cloud Android phones, and Cloud iPhones all run the same agents, MCP tools, and API calls inside a Lusor Cloud workspace. You can also run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) directly from your computer on your own phone with no Lusor account.
 
-## Local CLI vs paired Cloud workspace vs Cloud Android
+## Local CLI vs paired Cloud workspace vs Cloud Phones
 
 | Mode | Hardware and setup | Account and billing | Recordings |
 | --- | --- | --- | --- |
 | **Local CLI (`npx lusor-ai`)** | Your own Android over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or Android Emulator (no Mac needed). Your own iPhone requires a Mac with Xcode running WebDriverAgent (`--wda-url` over an isolated tunnel, USB `iproxy`, or iOS Simulator). | No Lusor account. Uses your own model API key for `run` and `interact --prompt`; tree `scrape`, `crawl`, and `--direct`/`--code` need no model key. | Opt-in only (`--record`), saved locally as `recording.mp4` and `steps.json`. |
-| **Paired personal phone (Lusor Cloud)** | iOS 27 iPhone via [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) over Wi-Fi with no computer; iOS 17 to 26 iPhone via [Lusor Mac app](/help/connect-your-iphone) on Apple silicon Mac + full Xcode (USB first setup, then Wi-Fi); Android 12+ via [Lusor Launcher](/help/connect-your-android) (no Mac). | Lusor account required. Free to pair (uses a plan phone slot); agent sessions use credits for the model, with no Lusor Phone minutes and no Lusor Internet data. | Hosted agent sessions record by default. Non-agent sessions record when `"recording": true` is sent. |
+| **Paired personal phone (Lusor Cloud)** | iOS 27 or later iPhone via [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) over Wi-Fi with no computer; iOS 17 to 26 iPhone via [Lusor Mac app](/help/connect-your-iphone) on Apple silicon Mac + full Xcode (USB first setup, then Wi-Fi); Android 12+ via [Lusor Launcher](/help/connect-your-android) (no Mac). | Lusor account required. Free to pair (uses a plan phone slot); agent sessions use credits for the model, with no Lusor Phone minutes and no Lusor Internet data. | Hosted agent sessions record by default. Non-agent sessions record when `"recording": true` is sent. |
 | **Lusor Cloud Android** | Provisioned in the [Lusor app](https://app.lusor.ai) or over the API in minutes. No phone, computer, or cables. | Lusor account and plan. $40/month per Cloud Android phone (uses a plan phone slot), plus model credits, Lusor Phone minutes, and Lusor Internet data (except BYO proxy traffic). | Hosted agent sessions record by default. Non-agent sessions record when `"recording": true` is sent. |
+| **Lusor Cloud iPhone** | Hosted iOS 27 virtual iPhone with strict per-seat isolation, provisioned from **Add phone** in the [Lusor app](https://app.lusor.ai) in minutes. Supports App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. No phone, computer, or cables. | Lusor account and plan. $150/month billed monthly, or $120/month billed annually ($1,440/year, 20% savings). Uses a plan phone slot. First Cloud iPhone activation grants a one-time bonus of 10,000 non-expiring credits. Usage also bills model credits, Lusor Phone minutes, and Lusor Internet data. | Hosted agent sessions record by default. Non-agent sessions record when `"recording": true` is sent. |
 
 ## Side by side
 
 | | Your own phone | Lusor Cloud Phone |
 | --- | --- | --- |
-| **Setup** | On iOS 27, pair the iPhone in the Lusor iPhone app over Wi-Fi with no computer, or use the Mac path. On iOS 17 to 26, pair it through the Lusor Mac app on a Mac with Apple silicon and full Xcode, with a USB cable for the first connection and Wi-Fi after setup. On Android 12 or later, install the Lusor Launcher app on the phone. Android setup takes about a minute. | Add Cloud Android with **Add phone** on the **Phones** page in the [Lusor app](https://app.lusor.ai) or with the API. A new Cloud Phone is ready in minutes, with no hardware, cables or pairing. |
-| **Operating system** | iPhone on iOS 17 or later. Android 12 or later. | Cloud Android. |
+| **Setup** | On iOS 27 or later, pair the iPhone in the Lusor iPhone app over Wi-Fi with no computer, or use the Mac path. On iOS 17 to 26, pair it through the Lusor Mac app on a Mac with Apple silicon and full Xcode, with a USB cable for the first connection and Wi-Fi after setup. On Android 12 or later, install the Lusor Launcher app on the phone. Android setup takes about a minute. | Add Cloud Android or Cloud iPhone with **Add phone** on the **Phones** page in the [Lusor app](https://app.lusor.ai). Cloud Android can also be added with the API (`POST /v1/workspaces/{workspaceId}/devices/deploy`) or MCP (`lusor_add_phone`). A new Cloud Phone is ready in minutes, with no hardware, cables, or pairing. |
+| **Operating system** | iPhone on iOS 17 or later. Android 12 or later. | Cloud Android and Cloud iPhone (hosted iOS 27 virtual iPhone with strict per-seat isolation). |
 | **Existing apps and signed-in accounts** | The agent uses the apps, accounts and data already on your phone. | Starts as a fresh phone. Install apps and sign in once, and they stay on the phone until you wipe or remove it. |
-| **Parallel runs** | One run at a time per phone. To run side by side, pair more phones. | One run at a time per phone. Add more Cloud Android phones from the app, or up to 100 in one API call, and send each run to a different phone. |
-| **App installs** | Install apps on the phone yourself, or ask an agent to install a free app from the phone's app store. | Install apps from the Lusor app catalog in the Lusor app, over MCP or with the API, and follow each install's progress. |
-| **Clean wipe and reset** | Lusor never wipes your phone. Removing it from your workspace only disconnects it. | A workspace admin wipes the phone in **Phone settings**. It comes back as a fresh phone in about 5 to 10 minutes. The API follows the wipe's progress. |
-| **Regional IP and GPS** | Uses the phone's own Internet connection and real location. | Pick the country the phone's traffic exits from, on a rotating or a persistent IP, on a home or mobile network, or through your own proxy, and change it later. GPS and timezone follow the IP, or you set your own. |
-| **Locale, timezone and device identity** | Whatever you set on the phone yourself. | Set the system language, region, timezone and the device identity apps read with the API, and reset the advertising ID. |
-| **Chrome over CDP** | Your own Android phone, with Lusor Launcher's full access turned on. Not on iPhone. | Cloud Android. |
+| **Parallel runs** | One run at a time per phone. To run side by side, pair more phones. | One run at a time per phone. Add more Cloud Android phones or Cloud iPhones from the app, or up to 100 Cloud Android phones in one API call, and send each run to a different phone. |
+| **App installs** | Install apps on the phone yourself, or ask an agent to install a free app from the phone's app store. | On Cloud Android, install apps directly from the Lusor Dashboard, REST API, SDK, or MCP (`lusor_install_app`), and follow each install's progress. On Cloud iPhone, install apps directly from the Lusor Dashboard, REST API, or SDK, or sign in to the App Store inside the phone. Full Apple Services work on Cloud iPhone, including App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. MCP `lusor_install_app` is Cloud Android only for now. |
+| **Clean wipe and reset** | Lusor never wipes your phone. Removing it from your workspace only disconnects it. | On Cloud Android, a workspace admin wipes the phone in **Phone settings**. It comes back as a fresh phone in about 5 to 10 minutes. The API follows the wipe's progress. Wiping and resetting a Cloud iPhone is not available yet. |
+| **Regional IP and GPS** | Uses the phone's own Internet connection and real location. | On Cloud Android, pick the country the phone's traffic exits from, on a rotating or a persistent IP, on a home or mobile network, or through your own proxy, and change it later. GPS and timezone follow the IP, or you set your own. On Cloud iPhone, pick the exit country at purchase. It uses rotating Lusor Internet in that country, and its timezone matches the country. Changing the internet location after purchase and bringing your own proxy are not available on Cloud iPhone yet. |
+| **Locale, timezone and device identity** | Whatever you set on the phone yourself. | On Cloud Android, set the system language, region, timezone, and the device identity apps read with the API, and reset the advertising ID. On Cloud iPhone, the timezone matches the exit country chosen at purchase. |
+| **Chrome over CDP** | Your own Android phone, with Lusor Launcher's full access turned on. Not on iPhone. | Cloud Android only. Not on Cloud iPhone. |
 | **Agent Mail and SMS** | Workspace phone numbers and Agent Mail addresses work with any phone. The agent can also use the SIM, messages and mail apps already on your phone. | Workspace phone numbers and Agent Mail addresses work with any phone. Your workspace plan sets how many Agent Mail addresses are included. |
-| **Billing** | Free to pair. Takes one of your plan's phone slots. Agent sessions use credits for the model. Agents and Interact use no Lusor Phone minutes, and the phone uses no Lusor Internet data. | Billed per phone each month, separately from your plan. Cloud Android is $40 and takes one phone slot. Agent sessions use credits for the model, and agent time uses Lusor Phone minutes. Each Interact turn also uses Lusor Phone minutes while it runs, even when no model runs. Traffic uses Lusor Internet data, except traffic through your own proxy. |
+| **Billing** | Free to pair. Takes one of your plan's phone slots. Agent sessions use credits for the model. Agents and Interact use no Lusor Phone minutes, and the phone uses no Lusor Internet data. | Billed per phone, separately from your plan. Each Cloud Phone takes one plan phone slot. Cloud Android is $40/month. Cloud iPhone is $150/month billed monthly, or $120/month billed annually ($1,440/year, 20% savings). When your first Cloud iPhone is activated, your workspace receives a one-time bonus of 10,000 credits that never expire. Agent sessions use credits for the model, and agent time uses Lusor Phone minutes. Each Interact turn also uses Lusor Phone minutes while it runs, even when no model runs. Traffic uses Lusor Internet data, except Cloud Android traffic through your own proxy. |
 | **Live view and recording** | Watch live in the Lusor app, or stream the screen into your own app with the API. Agent sessions on the phone are recorded by default. Sessions without an agent are recorded when you turn recording on. A phone that cannot record, for example a locked one, reports why. See [Recordings and replay](/agents/recordings-and-replay). | Watch live in the Lusor app. API keys read the screen with `screenshot` and `state` actions instead of a live stream. Recording follows the same rules as on your own phone. |
 
 See [Pricing](https://lusor.ai/pricing) for the price of a Cloud Phone and the phone slots, credits and Lusor Phone minutes on each plan.
+
+## Cloud iPhone limits
+
+Cloud iPhone runs hosted iOS 27 with strict per-seat isolation and full Apple Services support: App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest all work. You can also install apps directly from the Lusor Dashboard, REST API, and SDK.
+
+Current limits on Cloud iPhone:
+
+- No cellular SIM, eSIM, or cellular SMS. Use workspace phone numbers and Agent Mail instead.
+- No Apple Pay.
+- No FairPlay DRM video streaming.
+- No camera.
+- No Chrome over CDP (Android only).
+- Some Cloud Android management features are not available on Cloud iPhone yet: changing the internet location after purchase (Cloud iPhone uses rotating Lusor Internet in the country chosen at purchase, with no bring-your-own-proxy yet), wiping and resetting, removing one Cloud iPhone at a time (cancelling the Cloud iPhone subscription in **Billing** under **Settings** removes all Cloud iPhones on that subscription), moving a Cloud iPhone to another workspace, adding or removing Cloud iPhones through `POST /v1/workspaces/{workspaceId}/devices/deploy` or MCP `lusor_add_phone`, or installing apps through MCP `lusor_install_app`.
+
+See [Lusor iPhone limits](/help/lusor-phones#lusor-iphone-limits) for the full list.
 
 ## When to pick your own phone
 
@@ -47,7 +63,7 @@ See [Pricing](https://lusor.ai/pricing) for the price of a Cloud Phone and the p
 - You want to start without a phone, a computer or a cable.
 - You run many tasks at once, each on its own phone.
 - Each run should start clean, so you wipe a Cloud Android phone between runs.
-- The task needs a chosen country, a rotating or persistent IP, and a matching GPS location and timezone.
+- The task needs a chosen country and a matching timezone, or, on Cloud Android, a persistent IP, a saved proxy, and a matching GPS location.
 - You keep using your own phone while the agent works.
 
 ## Switch with one device ID
@@ -80,7 +96,7 @@ On the 9 November 2026 production Lusor build (DeepSeek V4.1 Flash, low reasonin
 
 <CardGroup cols={2}>
   <Card title="Install the iPhone app" icon="mobile" href="/help/install-the-iphone-app">
-    Pair an iPhone on iOS 27 over Wi-Fi, with no computer.
+    Pair an iPhone on iOS 27 or later over Wi-Fi, with no computer.
   </Card>
   <Card title="Connect your iPhone" icon="laptop" href="/help/connect-your-iphone">
     Pair an iPhone through the Lusor Mac app.
@@ -100,18 +116,18 @@ On the 9 November 2026 production Lusor build (DeepSeek V4.1 Flash, low reasonin
 
 ### Do I need a Mac to run AI agents on my own phone?
 
-Not for Android. Both the local CLI (`npx lusor-ai` over Wi-Fi `adb connect` or Wireless Debugging, USB `adb`, or an emulator) and Lusor Cloud pairing via [Lusor Launcher](/help/connect-your-android) work without a Mac. For iPhone, iOS 27 pairs to Lusor Cloud over Wi-Fi using the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) with no computer, while iOS 17 to 26 Cloud pairing and local `npx lusor-ai` iPhone runs require a Mac with Xcode.
+Not for Android. Both the local CLI (`npx lusor-ai` over Wi-Fi `adb connect` or Wireless Debugging, USB `adb`, or an emulator) and Lusor Cloud pairing via [Lusor Launcher](/help/connect-your-android) work without a Mac. For iPhone, iOS 27 or later pairs to Lusor Cloud over Wi-Fi using the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) with no computer, while iOS 17 to 26 Cloud pairing and local `npx lusor-ai` iPhone runs require a Mac with Xcode.
 
 ### What is the difference between running `npx lusor-ai` locally and pairing my phone to Lusor Cloud?
 
 Running `npx lusor-ai` locally needs no Lusor account, uses your own model API key, saves recordings only when you pass `--record`, and does not include hosted capabilities such as `map`, remote MCP (`https://mcp.lusor.ai/mcp`), Vault secrets, or Lusor Phone fleets. Pairing your phone to Lusor Cloud is free (using a plan phone slot) and makes that phone reachable from remote MCP clients (Claude, ChatGPT, Cursor, Codex), the Lusor API, and hosted replays.
 
-### How many Cloud Android phones can run in parallel?
+### How many Lusor Cloud Phones can run in parallel?
 
-Each phone runs one task at a time. You can add up to 100 Cloud Android phones in a single API call (up to your plan's phone slots) and send one task to each device id in parallel.
+Each phone runs one task at a time. You can add more Cloud Android phones or Cloud iPhones from the Lusor app, or add up to 100 Cloud Android phones in a single API call (up to your plan's phone slots), and send one task to each device id in parallel.
 
-### Are agent runs recorded on both personal phones and Cloud Android?
+### Are agent runs recorded on both personal phones and Lusor Cloud Phones?
 
-Hosted agent sessions on both paired personal phones and Cloud Android phones are recorded by default (with non-agent sessions recording when `"recording": true` is sent). Local CLI runs with `npx lusor-ai` record only when you pass `--record`, keeping `recording.mp4` and `steps.json` on your computer. See [Recordings and replay](/agents/recordings-and-replay).
+Hosted agent sessions on paired personal phones, Cloud Android phones, and Cloud iPhones are recorded by default (with non-agent sessions recording when `"recording": true` is sent). Local CLI runs with `npx lusor-ai` record only when you pass `--record`, keeping `recording.mp4` and `steps.json` on your computer. See [Recordings and replay](/agents/recordings-and-replay).
 
 Last updated: 2026-12-18

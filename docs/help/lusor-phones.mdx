@@ -1,21 +1,25 @@
 ---
 title: "Lusor Phones"
-description: "What a Lusor Phone is, what it costs, how to add and remove one, wipe and reset it, and set its internet location."
+description: "What a Lusor Phone is, what it costs, how to add and remove one, wipe and reset it, set its internet location, and Lusor iPhone capabilities and limits."
 ---
 
-A Lusor Phone is a cloud Android phone that Lusor runs for you. It is private to your workspace, always on, and ready for your agents, so you can put your own phone down. You can install apps on it, and agents use it the same way they use your own phone.
+A Lusor Phone is a cloud phone that Lusor runs for you. It is private to your workspace, always on, and ready for your agents, so you can put your own phone down. You can install apps on it, and agents use it the same way they use your own phone.
 
-Add **Lusor Android** from **Add phone** in the Lusor app.
+There are two kinds, both added from **Add phone** in the Lusor app:
+
+- **Lusor Android.** A cloud Android phone.
+- **Lusor iPhone.** A hosted iOS 27 virtual iPhone with strict per-seat isolation and full Apple Services support. See [Lusor iPhone limits](#lusor-iphone-limits).
 
 ## What it costs
 
-Each Lusor Phone is billed per phone each month, separately from your plan. See [lusor.ai/pricing](https://lusor.ai/pricing).
+Each Lusor Phone is billed per phone, separately from your plan. See [lusor.ai/pricing](https://lusor.ai/pricing).
 
 - A Lusor Android is $40 per month.
-- Each Lusor Android uses one of your plan's phone slots.
+- A Lusor iPhone is $150 per month billed monthly, or $120 per month billed annually ($1,440 per year, 20% savings). When your first Lusor iPhone is activated, your workspace receives a one-time bonus of 10,000 credits. Bonus credits never expire.
+- Each Lusor Phone uses one of your plan's phone slots.
 - Agent time on your Lusor Phones counts toward your plan's **Lusor Phone minutes**.
 - Data your Lusor Phones send and receive counts toward your **Lusor Internet** GB, even when no agent is running.
-- A Lusor Android can also use your own proxy. Traffic through your own proxy doesn't use your Lusor Internet data and costs nothing extra.
+- A Lusor Android can also use your own proxy. Traffic through your own proxy does not use your Lusor Internet data and costs nothing extra. A Lusor iPhone always uses Lusor Internet.
 
 See [Plans and credits](/help/plans-and-credits) for the allowances on each plan.
 
@@ -23,14 +27,30 @@ See [Plans and credits](/help/plans-and-credits) for the allowances on each plan
 
 You need to be a workspace admin to buy phones.
 
-1. Open the **Phones** tab and choose **Add phone**.
-2. Under **IP type**, choose:
-   - **Persistent** (recommended): the phone's IP address stays the same.
-   - **Rotating**: the IP address changes at least once every 24 hours.
-3. Under **IP location**, choose a country. The phone's GPS and timezone are set to match it automatically.
-4. Choose how many phones you want, then choose **Confirm and pay**.
+<Tabs>
+  <Tab title="Lusor Android">
+    1. Open the **Phones** tab and choose **Add phone**.
+    2. Under **Phone type**, choose **Lusor Android**.
+    3. Under **IP type**, choose:
+       - **Persistent** (recommended): the phone's IP address stays the same.
+       - **Rotating**: the IP address changes at least once every 24 hours.
+    4. Under **IP location**, choose a country. The phone's GPS and timezone are set to match it automatically.
+    5. Choose how many phones you want, then choose **Confirm and pay**.
 
-If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
+    If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
+  </Tab>
+  <Tab title="Lusor iPhone">
+    1. Open the **Phones** tab and choose **Add phone**.
+    2. Under **Phone type**, choose **Lusor iPhone**.
+    3. **IP type** is **Rotating**: the IP address changes at least once every 24 hours.
+    4. Under **IP location**, choose the country the phone's traffic exits from. The phone's timezone is set to match it.
+    5. Choose how many phones you want, then choose **Confirm and pay**.
+
+    If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
+
+    See [Lusor iPhone limits](#lusor-iphone-limits) for supported Apple Services, app installs, and current limits.
+  </Tab>
+</Tabs>
 
 New phones are added in your default workspace.
 
@@ -40,9 +60,22 @@ A new phone shows **Setting up** on the Phones page until it is ready.
 
 On the **Phones** page, each phone has a row of controls under its screen. Choose **Phone settings** to open the settings for that phone. In a chat, the same button is in the top bar.
 
+## Lusor iPhone limits
+
+A Lusor iPhone is a hosted iOS 27 virtual iPhone with strict per-seat isolation. Full Apple Services work on Lusor iPhone, including the App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. You can install apps directly through the Lusor Dashboard, REST API, and SDK, or by signing in to the App Store inside the phone.
+
+Current limits on Lusor iPhone:
+
+- **No cellular SIM, eSIM, or cellular SMS.** Use workspace phone numbers and Agent Mail instead.
+- **No Apple Pay.**
+- **No FairPlay DRM video streaming.**
+- **No camera.**
+- **No Chrome over CDP.** Chrome DevTools Protocol access is Android only.
+- **Some Cloud Android management features are not available on Lusor iPhone yet.** You cannot change a Lusor iPhone's internet location after purchase (it uses rotating Lusor Internet in the country chosen at purchase, with no bring-your-own-proxy yet), wipe and reset it, remove one Lusor iPhone at a time, move it to another workspace, add or remove Lusor iPhones through `POST /v1/workspaces/{workspaceId}/devices/deploy` or MCP `lusor_add_phone`, or install apps through MCP `lusor_install_app` (Cloud Android only for now). See the sections below.
+
 ## Change the internet location
 
-These settings apply to Lusor Android.
+These settings apply to Lusor Android. A Lusor iPhone keeps the rotating Lusor Internet connection and the exit country you chose at purchase, and does not support bring-your-own-proxy yet.
 
 1. Open **Phone settings** → **Internet & Location**. You can also choose **Internet & location** from the phone menu.
 2. Under **Connection type**, choose **Persistent**, **Rotating · Home** or **Rotating · Mobile**.
@@ -56,7 +89,7 @@ Your own iPhone or Android phone uses its own connection.
 
 ## Wipe and reset a phone
 
-Wiping erases all apps, logins and data on a Lusor Android and returns it to a fresh phone. It cannot be undone. Only workspace admins can wipe a phone.
+Wiping erases all apps, logins and data on a Lusor Android and returns it to a fresh phone. It cannot be undone. Only workspace admins can wipe a phone. A Lusor iPhone cannot be wiped and reset yet.
 
 1. Stop any session running on the phone.
 2. Open **Phone settings** → **Advanced**.
@@ -74,6 +107,9 @@ The phone is unavailable for about 5 to 10 minutes while it resets.
 
     To remove your last Lusor Android, cancel the Phone plan in **Settings** → **Billing**.
   </Tab>
+  <Tab title="Lusor iPhone">
+    You cannot remove one Lusor iPhone at a time yet. Cancelling the Lusor iPhone subscription in **Settings** → **Billing** removes **all** Lusor iPhones on that subscription and deletes their apps, logins, and data. It cannot be undone.
+  </Tab>
   <Tab title="Your own iPhone">
     1. On the **Phones** page, open the phone menu under the iPhone's screen.
     2. Choose **Remove phone…**, then **Remove phone**.
@@ -90,6 +126,6 @@ The phone is unavailable for about 5 to 10 minutes while it resets.
 
 ## Move a phone to another workspace
 
-If you have more than one workspace, open the phone menu and choose **Move to workspace…**.
+If you have more than one workspace, open the phone menu and choose **Move to workspace…**. A Lusor iPhone cannot be moved to another workspace yet. It stays in the workspace where it was bought.
 
 For the API version of these tasks, see [Add and remove phones](/phones/add-and-remove) and [Location and timezone](/phones/location-and-timezone) in the Developers tab.
