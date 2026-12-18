@@ -1,0 +1,10 @@
+{
+  "name": "lusor",
+  "version": "1.3.0",
+  "description": "Drive real iPhones, Android phones, and Lusor Cloud Phones from Gemini CLI. Run autonomous mobile tasks, read structured app data (scrape, search, map, crawl, interact), inspect screenshots and screen state, and perform phone actions.",
+  "mcpServers": {
+    "lusor": {
+      "httpUrl": "https://mcp.lusor.ai/mcp"
+    }
+  }
+}

@@ -1,11 +1,13 @@
 ---
 title: "ChatGPT"
-description: "Add Lusor to ChatGPT from the app directory, or as a custom MCP server in a Business, Enterprise or Edu workspace."
+description: "Connect ChatGPT to your real iPhone, Android phone, or Cloud Android Lusor Phone from the app directory or as a custom MCP server."
 ---
 
-Lusor is in ChatGPT's app directory. Install it from [Lusor in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6af6a18c77cc8191a124ebf654ef9a91), select **Connect**, and sign in to Lusor. Then ask, for example: *"What's on my phone's screen right now?"* If you have no phone connected yet, ask *"Help me connect my phone to Lusor."*
+To let ChatGPT control your real iPhone, Android phone, or a Cloud Android Lusor Phone, install Lusor from [ChatGPT's app directory](https://chatgpt.com/plugins/plugin_asdk_app_6af6a18c77cc8191a124ebf654ef9a91) or add `https://mcp.lusor.ai/mcp` as a custom MCP server in a Business, Enterprise, or Edu workspace. Select **Connect** and sign in to Lusor with OAuth to choose your workspace and grant ChatGPT 19 phone tools with no workspace API key on disk.
 
-Business, Enterprise and Edu workspaces can also add Lusor as a custom MCP server, as below.
+After connecting, ask *"What's on my phone's screen right now?"* or, if no phone is paired yet, *"Help me connect my phone to Lusor."*
+
+Business, Enterprise, and Edu workspaces can also add Lusor as a custom MCP server with the steps below.
 
 ## Business, Enterprise and Edu
 
@@ -34,3 +36,19 @@ Business, Enterprise and Edu workspaces can also add Lusor as a custom MCP serve
 </Steps>
 
 See [Connect an AI app](/connect) for what Lusor allows over MCP.
+
+## FAQ
+
+### Which phones can ChatGPT control through Lusor?
+
+ChatGPT drives any phone in your connected Lusor workspace: a paired Android 12 or later phone through [Lusor Launcher](/help/connect-your-android), an iOS 27 iPhone paired over Wi-Fi in the [Lusor iPhone TestFlight beta](/help/install-the-iphone-app) without a computer (requires a Lusor account), an iOS 17 to 26 iPhone paired through the [Lusor Mac app](/help/connect-your-iphone) on an Apple silicon Mac with Xcode, or a Cloud Android Lusor Phone ($40/month, no hardware needed, requires a Lusor account and plan).
+
+### What can ChatGPT do with OAuth sign-in?
+
+OAuth sign-in grants 19 tools bound to the workspace you select, covering screen reads, taps, typing, `scrape`, `crawl`, `map`, `interact`, and `agent` tasks. It cannot buy, remove, or wipe a Lusor Phone, install catalog apps, or change billing, API keys, members, or Vault secrets.
+
+### Are ChatGPT phone sessions recorded?
+
+Hosted agent sessions on a phone record by default, while sessions without an agent record when you enable recording (see [Recordings and replay](/agents/recordings-and-replay)). Local phone runs through the `npx lusor-ai` CLI record only when you pass `--record`.
+
+Last updated: 2026-12-18

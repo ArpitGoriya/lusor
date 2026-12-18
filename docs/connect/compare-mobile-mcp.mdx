@@ -1,0 +1,93 @@
+---
+title: "Best mobile automation MCP servers in 2026"
+sidebarTitle: "Compare mobile MCP servers"
+description: "Honest comparison of mobile automation MCP servers in 2026: Lusor MCP, Callstack agent-device, Mobile Next mobile-mcp, Mobilerun, and Appium appium-mcp."
+---
+
+The best mobile automation MCP server in 2026 depends on your job: pick **Lusor MCP** (`https://mcp.lusor.ai/mcp`) for remote OAuth or API-key control of real personal and Cloud Android phones with structured app-data extraction, **Callstack `agent-device`** for React Native QA, local or cloud device automation, and Maestro replays, **Mobile Next `mobile-mcp`** for a lightweight local or cloud device bridge, **Mobilerun (`droidrun/mobilerun`)** for a Python agent stack with hosted MCP and hosted agent tasks, or **Appium `appium-mcp`** (`appium/appium-mcp`) to wrap an existing Appium test setup. Lusor combines a hosted remote MCP server (19 OAuth tools or 26 API-key tools) with the open-source local CLI (`npx lusor-ai`) and Playwright-style `page.*` scripts over one shared `InteractEngine`.
+
+## Mobile MCP servers compared
+
+Every competitor row below reflects verified public documentation from each project.
+
+| Server | Setup and phones | Agent runtime and deterministic scripts | Screen reads and refs (Android + iOS) | Screen recording vs app-data and in-app video extraction | Primary focus |
+| --- | --- | --- | --- | --- | --- |
+| **Lusor MCP** (`https://mcp.lusor.ai/mcp` + `npx lusor-ai`) | Remote HTTP MCP for paired iPhone (iOS 27 Wi-Fi TestFlight beta with no computer, or iOS 17 to 26 via Lusor Mac app on Apple silicon + Xcode), paired Android 12+ (Lusor Launcher), or Cloud Android ($40/month). Local CLI (`npx lusor-ai`) needs no account or Mac for Android (`adb` over Wi-Fi, USB, or emulator); local iPhone CLI requires a Mac with Xcode WDA runner. | Yes. Pi runtime (`ExtensionFactory` + `codemode`), `@lusor/pi-phone-use`, and deterministic `--code` / `--direct` turns with `@lusor/sdk` over the same `InteractEngine`. | Yes. `page.getByText`, `page.getByLabel`, `page.getByTestId`, `page.snapshot()`, and generational `{ ref, seq }` refs with `StaleRefError` across Android and iOS. | Hosted sessions record video by default; local CLI records with `--record`. Also ships app-data `scrape`, `crawl`, `map`, hosted video-app `search` (on enabled workspaces), and in-app video extraction via `--formats video` (iPhone ReplayKit H.264 with app audio; Android video clips). | Mobile app data and closed-loop agent automation |
+| **Callstack `agent-device`** | CLI, MCP server, and Node client driving local and cloud Android and iOS devices and simulators. | No built-in agent runtime or codemode. Exports `.ad` and Maestro YAML replays. | Partial. Ships `@e2` accessibility refs and `--settle` diffs; uses a custom Node API (`client.apps.open`, `interactions.press`) rather than Playwright `page.*`. | Supports screen recording and replay export. No `scrape`, `crawl`, `map`, or in-app video/audio extraction. | Coding-agent QA, React Native debugging, and CI verification |
+| **Mobile Next `mobile-mcp`** | MCP server with a `/mobile-mirror` terminal pane for local real phones, simulators, and cloud devices. | No built-in agent runtime or deterministic SDK. | No Playwright `page.*` API. Provides structured UI output, element refs, and coordinate clicks (`mobile_click_on_screen_at_coordinates`). | Supports saved screen recordings (`mobile_start_screen_recording` / `mobile_stop_screen_recording`), device control, logs, and crash reports. No `scrape`, `crawl`, `map`, or in-app video extraction. | Lightweight MCP bridge for real, simulated, and cloud phones |
+| **Mobilerun (`droidrun/mobilerun`)** | Cloud phone fleet with hosted MCP, hosted agent tasks, and local Python tooling. | Partial. Hosted agent tasks plus custom Python agent extensions (`@function` tools and `mobilerun-agents`) with raw-coordinate JSONL macro replay; no coding-agent runtime or live codemode REPL. | No Playwright `page.*` API. Custom Python calls (`phone.tap_text()`, `agent.do()`, `agent.expect()`); macros replay raw coordinates. | Prompt-based Pydantic `output=` extraction; no `scrape`, `crawl`, `map`, or in-app video extraction. | General mobile agent, hosted MCP, and cloud phone fleet |
+| **Appium `appium-mcp` (`appium/appium-mcp`)** | Connects to a local or remote Appium server, or runs Android and iOS Appium drivers. | No built-in agent runtime; exposes WebDriver session commands to an external LLM. | XML page source, WebDriver locators, and AI locators on Android and iOS. Default XML page source carries many attributes per element and uses far more tokens than a compact screen tree unless trimmed with driver settings such as `ignoreUnimportantViews`. | Supports MP4 screen recordings. No `scrape`, `crawl`, `map`, or in-app video extraction. | Bridging existing Appium, XCUITest, or UiAutomator2 test suites to MCP clients |
+
+## When to pick another tool
+
+- **Pick Callstack `agent-device`** when your main workflow is React Native debugging, local or cloud CI verification for apps you own, screen recording, or exporting Maestro YAML test replays.
+- **Pick Mobile Next `mobile-mcp`** when you want a lightweight MCP bridge for real, simulated, or cloud phones with structured UI output, coordinate taps, screen recordings, device logs, crash reports, and terminal screen mirroring.
+- **Pick Mobilerun (`droidrun/mobilerun`)** when your stack is Python-first and you want its hosted MCP, hosted agent tasks, Python `@function` extensions, and Pydantic `output=` helpers.
+- **Pick Appium `appium-mcp` (`appium/appium-mcp`)** when your team already maintains Appium, XCUITest, or UiAutomator2 test infrastructure and wants an MCP client with AI locators and MP4 screen recordings on top of those drivers.
+
+## Connect Lusor MCP
+
+Add `https://mcp.lusor.ai/mcp` to any remote-MCP client and sign in with your Lusor account. For API-key authentication in generic remote MCP clients, configure `Authorization: Bearer $LUSOR_API_KEY` in your client's header settings (setting `LUSOR_API_KEY` alone does not send the header).
+
+<CodeGroup>
+
+```bash Claude Code
+claude mcp add --transport http lusor https://mcp.lusor.ai/mcp
+```
+
+```bash Codex CLI
+codex mcp add lusor --url https://mcp.lusor.ai/mcp
+codex mcp login lusor
+```
+
+```json Cursor (.cursor/mcp.json)
+{
+  "mcpServers": {
+    "lusor": {
+      "url": "https://mcp.lusor.ai/mcp"
+    }
+  }
+}
+```
+
+```bash Local CLI (no Lusor account)
+npx lusor-ai devices
+npx lusor-ai scrape app://settings --formats markdown
+```
+
+</CodeGroup>
+
+For web, Desktop, and mobile clients (Claude, ChatGPT, Grok, Perplexity), add `https://mcp.lusor.ai/mcp` as a custom connector or install Lusor from [ChatGPT's app directory](/connect/chatgpt). See [Connect an AI app](/connect) for all 16 client guides.
+
+### OAuth (19 tools) vs API key (26 tools)
+
+Lusor enforces a strict tool boundary based on how the MCP client authenticates:
+
+- **Sign in with Lusor (OAuth) gives 19 tools:** `lusor_scrape`, `lusor_search`, `lusor_map`, `lusor_crawl`, `lusor_check_crawl_status`, `lusor_interact`, `lusor_interact_stop`, `lusor_agent`, `lusor_agent_status`, `lusor_agent_reply`, `lusor_stop`, `lusor_list_phones`, `lusor_get_phone`, `lusor_connect_phone`, `lusor_check_connection`, `lusor_screenshot`, `lusor_screen_state`, `lusor_phone_action`, and `lusor_report_issue`. The AI app never sees a static key, and billing, API keys, members, vault secrets, and phone purchases stay blocked.
+- **Workspace API key (`Authorization: Bearer $LUSOR_API_KEY`) gives 26 tools:** those 19 plus `lusor_add_phone`, `lusor_remove_phone`, `lusor_wipe_phone`, `lusor_install_app`, `lusor_list_app_installs`, `lusor_api_ref`, and `lusor_api_call`. On an OAuth connection, those 7 tools refuse and start nothing.
+
+Hosted agent sessions run through Lusor MCP record video and step-by-step screenshots by default. Local CLI runs (`npx lusor-ai`) record `recording.mp4` and `steps.json` on your computer only when you pass `--record`.
+
+## Benchmark note
+
+On the 9 November 2026 production Lusor build (DeepSeek V4.1 Flash, low reasoning effort), the Lusor Harness scored 116/116 on Mobilerun's fork of the AndroidWorld grader and 114/116 on Google's original grader, with a 48.2 s median per task and $2.95 total model cost across all 116 tasks. The open-source CLI and local runner in `lusor-ai/lusor` are a separate release and have not been benchmarked. See [AndroidWorld results](/benchmarks/androidworld-results).
+
+## FAQ
+
+### Which mobile MCP server works remotely with Claude web, Claude Desktop, and ChatGPT?
+
+Lusor MCP runs as a hosted Streamable HTTP server at `https://mcp.lusor.ai/mcp` with OAuth sign-in, so web and mobile clients such as Claude and ChatGPT can reach your paired iPhone, paired Android phone, or Cloud Android phone directly. Local-only stdio MCP servers require a local host process and cannot be added directly as remote cloud connectors.
+
+### Can I automate an iPhone over MCP without a Mac?
+
+Yes, on iOS 27 through Lusor Cloud. Install the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) and pair over Wi-Fi with no computer, using a Lusor account. On iOS 17 to 26, pairing an iPhone with Lusor Cloud requires an Apple silicon Mac with full Xcode and the [Lusor Mac app](/help/connect-your-iphone) (USB cable for first setup, then Wi-Fi). Driving an iPhone locally with `npx lusor-ai` and no Lusor account also requires a Mac with Xcode running WebDriverAgent.
+
+### How does Lusor MCP differ from Appium `appium-mcp`?
+
+Appium `appium-mcp` (`appium/appium-mcp`) exposes WebDriver commands, AI locators, MP4 screen recordings, and XML page sources from an Appium server or drivers, which fits teams reusing existing XCUITest or UiAutomator2 suites. Default XML page source carries many attributes per element and uses more tokens than a compact screen tree unless trimmed. Lusor MCP returns compact screen trees, generational `{ ref, seq }` snapshot refs, page-checked JSON extraction via `scrape`, multi-screen `crawl`, and closed-loop `agent` tasks over one remote endpoint.
+
+### Does Lusor require a Cloud Phone to use MCP?
+
+No. Pairing your own iPhone or Android phone with Lusor is free (using a plan phone slot) and lets your MCP client work inside apps you are already signed in to. Cloud Android phones ($40/month per phone) are optional for parallel runs, clean wipes, and regional IP or GPS. See [Your own phone vs Lusor Cloud Phones](/phones/personal-vs-cloud).
+
+Last updated: 2026-12-18

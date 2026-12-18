@@ -1,9 +1,9 @@
 ---
 title: "AndroidWorld results"
-description: "Lusor's 9 November 2026 AndroidWorld run: 116 of 116 tasks on one grader, 114 of 116 on Google's, one attempt per task."
+description: "Lusor's 9 November 2026 production AndroidWorld run: 116/116 on Mobilerun's grader, 114/116 on Google's original grader, 48.2 s median, $2.95 total model cost."
 ---
 
-On 9 November 2026, Lusor ran all 116 tasks of [AndroidWorld](https://github.com/google-research/android_world), Google Research's Android benchmark, one attempt each.
+On the 9 November 2026 production Lusor Harness build, Lusor passed 116/116 [AndroidWorld](https://github.com/google-research/android_world) tasks on Mobilerun's grader and 114/116 on Google's original grader in one attempt per task, with a 48.2 s median time and $2.95 total model cost across all 116 tasks. These scores apply only to that production build with DeepSeek V4.1 Flash; the open-source CLI and local runner in `lusor-ai/lusor` have not been benchmarked.
 
 | | Result |
 | --- | --- |
@@ -19,7 +19,7 @@ The pass counts, the median time and the total cost are computed from [results.c
 ## Scope
 
 - **One trial per task (pass@1).** Each task ran once, and that run is the score. No retries, no best of several.
-- **The whole system, not the model alone.** The result is for the Lusor Harness with DeepSeek V4.1 Flash choosing its actions. The open-source release of the harness has not been benchmarked.
+- **The whole system, not the model alone.** The result is for the Lusor Harness at the build in production on 9 November 2026 with DeepSeek V4.1 Flash choosing its actions. The open-source CLI and local runner in `lusor-ai/lusor` have not been benchmarked.
 - **No step budget.** AndroidWorld sets a step budget for each task. This run did not enforce it, and 22 of the 116 tasks used more device actions than their budget.
 - **Self-reported.** AndroidWorld results, this one included, are reported by the team that ran them. The AndroidWorld community leaderboard does not verify entries. Every task is published so the run can be checked.
 
@@ -40,3 +40,19 @@ On one task, `BrowserMultiply`, the agent read the page's code to get the answer
 - [lusor-ai/androidworld](https://github.com/lusor-ai/androidworld): the method, every task's record and the six AndroidWorld skills.
 
 To set up a run the same way, see [Run AndroidWorld with Lusor](/benchmarks/run-androidworld).
+
+## FAQ
+
+### Why do Mobilerun's grader (116/116) and Google's original grader (114/116) disagree on two tasks?
+
+Google's original grader expects a double `.m4a.m4a` filename on `AudioRecorderRecordAudioWithFileName` and strips the `"Reimbursable."` source marker on `ExpenseAddMultipleFromMarkor`. Lusor publishes both 116/116 and 114/116 side by side in [results.csv](https://github.com/lusor-ai/androidworld/blob/main/results.csv) with full session videos so anyone can inspect both tasks.
+
+### Why have the open-source CLI and local runner in `lusor-ai/lusor` not been benchmarked?
+
+The 9 November 2026 run measured the production Lusor Harness build, which uses Lusor Cloud's production configuration and check models. The open-source CLI (`npx lusor-ai`) and local runner in `lusor-ai/lusor` ship neutral public defaults and bring-your-own-model settings that have not been run through AndroidWorld, so Lusor attributes the 116/116 (Mobilerun grader) and 114/116 (Google original grader) scores only to that 9 November 2026 production build.
+
+### Did the run enforce AndroidWorld's per-task step budgets?
+
+No. The run used one attempt per task (pass@1) without enforcing AndroidWorld's per-task step cap, and 22 of the 116 tasks used more device actions than their budget. Each task's step count, duration, and model cost are published in [results.csv](https://github.com/lusor-ai/androidworld/blob/main/results.csv).
+
+Last updated: 2026-12-18

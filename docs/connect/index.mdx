@@ -1,15 +1,15 @@
 ---
 title: "Connect an AI app"
-description: "Give Claude, ChatGPT, Cursor, Grok, Perplexity and other AI apps your phones through the Lusor MCP server."
+description: "Give Claude, ChatGPT, Cursor, Codex, Grok, Perplexity and other AI apps your phones through the Lusor MCP server."
 ---
 
-Lusor runs a remote [MCP](https://modelcontextprotocol.io) server at:
+To connect Claude, ChatGPT, Cursor, Codex, or another MCP client to your real iPhone, Android phone, or Cloud Android phone, add Lusor's remote [MCP](https://modelcontextprotocol.io) server at `https://mcp.lusor.ai/mcp` and sign in with your Lusor account. OAuth sign-in grants 19 phone and app-data tools without exposing an API key, while a workspace API key (`LUSOR_API_KEY`) grants 26 tools including Cloud Android lifecycle and direct `/v1` API calls.
 
 ```
 https://mcp.lusor.ai/mcp
 ```
 
-Add that URL to an AI app or coding agent and sign in with your Lusor account, or connect from a framework SDK with a workspace API key kept in `LUSOR_API_KEY`. You don't need to wait for an app directory listing. Adding Lusor by URL works today in every interactive app below.
+You don't need to wait for an app directory listing. Adding Lusor by URL works today in every interactive app below. Evaluating mobile MCP options? See [Best mobile automation MCP servers in 2026](/connect/compare-mobile-mcp) for a side-by-side comparison with Callstack `agent-device`, Mobile Next `mobile-mcp`, Mobilerun, and Appium MCP servers.
 
 ### AI apps and coding agents
 
@@ -88,3 +88,19 @@ An MCP connection can do what an API key can and nothing more. Billing, API keys
 ## App directories
 
 Lusor is listed in [ChatGPT's app directory](/connect/chatgpt) and is being submitted to Claude's Connectors Directory and the Cursor, Grok, Hermes and Perplexity catalogs. When a listing is approved, the app's page here links to it for one-click setup. Until then, and on plans where a directory isn't available, use the add-by-URL steps. Lusor's remote MCP server is also listed on [Glama](https://glama.ai/mcp/connectors/ai.lusor/lusor). Plugin files for Cursor, Factory Droid, Grok Build, Hermes and Perplexity are in [lusor-ai/plugins](https://github.com/lusor-ai/plugins).
+
+## FAQ
+
+### What is the difference between the 19 OAuth tools and 26 API-key tools?
+
+Signing in with Lusor (OAuth) exposes 19 tools covering phone control, screenshots, screen state, Lusor Core (`scrape`, `search`, `map`, `crawl`, `interact`, `agent`), and listing or checking phones. Authenticating with a workspace API key in `Authorization: Bearer $LUSOR_API_KEY` exposes 26 tools, adding 7 tools for buying, removing, or wiping Cloud Android phones, installing catalog apps, and calling `/v1` API endpoints. Those 7 tools refuse and start nothing on OAuth connections.
+
+### How do I connect an iPhone or Android phone to use over MCP?
+
+On iOS 27, install the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) to pair over Wi-Fi with no computer (requires a Lusor account). On iOS 17 to 26, pair through the [Lusor Mac app](/help/connect-your-iphone) on an Apple silicon Mac with full Xcode and a USB cable for first setup, then Wi-Fi. On Android 12 or later, pair through [Lusor Launcher](/help/connect-your-android) with no Mac required, or add a Cloud Android [Lusor Phone](/phones/personal-vs-cloud) ($40/month per phone) with no hardware.
+
+### Can I use Lusor locally from a coding agent without a Lusor account?
+
+Yes. Run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) in your terminal. Local Android works with `adb` over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or an emulator with no Mac and no account. Local iPhone requires a Mac with Xcode running the WebDriverAgent runner (`--wda-url`, USB `iproxy`, or an iOS Simulator). Local runs record video and steps only when you pass `--record`, whereas hosted agent sessions through Lusor MCP record by default.
+
+Last updated: 2026-12-18

@@ -1,9 +1,9 @@
 ---
 title: "Cursor"
-description: "Add Lusor to Cursor as a remote MCP server."
+description: "Connect Cursor to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server."
 ---
 
-Cursor connects to remote MCP servers and handles the Lusor sign-in itself.
+To let Cursor control your real iPhone, Android phone, or a Cloud Android Lusor Phone, open the one-click install link below or add `https://mcp.lusor.ai/mcp` to `~/.cursor/mcp.json` or `.cursor/mcp.json`. Sign in with Lusor OAuth for 19 phone tools with no API key on disk, or pass `LUSOR_API_KEY` as a bearer header for all 26 tools.
 
 <Steps>
   <Step title="Add the server">
@@ -49,3 +49,19 @@ Cursor connects to remote MCP servers and handles the Lusor sign-in itself.
 Use a key from your workspace's **API keys** page in the Lusor app, and keep it in the `LUSOR_API_KEY` environment variable rather than in the file.
 
 See [Connect an AI app](/connect) for what Lusor allows over MCP.
+
+## FAQ
+
+### What is the difference between OAuth and an API key in Cursor?
+
+Signing in with Lusor OAuth grants 19 tools for screen reads, direct actions, `scrape`, `crawl`, `map`, `interact`, and `agent` tasks without storing an API key. Using `LUSOR_API_KEY` adds 7 more tools (26 total) for buying, removing, or wiping a Lusor Phone, installing catalog apps, and calling documented `/v1` API operations.
+
+### Do I need a Mac or a USB cable to use Cursor with a phone?
+
+It depends on the phone path. Cloud Android Lusor Phones ($40/month, require a Lusor account and plan) need no local hardware, and the local Android CLI (`npx lusor-ai`) needs no Mac or Lusor account and connects over Wi-Fi `adb connect`, Wireless Debugging, USB `adb`, or Android Emulators. For an iPhone, iOS 27 pairs over Wi-Fi with the [Lusor iPhone TestFlight beta](/help/install-the-iphone-app) without a computer (requires a Lusor account), while iOS 17 to 26 pairing and the local iPhone CLI require a Mac with Xcode (`--wda-url`, USB `iproxy`, or iOS Simulator).
+
+### Can Cursor drive an Android emulator or only cloud phones?
+
+Over Lusor's remote MCP server, Cursor drives paired real iPhones, paired real Android phones, and Cloud Android Lusor Phones. From Cursor's terminal, `npx lusor-ai` can also drive local Android Emulators, Wi-Fi or USB Android phones, and iOS Simulators directly without a Lusor account.
+
+Last updated: 2026-12-18

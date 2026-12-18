@@ -9,6 +9,15 @@ On iOS 27, pair your iPhone over Wi-Fi with the [Lusor iPhone app](/help/install
 
 Custom connectors work on Claude's Free, Pro, Max, Team and Enterprise plans, on the web, Claude Desktop and the mobile apps. On the Free plan you can add one custom connector.
 
+## Phone options for Claude
+
+| Phone option | Setup requirement | Account and cost | Best for |
+| --- | --- | --- | --- |
+| **Your own iPhone (iOS 27)** | Install the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) and pair over Wi-Fi with no computer, or use the Mac path. | Free to pair in a Lusor account (uses a plan phone slot). | Personal iOS apps and signed-in accounts on iOS 27. |
+| **Your own iPhone (iOS 17 to 26)** | Pair through the [Lusor Mac app](/help/connect-your-iphone) on an Apple silicon Mac with full Xcode and a USB cable for first setup, then Wi-Fi. | Free to pair in a Lusor account (uses a plan phone slot). | Personal iOS apps on iOS 17 to 26. |
+| **Your own Android (Android 12+)** | Install [Lusor Launcher](/help/connect-your-android) on the phone and approve the one-time sign-in code on a computer. No Mac required. | Free to pair in a Lusor account (uses a plan phone slot). | Personal Android apps and signed-in accounts. |
+| **Lusor Cloud Android** | Add a Cloud Android phone on the **Phones** page in the [Lusor app](https://app.lusor.ai) or over the API. No hardware or pairing. | Lusor account and plan; $40/month per Cloud Android phone. | Always-on runs, clean wipes, regional IP/GPS, and parallel tasks. |
+
 ## Pro, Max and Free
 
 <Steps>
@@ -58,5 +67,39 @@ Then run `/mcp` in Claude Code, select `lusor` and choose **Authenticate** to si
 To connect without signing in, set **Authentication** to **No sign in** when you add the connector. Under **Request headers**, add `Authorization` with the value `Bearer lusor_...` (a key from your workspace's **API keys** page). Everyone who uses that connector then shares that key's workspace.
 
 <Note>
-Claude reaches Lusor from Anthropic's cloud, not from your computer, so this works the same in every Claude app. See [Connect an AI app](/connect#signing-in) for sign-in details and what Lusor allows over MCP, or [Authentication](/authentication) for workspace API keys.
+Claude reaches Lusor from Anthropic's cloud, not from your computer, so this works the same in every Claude app. See [Connect an AI app](/connect#signing-in) for sign-in details and what Lusor allows over MCP (19 tools with OAuth sign-in, 26 tools with a workspace API key), or [Authentication](/authentication) for workspace API keys.
 </Note>
+
+## Remote MCP vs local CLI (`npx lusor-ai`)
+
+Claude on the web, Claude Desktop, and the Claude mobile apps connect only through the remote MCP server at `https://mcp.lusor.ai/mcp`, which requires a Lusor account and a paired phone or Cloud Android phone.
+
+If you use Claude Code in a terminal and want to drive a phone directly from your machine without a Lusor account, you can run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) alongside or instead of remote MCP:
+
+- **Local Android.** Needs `adb` on your `PATH` and an Android phone over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or an Android Emulator. Needs no Mac and no Lusor account.
+- **Local iPhone.** Requires a Mac with Xcode running the Lusor WebDriverAgent runner (`--wda-url` over an isolated tunnel such as an encrypted CoreDevice tunnel or SSH loopback forward, USB `iproxy`, or an iOS Simulator).
+- **Recordings.** Hosted agent sessions run through Lusor MCP record video and action steps by default. Local `npx lusor-ai` runs save `recording.mp4` and `steps.json` on your computer only when you pass `--record`.
+
+## Benchmark note
+
+On the 9 November 2026 production Lusor build (DeepSeek V4.1 Flash, low reasoning effort), the Lusor Harness scored 116/116 on Mobilerun's fork of the AndroidWorld grader and 114/116 on Google's original grader, with a 48.2 s median per task and $2.95 total model cost across all 116 tasks. The open-source CLI and local runner in `lusor-ai/lusor` are a separate release and have not been benchmarked. See [AndroidWorld results](/benchmarks/androidworld-results).
+
+## FAQ
+
+### Does Claude need a Mac to control an iPhone?
+
+It depends on your iOS version and setup path. On iOS 27, the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) pairs over Wi-Fi with no computer, using a Lusor account. On iOS 17 to 26, pairing through Lusor Cloud requires an Apple silicon Mac with full Xcode and the [Lusor Mac app](/help/connect-your-iphone) (USB cable for first setup, then Wi-Fi). Running the open-source `npx lusor-ai` CLI locally against an iPhone also requires a Mac with Xcode running WebDriverAgent.
+
+### Can Claude control my Android phone without a Cloud Phone?
+
+Yes. Install [Lusor Launcher](/help/connect-your-android) on Android 12 or later, pair it to your Lusor workspace for free, and connect Claude to `https://mcp.lusor.ai/mcp`. In Claude Code, you can also run `npx lusor-ai` locally over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or an Android Emulator with no Lusor account.
+
+### What is the difference between OAuth sign-in and an API key in Claude?
+
+Signing in with Lusor (OAuth) gives Claude 19 tools covering phone control, Lusor Core (`scrape`, `map`, `crawl`, `interact`, `agent`), and listing or checking phones, without exposing an API key. Using an `Authorization: Bearer` workspace API key gives 26 tools, adding 7 tools for buying, removing, or wiping Cloud Android phones, installing catalog apps, and calling `/v1` API endpoints directly. See [Connect an AI app](/connect#what-the-app-gets).
+
+### Are actions Claude runs on my phone recorded?
+
+Hosted agent sessions started through Lusor MCP are recorded by default with video and step-by-step screenshots in the Lusor app. Local CLI runs with `npx lusor-ai` record only when you pass `--record`, saving files locally to your computer. See [Recordings and replay](/agents/recordings-and-replay).
+
+Last updated: 2026-12-18

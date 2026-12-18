@@ -1,10 +1,10 @@
 ---
 title: "Choose a Call"
 icon: "signs-post"
-description: "Lusor Core is five calls that work phone apps and return their data. Pick the one that fits what you know about the screen."
+description: "Scrape structured Markdown, page-checked JSON, and screenshots from iOS and Android apps without an API using Lusor Core (scrape, map, crawl, interact, agent)."
 ---
 
-Lusor Core is five calls that return the data inside phone apps. Each call is one complete job: you send it, read its result, and combine calls in your own code.
+To scrape data from a mobile app with no public API, use Lusor Core's five calls (`scrape`, `map`, `crawl`, `interact`, and `agent`) with `app://` addresses to read real iOS and Android screens as Markdown, page-checked JSON (with any missing or unverified fields flagged in `metadata.unverified`), and screenshots. All five calls, including `map` and hosted page-checked `json` scrapes, run on Lusor Cloud (via the API, SDKs, MCP, or `npx lusor-ai --cloud`) against a paired phone or a Cloud Android [Lusor Phone](/phones/personal-vs-cloud) ($40/month per phone). Local `npx lusor-ai` without a Lusor account runs `scrape` (Markdown, screenshots, or local video), `crawl`, `interact`, and `run` directly on your own phone.
 
 ```mermaid
 flowchart LR
@@ -100,6 +100,49 @@ console.log(answer.data);
 
 Each example uses the [TypeScript SDK](/sdks/typescript) with `const lusor = new LusorClient({ apiKey })`.
 
+## Scrape an Android screen to Markdown or JSON
+
+You can read Android app screens directly to Markdown with no model key and no Lusor account using the open-source [Local CLI](/core/local-cli) (`npx lusor-ai` over Wi-Fi `adb connect` or Wireless Debugging, USB `adb`, or an Android Emulator; no Mac required), or extract structured JSON fields checked against the page's own text through Lusor Cloud (`scrape` flags any value not found on screen as `null` in `metadata.unverified`):
+
+<CodeGroup>
+
+```bash Local Android CLI (Markdown, no account)
+npx lusor-ai scrape app://settings --formats markdown
+```
+
+```ts Cloud SDK (Markdown + page-checked JSON)
+const doc = await lusor.scrape("app://settings/about-phone", {
+  formats: [
+    "markdown",
+    {
+      type: "json",
+      schema: {
+        type: "object",
+        properties: {
+          androidVersion: { type: "string" },
+          model: { type: "string" },
+        },
+      },
+    },
+  ],
+});
+console.log(doc.markdown, doc.json, doc.metadata.unverified);
+```
+
+</CodeGroup>
+
+See [Extract fields as JSON](/core/scrape/json) for schema limits and how `metadata.unverified` prevents hallucinated fields.
+
+## Lusor Core vs web scrapers
+
+Use a web scraper whenever the data already exists on public HTML pages or behind a public web API. Use Lusor Core when the data lives only inside a mobile app or behind a signed-in mobile session.
+
+| Need | Better tool | Why |
+| --- | --- | --- |
+| Public web pages, docs, search results, or open pricing tables | **Web scraper** (such as Firecrawl) | Faster and cheaper than driving a mobile OS; no phone required. |
+| Mobile-only screens, signed-in iOS or Android apps, native feeds, or push-verified accounts | **Lusor Core** (`scrape`, `crawl`, `interact`, `agent`) | Drives a real phone, reads the UI tree and screen, checks JSON fields against on-screen text, and keeps signed-in app sessions intact. |
+| Workflow starting on the open web and finishing inside a mobile app | **Both together** | Scrape public web URLs with a web scraper, then pass results into Lusor on a phone. See [Firecrawl + Lusor](/connect/firecrawl). |
+
 ## Map or Crawl
 
 Map and Crawl both give you an app's addresses, but they work in different ways.
@@ -127,3 +170,28 @@ Scrape is Interact with no steps. `POST /v1/interact` with an address and neithe
 - **One phone, one task.** A phone runs one task at a time. A new task sent to a busy phone waits for it. An Interact turn sent by an existing task's id answers `429 device_busy` instead.
 - **Read modes.** `read` sets how a call reads the screen. See [Read modes](/core/scrape/read-modes).
 - **Internet.** A call uses the phone's own connection. See [Proxies](/core/scrape/proxies).
+- **Phones and recordings.** Local `npx lusor-ai` runs on Android need no Mac and no Lusor account (`adb` over Wi-Fi, USB, or emulator) and save `recording.mp4` and `steps.json` locally only when you pass `--record`. Local iPhone CLI runs require a Mac with Xcode running WebDriverAgent (`--wda-url`, USB `iproxy`, or iOS Simulator). For hosted Lusor Cloud calls, pair an iOS 27 iPhone over Wi-Fi with the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta, no computer), an iOS 17 to 26 iPhone via the [Lusor Mac app](/help/connect-your-iphone), an Android 12+ phone via [Lusor Launcher](/help/connect-your-android), or add Cloud Android ($40/month); hosted agent sessions record by default.
+
+## Benchmark note
+
+On the 9 November 2026 production Lusor build (DeepSeek V4.1 Flash, low reasoning effort), the Lusor Harness scored 116/116 on Mobilerun's fork of the AndroidWorld grader and 114/116 on Google's original grader, with a 48.2 s median per task and $2.95 total model cost across all 116 tasks. The open-source CLI and local runner in `lusor-ai/lusor` are a separate release and have not been benchmarked. See [AndroidWorld results](/benchmarks/androidworld-results).
+
+## FAQ
+
+### How do I scrape an Android app screen to Markdown or JSON without an API?
+
+Connect an Android phone over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or an emulator and run `npx lusor-ai scrape app://<app> --formats markdown` locally with no Lusor account. Local `npx lusor-ai` runs `scrape` (Markdown, screenshots, or local video), `crawl`, `interact`, and `run` without an account. `map` and hosted page-checked `json` scrape formats run on Lusor Cloud (via API or `--cloud`), so call `lusor.scrape()` with `formats: [{ type: "json", schema }]` against a paired personal phone or Cloud Android phone, or use `lusor.agent()` with a `schema` when reaching the screen requires multi-step navigation.
+
+### How does Lusor prevent hallucinated fields in JSON scrapes?
+
+In `scrape`, every extracted string and number is checked against the page's own text before Lusor returns it. Any field whose value does not appear on the screen comes back as `null` and is named in `metadata.unverified`. See [Extract fields as JSON](/core/scrape/json).
+
+### Do I need a Mac or a Cloud Phone to extract app data?
+
+Not for Android. Local Android CLI runs (`npx lusor-ai`) and paired personal Android phones (Android 12+ via Lusor Launcher) need no Mac and no Cloud Phone. For iPhone, iOS 27 pairs over Wi-Fi with the TestFlight beta app and a Lusor account with no computer, while iOS 17 to 26 pairing and local iPhone CLI runs require a Mac with Xcode. Cloud Android phones ($40/month per phone) need no hardware at all.
+
+### When should I use a web scraper instead of Lusor?
+
+Use a web scraper when the target information is available on public web URLs or a documented web API. Use Lusor when the information is only inside a native iOS or Android app or behind a signed-in mobile session.
+
+Last updated: 2026-12-18

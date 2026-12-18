@@ -1,15 +1,20 @@
 ---
 title: "Your own phone vs Lusor Cloud Phones"
 sidebarTitle: "Personal vs Cloud"
-description: "Compare pairing your own iPhone or Android phone for free with running agents on Lusor Cloud Phones: setup, apps and accounts, parallel runs, resets, regional IP and GPS, and billing."
+description: "Compare pairing your own iPhone or Android phone for free with running AI agents on Lusor Cloud Android phones ($40/month): setup, local CLI vs paired workspace, parallel runs, resets, regional IP and GPS, and billing."
 ---
 
-Agents in your workspace can run on two kinds of phone:
+Pair your own iPhone or Android phone with Lusor for free when you want AI agents to use apps and accounts you are already signed in to. Choose a Lusor Cloud Android phone ($40/month per phone) when you need no hardware, parallel runs (add up to 100 Cloud Android phones in one API call), clean wipes between tasks, or a chosen regional IP and GPS.
 
-- **Your own phone.** An iPhone or Android phone you own and pair with Lusor. Pairing is free.
-- **Lusor Cloud Phone.** A Cloud Android phone that Lusor runs for you in the cloud. The Lusor app and the rest of these docs call it a Lusor Phone.
+Both paired personal phones and Cloud Android phones run the same agents, MCP tools, and API calls inside a Lusor Cloud workspace. You can also run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) directly from your computer on your own phone with no Lusor account.
 
-Both kinds run the same agents and the same API calls. They differ in setup, what is on the phone, how many runs you can start at once, and how they are billed.
+## Local CLI vs paired Cloud workspace vs Cloud Android
+
+| Mode | Hardware and setup | Account and billing | Recordings |
+| --- | --- | --- | --- |
+| **Local CLI (`npx lusor-ai`)** | Your own Android over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or Android Emulator (no Mac needed). Your own iPhone requires a Mac with Xcode running WebDriverAgent (`--wda-url` over an isolated tunnel, USB `iproxy`, or iOS Simulator). | No Lusor account. Uses your own model API key for `run` and `interact --prompt`; tree `scrape`, `crawl`, and `--direct`/`--code` need no model key. | Opt-in only (`--record`), saved locally as `recording.mp4` and `steps.json`. |
+| **Paired personal phone (Lusor Cloud)** | iOS 27 iPhone via [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) over Wi-Fi with no computer; iOS 17 to 26 iPhone via [Lusor Mac app](/help/connect-your-iphone) on Apple silicon Mac + full Xcode (USB first setup, then Wi-Fi); Android 12+ via [Lusor Launcher](/help/connect-your-android) (no Mac). | Lusor account required. Free to pair (uses a plan phone slot); agent sessions use credits for the model, with no Lusor Phone minutes and no Lusor Internet data. | Hosted agent sessions record by default. Non-agent sessions record when `"recording": true` is sent. |
+| **Lusor Cloud Android** | Provisioned in the [Lusor app](https://app.lusor.ai) or over the API in minutes. No phone, computer, or cables. | Lusor account and plan. $40/month per Cloud Android phone (uses a plan phone slot), plus model credits, Lusor Phone minutes, and Lusor Internet data (except BYO proxy traffic). | Hosted agent sessions record by default. Non-agent sessions record when `"recording": true` is sent. |
 
 ## Side by side
 
@@ -67,6 +72,10 @@ npx lusor-ai run "Open Settings and tell me which software version this phone ru
 
 A workspace with one phone uses it without a `device` field.
 
+## Benchmark note
+
+On the 9 November 2026 production Lusor build (DeepSeek V4.1 Flash, low reasoning effort), the Lusor Harness scored 116/116 on Mobilerun's fork of the AndroidWorld grader and 114/116 on Google's original grader, with a 48.2 s median per task and $2.95 total model cost across all 116 tasks. The open-source CLI and local runner in `lusor-ai/lusor` are a separate release and have not been benchmarked. See [AndroidWorld results](/benchmarks/androidworld-results).
+
 ## Next steps
 
 <CardGroup cols={2}>
@@ -86,3 +95,23 @@ A workspace with one phone uses it without a `device` field.
     List the phones in your workspace and find each phone's id.
   </Card>
 </CardGroup>
+
+## FAQ
+
+### Do I need a Mac to run AI agents on my own phone?
+
+Not for Android. Both the local CLI (`npx lusor-ai` over Wi-Fi `adb connect` or Wireless Debugging, USB `adb`, or an emulator) and Lusor Cloud pairing via [Lusor Launcher](/help/connect-your-android) work without a Mac. For iPhone, iOS 27 pairs to Lusor Cloud over Wi-Fi using the [Lusor iPhone app](/help/install-the-iphone-app) (TestFlight beta) with no computer, while iOS 17 to 26 Cloud pairing and local `npx lusor-ai` iPhone runs require a Mac with Xcode.
+
+### What is the difference between running `npx lusor-ai` locally and pairing my phone to Lusor Cloud?
+
+Running `npx lusor-ai` locally needs no Lusor account, uses your own model API key, saves recordings only when you pass `--record`, and does not include hosted capabilities such as `map`, remote MCP (`https://mcp.lusor.ai/mcp`), Vault secrets, or Lusor Phone fleets. Pairing your phone to Lusor Cloud is free (using a plan phone slot) and makes that phone reachable from remote MCP clients (Claude, ChatGPT, Cursor, Codex), the Lusor API, and hosted replays.
+
+### How many Cloud Android phones can run in parallel?
+
+Each phone runs one task at a time. You can add up to 100 Cloud Android phones in a single API call (up to your plan's phone slots) and send one task to each device id in parallel.
+
+### Are agent runs recorded on both personal phones and Cloud Android?
+
+Hosted agent sessions on both paired personal phones and Cloud Android phones are recorded by default (with non-agent sessions recording when `"recording": true` is sent). Local CLI runs with `npx lusor-ai` record only when you pass `--record`, keeping `recording.mp4` and `steps.json` on your computer. See [Recordings and replay](/agents/recordings-and-replay).
+
+Last updated: 2026-12-18

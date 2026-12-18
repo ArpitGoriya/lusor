@@ -3,7 +3,7 @@ title: "Safety & Human Approvals"
 description: "Runtime guards, Vault secret isolation, spending caps, and prompt-guided human approval checkpoints in Lusor."
 ---
 
-Lusor does not pause for approval on every tap or swipe. Routine navigation runs without interruption so phone tasks finish quickly, while risk controls split into two distinct layers:
+Lusor pairs runtime-enforced code guards (Vault secret isolation, screen-read interruption handling, lock-screen and foreign-app refusals, shell denylists, generational snapshot refs, and `maxCredits` caps) with prompt-guided human approval pauses (`awaiting_human`). Routine taps and swipes run without pausing so phone tasks finish quickly, while in-scope runtime guards stop covered actions in code and prompt-guided checkpoints let the agent pause and request a human answer via `request_human`.
 
 1. **Runtime-enforced guards** in the phone drivers, agent runner, and API that block specific actions, stale taps, secret exposure, spend overruns, or disallowed API calls in code. Each guard has defined scope limits rather than acting as a universal guarantee.
 2. **Prompt-guided checkpoints (`awaiting_human`)** triggered when the agent calls `request_human` because it needs clarification, hits an unsupported challenge, or follows instructions in your prompt, App Skill, or Kit runner. Prompt instructions are model-followed guidance, not a hard runtime block.
@@ -12,7 +12,7 @@ Lusor does not pause for approval on every tap or swipe. Routine navigation runs
 
 | Boundary | What is enforced in code |
 | --- | --- |
-| **Passcode and biometric interruptions** | Device passcode, PIN, Face ID, and Touch ID prompts are treated as interruptions (`passcode_prompt`), not credentials the agent enters. On `crawl` and `interact` turns (`prompt`, `code`, or `direct`), setting `haltOnInterruption: true` stops at the first detected popup, alert, sheet, passcode, or biometric prompt with nothing pressed. Hosted `scrape` does not accept `haltOnInterruption` and ignores it. By default, hosted `scrape` tries once to dismiss an interruption using its close control or the Android Back key, and fails if the prompt remains. |
+| **Passcode and biometric interruptions** | On screen-read paths, device passcode, PIN, Face ID, and Touch ID prompts are treated as interruptions (`passcode_prompt`), not credentials the agent enters. On screen-read `crawl` and `interact` turns (`prompt`, `code`, or `direct`), setting `haltOnInterruption: true` stops at the first detected popup, alert, sheet, passcode, or biometric prompt with nothing pressed. Hosted screen-read `scrape` does not accept `haltOnInterruption` and ignores it; by default, screen-read `scrape` tries once to dismiss an interruption using its close control or the Android Back key, and fails if the prompt remains. Hosted video scrape and feed-mode video crawl use the video runner rather than the screen-read interruption wrapper, so `haltOnInterruption` and default single-dismiss popup handling do not apply to those video paths. |
 | **Lock-screen and foreign-app guards** | On personal Android phones, the runtime refuses screen actions while the phone is locked or its lock state cannot be confirmed unlocked, and tells the agent to call `request_human`. For non-mechanical agent runs on personal Android phones, taps, swipes, typing, and keys other than Home or Back are also refused when an unexpected app comes to the front; after 3 consecutive refusals, the refusal instructs the agent to stop acting and call `request_human`. |
 | **Send and payment screen checks** | When the send gate is active, taps, typing, and Enter keys targeting detected send, post, pay, purchase, or submit controls pass through destination verification (`destination_unconfirmed` on refusal). In local BYOK `screen` mode, detected send-like actions, or actions when no UI tree can be read, are refused with `destination_unconfirmed`. Treat this as defense in depth rather than a universal guarantee across every app UI. |
 | **Shell command denylist** | `apps/shared-adb-lib/src/denylist.rs` validates shell commands before execution and blocks categories of destructive or privileged commands (such as file deletion, privilege escalation, device reboot or wipe, and nested shells), package, settings, and content mutation prefixes, and unquoted shell metacharacters. Inspect `apps/shared-adb-lib/src/denylist.rs` in [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor) for the current rules. |
@@ -144,6 +144,24 @@ See [Connect an AI app](/connect) for the full tool list.
 | `410 stale_hitl_request` | The session ended or a newer question replaced this `correlation_id` | Read `session.status()` and `session.events()` to fetch the active question. |
 | `stopReason: "credit_limit_reached"` | The run hit `maxCredits` | Raise `maxCredits` on `lusor.agent()` if the task needs a higher budget. |
 
+## FAQ
+
+### Does Lusor pause before every tap or purchase automatically?
+
+No. Routine navigation runs without pausing, while runtime guards enforce specific boundaries in code (such as lock-screen refusals, generational snapshot refs, Vault secret isolation, `maxCredits`, and screen-read interruption handling) and prompt-guided checkpoints pause via `request_human` (`awaiting_human`) when your prompt, App Skill, or Kit runner asks for human confirmation.
+
+### Does `haltOnInterruption: true` apply to hosted video scrape and feed-mode video crawl?
+
+No. `haltOnInterruption: true` and default single-dismiss popup handling apply to screen-read paths (`crawl` and `interact` turns for `haltOnInterruption: true`, and screen-read `scrape` for default single-dismiss). Hosted video scrape and feed-mode video crawl use the video runner rather than the screen-read interruption wrapper.
+
+### Can an AI model see passwords or 2FA codes stored in Vault?
+
+Credentials saved in Workspace Vault or linked through 1Password are passed by `<slug>.<field>` name in `secrets` and typed onto the phone by Lusor rather than placed into model prompts or tool arguments. Screenshots are temporarily refused (`screenshot_secret_exposure`) while a secure entry is pending or right after a credential is typed, and API-key sessions cannot answer dashboard-only secure-entry prompts.
+
+### Are phone sessions recorded for audit and review?
+
+Hosted agent sessions on a phone record by default, while sessions without an agent record when enabled (see [Recordings and replay](/agents/recordings-and-replay)). Local CLI sessions (`npx lusor-ai`) record only when you pass `--record`.
+
 ## Related
 
 <CardGroup cols={2}>
@@ -160,3 +178,5 @@ See [Connect an AI app](/connect) for the full tool list.
     Review OAuth vs API-key tool boundaries on the Lusor MCP server.
   </Card>
 </CardGroup>
+
+Last updated: 2026-12-18

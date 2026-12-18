@@ -1,13 +1,11 @@
 ---
 title: "Crawl"
-description: "Read many screens of a phone app in one call: start at an app:// address, open the rows and tabs that lead to other pages, and get every page back as Markdown."
+description: "Crawl multi-screen Android and iPhone apps into Markdown from an app:// address and record screen addresses for Map."
 ---
 
-Crawl starts at an `app://` address, reads that page, then opens each row of its list that leads to another page and reads those pages too. It stops when `limit` pages are read or every row has been tried. Started at an app's own address, such as `app://music`, it also opens each tab of the app's tab bar and the rows of each tab's page. Each page is read the way [Scrape](/core/scrape) reads one, and comes back as Markdown.
+Lusor Crawl starts at an `app://` address on a real Android or iPhone, opens each row and tab up to `limit` pages and `maxDiscoveryDepth`, and returns every visited screen as Markdown. Hosted screen crawls also record the screens they walk so [Map](/core/map) can list those `app://` addresses afterwards without touching a phone (the local CLI has no `map` command, and hosted video feed crawls do not use the screen walker).
 
-Every crawl also records the screens it walks, so [Map](/core/map) can list their addresses afterwards.
-
-Use crawl to collect a whole section of an app, or to learn an app you have not mapped yet. To read one page you already have an address for, use [Scrape](/core/scrape). For work that needs judgment, such as signing in or searching, use [Agent](/core/agent) or [Interact](/interact).
+Each page is read the way [Scrape](/core/scrape) reads one. Use crawl to collect a whole section of an app or learn an app you have not mapped yet. To read one page you already have an address for, use [Scrape](/core/scrape). For work that needs judgment, such as signing in or searching, use [Agent](/core/agent) or [Interact](/interact).
 
 ## Crawl an app
 
@@ -234,7 +232,7 @@ A crawl costs twice the AI it uses, its screen checks and icon naming, at their 
 | `read` | No | `"hybrid"` (default) or `"screen"` (beta). |
 | `continueFrom` | No | A row handle from an earlier crawl of the same `url`. |
 | `resume` | No | `"continue"` (default), `"startOver"` or `"goto"`. Used with `continueFrom`. |
-| `scrapeOptions.formats` | No | What each page returns. Only `["markdown"]`, the default. |
+| `scrapeOptions.formats` | No | What each page returns. Defaults to `["markdown"]`; enabled workspaces also accept `["video"]` or `[{ "type": "video", ... }]` alone for feed crawls. |
 | `device` | When the workspace has more than one phone | The id of the phone to run on. A workspace with one phone uses it. |
 | `workspaceId` | No | The workspace, for a credential that can reach several. An API key is bound to one workspace and can leave it out. |
 | `expiresIn` | No | Shortens the live view link, in seconds. |
@@ -249,7 +247,7 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 | --- | --- | --- |
 | `400` | `bad_request` | The body is invalid: `url` is not an `app://` address, `limit` or `maxDiscoveryDepth` is out of range, a path pattern is refused, `read` is `"tree"`, or `continueFrom` is not a row handle or belongs to a crawl of another `url`. Nothing ran. |
 | `400` | `unsupported_option` | A field crawl does not take. `unsupported` lists them. |
-| `400` | `unsupported_format` | A page format other than `markdown`. |
+| `400` | `unsupported_format` | A page format other than `markdown` (or `video` on a workspace without hosted video enabled, or `video` combined with another format). |
 | `400` | `continue_unproven` | `resume: "continue"` from a handle that is not where its crawl stopped. Resume with `"startOver"` or `"goto"`. |
 | `400` | `device_required` | The workspace has several phones and the request did not name one. `devices` lists their ids. |
 | `400` | `no_device` | The workspace has no phone. |
@@ -266,7 +264,7 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 
 ## Local video crawling
 
-The `lusor` CLI can watch several videos of a feed app in a row on your own Android phone or iPhone, with your own vision model and transcriber. It needs no Lusor account and uses no credits. The hosted `POST /v1/crawl` does not take `video`.
+The `lusor` CLI can watch several videos of a feed app in a row on your own Android phone or iPhone, with your own vision model and transcriber. It needs no Lusor account and uses no credits. Hosted REST (`POST /v1/crawl`) and MCP (`lusor_crawl`) support `video` on enabled workspaces (other workspaces receive `unsupported_format`), while `lusor crawl --cloud --formats video` in the CLI refuses it with `unsupported_format`. See [Video Scraping](/core/video-scraping).
 
 ```bash
 export OPENAI_API_KEY="sk-..."
@@ -294,10 +292,24 @@ From code, `runLocal` in the harness at `apps/agent-service` of [`lusor-ai/lusor
 
 ## Known limits
 
-- **Pages are Markdown only.** `json`, `links`, screenshots and every other format are refused with `400 unsupported_format`. `video` runs only on your own phone, as Local video crawling above describes.
+- **Screen-crawl pages are Markdown only, and hosted `video` requires an enabled workspace.** `json`, `links`, screenshots, and other non-Markdown page formats are refused with `400 unsupported_format`. Hosted REST (`POST /v1/crawl`) and MCP (`lusor_crawl`) accept `scrapeOptions.formats: ["video"]` or `[{ "type": "video", ... }]` alone on enabled workspaces (other workspaces receive `unsupported_format`). In the CLI, `lusor crawl --cloud --formats video` still refuses `video` with `unsupported_format`, while local `npx lusor-ai crawl --formats video` watches feed videos on your own phone. See [Video Scraping](/core/video-scraping).
 - **Rows and tabs only.** Crawl does not follow other buttons, and a row's page is not walked for rows of its own.
 - **An address is the words on screen.** It works on the platform and in the language those words come from.
 - **Two rows with the same name share an address.** The second is not opened, and a path pattern matches both or neither.
+
+## FAQ
+
+### How does Crawl populate Map addresses for an app?
+
+As a hosted screen crawl walks tabs and list rows, Lusor records each visited `app://` address. Calling [Map](/core/map) afterwards returns those known addresses immediately without waking or opening the phone. Local CLI crawls do not populate Map because the local CLI has no `map` command, and hosted video feed crawls do not use the screen walker.
+
+### How do I stop Crawl from tapping sign-out, payment, or destructive rows?
+
+Pass `includePaths` or `excludePaths` regular expressions to control which rows and tabs Crawl opens, because Crawl does not judge row labels by meaning. Crawl already refuses switches, sliders, pickers, keyboards, and passcode keypads, and `haltOnInterruption: true` stops screen-read crawls at the first detected popup, alert, sheet, or passcode prompt with nothing pressed.
+
+### Can I crawl an app locally on my own phone?
+
+Yes. Local Android crawling with `npx lusor-ai crawl` needs no Mac or Lusor account and connects over Wi-Fi `adb connect`, Wireless Debugging, USB `adb`, or Android Emulators; local iPhone crawling requires a Mac with the Xcode WebDriverAgent runner (`--wda-url`, USB `iproxy`, or iOS Simulator). Pass `--record` to keep local clips and `steps.json` (local recordings are opt-in).
 
 ## Related
 
@@ -312,3 +324,5 @@ From code, `runLocal` in the harness at `apps/agent-service` of [`lusor-ai/lusor
     Open a screen and run steps on it.
   </Card>
 </CardGroup>
+
+Last updated: 2026-12-18

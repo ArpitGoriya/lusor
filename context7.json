@@ -1,0 +1,9 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Lusor",
+  "description": "Drive real iOS and Android phones with AI agents, Playwright-style page locators on native apps, and Playwright over CDP for Chrome on Android.",
+  "rules": [
+    "Lusor's native app code turns use Playwright-style page locators (page.getByText, page.getByLabel, page.getByTestId, page.getByDescription), not the Playwright runtime.",
+    "To run Playwright itself on an Android phone, connect chromium.connectOverCDP to the phone's CDP endpoint (https://docs.lusor.ai/phones/browser-cdp) with the API key in the Authorization header."
+  ]
+}

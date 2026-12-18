@@ -1,7 +1,9 @@
 ---
 title: "Codex"
-description: "Add Lusor to the Codex CLI as a remote MCP server."
+description: "Connect the Codex CLI to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server."
 ---
+
+To let Codex control your real iPhone, Android phone, or a Cloud Android Lusor Phone, run `codex mcp add lusor --url https://mcp.lusor.ai/mcp`. Sign in with Lusor OAuth for 19 phone tools with no API key on disk, or pass `--bearer-token-env-var LUSOR_API_KEY` to unlock all 26 tools.
 
 <Steps>
   <Step title="Add the server">
@@ -31,3 +33,19 @@ codex mcp add lusor --url https://mcp.lusor.ai/mcp --bearer-token-env-var LUSOR_
 ```
 
 See [Connect an AI app](/connect) for what Lusor allows over MCP.
+
+## FAQ
+
+### Should I connect Codex with OAuth or `LUSOR_API_KEY`?
+
+Use OAuth for interactive phone control. It grants 19 tools bound to your chosen workspace and keeps API keys off disk. Pass `--bearer-token-env-var LUSOR_API_KEY` when Codex needs all 26 tools, including buying, removing, or wiping a Lusor Phone, installing catalog apps, or calling `/v1` API routes.
+
+### Can Codex control a local Android phone or emulator without a Lusor account?
+
+The remote MCP server requires a Lusor account and drives paired iPhones, paired Android phones, or Cloud Android Lusor Phones ($40/month). For local Android runs with no Mac or Lusor account, Codex can run `npx lusor-ai` in the shell against a phone over Wi-Fi `adb connect`, Wireless Debugging, USB `adb`, or an Android Emulator; local iPhone CLI runs require a Mac with Xcode (`--wda-url`, USB `iproxy`, or iOS Simulator).
+
+### Are phone sessions started from Codex recorded?
+
+Hosted agent sessions on a phone record by default, while sessions without an agent record when enabled (see [Recordings and replay](/agents/recordings-and-replay)). Local `npx lusor-ai` runs record only when you pass `--record`.
+
+Last updated: 2026-12-18

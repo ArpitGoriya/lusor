@@ -1,13 +1,11 @@
 ---
 title: "Scrape"
-description: "Read one screen of a phone app and get it back as Markdown, JSON fields and screenshots."
+description: "Scrape one screen of an Android or iPhone app into Markdown, page-checked JSON fields (with metadata.unverified), and screenshots."
 ---
 
-Scrape opens an app on a phone, follows an `app://` address to one screen, and returns that screen as a document: Markdown, the fields you ask for as JSON, and screenshots. It reads the whole page, scrolling to its end.
+Lusor Scrape opens a real Android or iPhone app to an `app://` address (or a web URL on Android), scrolls up to `maxScreens` screens (default 10, up to 50), and returns Markdown, page-checked JSON fields (with any unconfirmed fields listed in `metadata.unverified`), and screenshots. Navigation is mechanical with fixed rules choosing taps. Ordinary screen-tree and hybrid Markdown or screenshot scrapes do not use a model to extract fields; `json` extraction, `read: "screen"` reads, and `--formats video` use models.
 
-Scrape is mechanical. Fixed rules follow the address: open the app, tap the row each part of the path names, and check that the screen moved on. No model chooses where to go. If the screen does not match the address, the scrape fails and names the step. Only the `json` format uses a model, to read fields off the page.
-
-For work that needs judgment, such as signing in, searching or filling a form, use [Agent](/core/agent). To find the addresses an app has, use [Map](/core/map). To read many pages in one call, use [Crawl](/core/crawl). To keep working on the screen a scrape ended on, send it a turn with [Interact](/interact).
+If the screen does not match the address, the scrape fails and names the step. For work that needs judgment, such as signing in, searching or filling a form, use [Agent](/core/agent). To find the addresses an app has, use [Map](/core/map). To read many pages in one call, use [Crawl](/core/crawl). To keep working on the screen a scrape ended on, send it a turn with [Interact](/interact).
 
 <Note>
 Lusor Core is modeled on Firecrawl's API: the same call names and result shapes where they fit, with changes where phones need them. A screen is an `app://` address instead of a URL. A scrape is a task you read back by id, because reading a phone screen takes seconds. Tasks queue per phone, because a phone runs one task at a time. Map lists the screens earlier runs recorded, plus base maps Lusor ships, since an app has no sitemap. [Firecrawl's calls, for phone apps](https://lusor.ai/blog/firecrawl-calls-for-phone-apps) goes through every difference.
@@ -233,7 +231,7 @@ Errors are JSON with an `error` code and a `message`. See [Errors](/billing/erro
 
 ## Local video scraping
 
-The `lusor` CLI can watch one video of a feed app on your own Android phone or iPhone, with your own vision model and transcriber. It needs no Lusor account and uses no credits. To watch several videos of a feed, use a [local video crawl](/core/crawl#local-video-crawling). The hosted `POST /v1/scrape` does not take `video`, and `lusor scrape --cloud` refuses it.
+The `lusor` CLI can watch one video of a feed app on your own Android phone or iPhone, with your own vision model and transcriber. It needs no Lusor account and uses no credits. To watch several videos of a feed, use a [local video crawl](/core/crawl#local-video-crawling). Hosted REST (`POST /v1/scrape`) and MCP (`lusor_scrape`) support `video` on enabled workspaces (other workspaces receive `unsupported_format`), while `lusor scrape --cloud --formats video` in the CLI refuses it with `unsupported_format`. See [Video Scraping](/core/video-scraping).
 
 ```bash
 export OPENAI_API_KEY="sk-..."
@@ -296,7 +294,21 @@ A local video scrape runs on one phone. It reads one clip of the video, with no 
 - **A page opened from the app's own search** (for example Settings, then search, then a result) can make the next scrape of that app fail, because the read can start from the wrong page.
 - **`json` over a longer page reads the text alone.** On a one-screen page, the fields are read from the text and the screenshot. When more than one screen is read, only the text is used, so a value the page shows only as a picture is not found.
 - **No `actions`, and no other formats yet.** `summary`, `links`, `images` and the other Firecrawl formats are refused with `unsupported_format`.
-- **`video` runs only on your own phone.** The hosted API refuses `video` with `unsupported_format`. `npx lusor-ai scrape --formats video` watches one video on your own phone, as Local video scraping above describes, and `npx lusor-ai crawl --formats video` watches several.
+- **Hosted `video` requires an enabled workspace and REST or MCP.** Hosted REST (`POST /v1/scrape`) and MCP (`lusor_scrape`) accept `formats: ["video"]` or `[{ "type": "video", ... }]` alone on enabled workspaces (other workspaces receive `unsupported_format`). In the CLI, `lusor scrape --cloud --formats video` still refuses `video` with `unsupported_format`, while local `npx lusor-ai scrape --formats video` watches one video on your own phone and `npx lusor-ai crawl --formats video` watches several. See [Video Scraping](/core/video-scraping).
+
+## FAQ
+
+### How does Lusor scrape Android or iPhone app screens to Markdown and JSON?
+
+Send `POST /v1/scrape` (or call `lusor.scrape()` in `@lusor/sdk`) with an `app://` address (or a web URL on Android) and `formats` as an array such as `["markdown"]`, `["screenshot"]`, or `[{ "type": "json", "schema": { ... } }]`. Lusor scrolls the page until it reaches the end or stops at `maxScreens` (default 10, up to 50), deduplicates rows into Markdown, and checks every text and number JSON field against the page's text.
+
+### Why does `metadata.unverified` appear on some JSON scrapes?
+
+Every `string`, `number`, and `integer` field requested through `{ "type": "json", "schema": ... }` is verified against the scraped page's own text. Any value the page does not show comes back as `null` and is named in `metadata.unverified` so your code does not act on an unconfirmed field.
+
+### Can I scrape an app screen locally without a Lusor account?
+
+Yes. The open-source `npx lusor-ai` CLI scrapes screens on your own Android phone over Wi-Fi `adb connect`, Wireless Debugging, USB `adb`, or Android Emulators with no Mac or Lusor account; local iPhone CLI runs require a Mac with the Xcode WebDriverAgent runner (`--wda-url`, USB `iproxy`, or iOS Simulator). Local recordings are opt-in with `--record`, whereas hosted agent sessions record by default.
 
 ## Related
 
@@ -314,3 +326,5 @@ A local video scrape runs on one phone. It reads one clip of the video, with no 
     Keep working on the screen this task ended on.
   </Card>
 </CardGroup>
+
+Last updated: 2026-12-18
