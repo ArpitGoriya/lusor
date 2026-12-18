@@ -17,7 +17,7 @@ Every REST phone path in the API uses your workspace id and the phone's id:
 https://api.lusor.ai/v1/workspaces/{workspaceId}/devices/{deviceId}/…
 ```
 
-The Chrome over CDP WebSocket is the exception: it connects to `/v1/devices/{deviceId}/browser/cdp` with no workspace segment, and the API key names the workspace. See [Chrome over CDP](/phones/browser-cdp).
+The Chrome over CDP WebSocket is the exception: it connects to `/v1/devices/{deviceId}/browser/cdp` with no workspace segment, and the API key names the workspace. See [Playwright on Android over CDP](/phones/browser-cdp).
 
 Your workspace id is the `workspaceId` field of any agent (`GET /v1/agents`). Phone ids come from the list below.
 
@@ -84,7 +84,7 @@ curl https://api.lusor.ai/v1/workspaces/$WS/devices/$DEVICE/occupancy \
 
 - **With an agent.** Attach the phone to an agent, then send it turns. See [Send a turn](/agents/send-a-turn) and [Follow a session](/agents/follow-a-session).
 - **Directly.** Read the screen and send taps, swipes and text yourself. See [Direct turns](/interact/direct).
-- **With Playwright or Puppeteer.** Connect to Chrome on an Android phone over CDP. See [Chrome over CDP](/phones/browser-cdp).
+- **With Playwright or Puppeteer.** Connect Playwright to Chrome on an Android phone over CDP. See [Playwright on Android over CDP](/phones/browser-cdp).
 
 <CardGroup cols={2}>
   <Card title="Personal vs Cloud" icon="scale-balanced" href="/phones/personal-vs-cloud">
@@ -108,7 +108,7 @@ curl https://api.lusor.ai/v1/workspaces/$WS/devices/$DEVICE/occupancy \
   <Card title="Lusor Internet" icon="globe" href="/phones/internet-and-static-ip">
     See and change where a Lusor Phone's traffic exits, its rotating IP and its static IP.
   </Card>
-  <Card title="Chrome over CDP" icon="chrome" href="/phones/browser-cdp">
+  <Card title="Playwright on Android" icon="chrome" href="/phones/browser-cdp">
     Connect Playwright or Puppeteer to Chrome on an Android phone.
   </Card>
   <Card title="Shell" icon="terminal" href="/phones/shell">

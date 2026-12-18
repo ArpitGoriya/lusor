@@ -1,9 +1,10 @@
 ---
-title: "Code turns"
-description: "Run a JavaScript script on the page handle, with no agent model. Find an element with a locator, then tap it, fill it or read it."
+title: "Playwright-style code turns"
+sidebarTitle: "Code turns"
+description: "Run a Playwright-style JavaScript script on the page handle for native iPhone and Android apps, with no agent model. Find an element with a locator, then tap it, fill it or read it."
 ---
 
-A `code` turn runs JavaScript on the `page` handle, with no agent model. It works like Playwright: find an element with a locator, then tap it, fill it or read it. A script that returns a value answers it as `output`, rendered as text.
+A `code` turn runs JavaScript on the `page` handle, with no agent model. It uses Playwright-style locators on native apps: find an element, then tap it, fill it or read it. Native apps have no DOM, so Lusor matches the locators against the accessibility tree and the screen. See [Playwright on real phones](/playwright) for running Playwright itself against Chrome on Android. A script that returns a value answers it as `output`, rendered as text.
 
 ## Run a script
 
@@ -182,5 +183,8 @@ A `code` turn costs 2 credits per started minute of the script's runner, so at l
   </Card>
   <Card title="Turns and sessions" icon="layer-group" href="/interact/sessions">
     Continue a task, stop a turn, and retry safely.
+  </Card>
+  <Card title="Playwright on real phones" icon="code" href="/playwright">
+    Connect Playwright to Chrome on Android or use Playwright-style locators on native apps.
   </Card>
 </CardGroup>

@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "luma",
   "name": "Lusor",
-  "description": "Scrape, crawl and interact with mobile app data on iOS and Android devices.",
+  "description": "Run AI agents and Playwright-style scripts on real iOS and Android phones, and connect Playwright to Chrome on Android over CDP.",
   "colors": {
     "primary": "#111111",
     "light": "#FAFAFA",
@@ -39,7 +39,8 @@
               "index",
               "quickstart",
               "authentication",
-              "concepts"
+              "concepts",
+              "playwright"
             ]
           },
           {
