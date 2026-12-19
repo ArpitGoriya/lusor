@@ -19,7 +19,7 @@ Each Lusor Phone is billed per phone, separately from your plan. See [lusor.ai/p
 - Each Lusor Phone uses one of your plan's phone slots.
 - Agent time on your Lusor Phones counts toward your plan's **Lusor Phone minutes**.
 - Data your Lusor Phones send and receive counts toward your **Lusor Internet** GB, even when no agent is running.
-- Every completed Lusor iPhone catalog app install from the Dashboard, API, or SDK meters its on-disk IPA size in bytes against your workspace's monthly **Lusor Internet** GB pool first, then debits credits at your plan's extra GB rate ($5.00/GB on Free down to $4.40/GB on Business, respecting your **Overages** setting). This applies to every completed install, including cached apps. Failed installs never charge. Before starting an install, Lusor refuses the request with `402 internet_overages_disabled` if the included pool is used up with Overages off, or `402 credits_exhausted` if credits cannot cover the projected overage. Completed install records return `ipaBytes` and `creditsUsed`.
+- Every completed Lusor iPhone catalog app install from the Dashboard, API, SDK, or MCP (`lusor_install_app`) meters its on-disk IPA size in bytes against the monthly **Lusor Internet** GB pool shared across your billing account (organization) first, then debits credits at your plan's extra GB rate ($5.00/GB on Free down to $4.40/GB on Business, respecting your **Overages** setting). This applies to every completed install, including cached apps. Failed installs never charge. Before starting an install, Lusor compares the app's listed size plus any active installs in flight against remaining headroom, and refuses the request with `402 internet_overages_disabled` if projected bytes exceed the included pool with Overages off (even before the pool reaches 0), or `402 credits_exhausted` if credits cannot cover the projected overage. Completed install records return `ipaBytes` and `creditsUsed`.
 - A Lusor Android can also use your own proxy. Traffic through your own proxy does not use your Lusor Internet data and costs nothing extra. A Lusor iPhone always uses Lusor Internet.
 
 See [Plans and credits](/help/plans-and-credits) for the allowances on each plan.
@@ -41,13 +41,15 @@ You need to be a workspace admin to buy phones.
     If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
   </Tab>
   <Tab title="Lusor iPhone">
+    Lusor iPhone additions depend on current host seat availability. When seats are available:
+
     1. Open the **Phones** tab and choose **Add phone**.
     2. Under **Phone type**, choose **Lusor iPhone**.
     3. **IP type** is **Rotating**: the IP address changes at least once every 24 hours.
     4. Under **IP location**, choose the country the phone's traffic exits from. The phone's timezone is set to match it.
-    5. Choose how many phones you want, then choose **Confirm and pay**.
+    5. Choose how many phones you want (up to the available seats), then choose **Confirm and pay**.
 
-    If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
+    If no host seats are available, checkout pauses until capacity opens and API previews return `409 capacity_exhausted`. If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
 
     See [Lusor iPhone limits](#lusor-iphone-limits) for supported Apple Services, app installs, and current limits.
   </Tab>
@@ -63,7 +65,7 @@ On the **Phones** page, each phone has a row of controls under its screen. Choos
 
 ## Lusor iPhone limits
 
-A Lusor iPhone is a hosted iOS 27 virtual iPhone with strict per-seat isolation. Full Apple Services work on Lusor iPhone, including the App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. You can install apps directly through the Lusor Dashboard, REST API, and SDK, or by signing in to the App Store inside the phone. Every completed catalog app install from the Dashboard, API, or SDK meters its on-disk IPA size in bytes against your monthly Lusor Internet GB pool and overage credits, including cached apps; failed installs never charge.
+A Lusor iPhone is a hosted iOS 27 virtual iPhone with strict per-seat isolation. Full Apple Services work on Lusor iPhone, including the App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. You can install apps directly through the Lusor Dashboard, REST API, SDK, and MCP (`lusor_install_app`, one app at a time), or by signing in to the App Store inside the phone. Every completed catalog app install from the Dashboard, API, SDK, or MCP meters its on-disk IPA size in bytes against the monthly Lusor Internet GB pool shared across your billing account (organization) and overage credits, including cached apps; failed installs never charge.
 
 Current limits on Lusor iPhone:
 
@@ -72,7 +74,7 @@ Current limits on Lusor iPhone:
 - **No FairPlay DRM video streaming.**
 - **No camera.**
 - **No Chrome over CDP.** Chrome DevTools Protocol access is Android only.
-- **Some Cloud Android management features are not available on Lusor iPhone yet.** You cannot change a Lusor iPhone's internet location after purchase (it uses rotating Lusor Internet in the country chosen at purchase, with no bring-your-own-proxy yet), wipe and reset it, remove one Lusor iPhone at a time, move it to another workspace, add or remove Lusor iPhones through `POST /v1/workspaces/{workspaceId}/devices/deploy` or MCP `lusor_add_phone`, or install apps through MCP `lusor_install_app` (Cloud Android only for now). See the sections below.
+- **Some Cloud Android management features are not available on Lusor iPhone yet.** You cannot change a Lusor iPhone's internet location after purchase (it uses rotating Lusor Internet in the country chosen at purchase, with no bring-your-own-proxy yet), wipe and reset it, remove one Lusor iPhone at a time, move it to another workspace, or add and remove Lusor iPhones through MCP `lusor_add_phone` and `lusor_remove_phone`. API additions through `POST /v1/workspaces/{workspaceId}/devices/deploy/preview` and `/deploy` with `platform: "ios"` are available when host seats are free. See the sections below.
 
 ## Change the internet location
 

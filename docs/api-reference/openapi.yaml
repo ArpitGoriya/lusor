@@ -6142,16 +6142,18 @@ paths:
         Starts installing one catalog app on a Lusor cloud Android phone or a
         Cloud iPhone. On a Cloud iPhone, `package` is the iOS bundle id,
         installs run one at a time on the phone's host, and every completed
-        install meters its on-disk IPA size against the workspace's monthly
-        Lusor Internet GB pool and overage credits. Follow it with
-        `GET …/installs` (or the `…/installs/events` stream). `402` on a Cloud
-        iPhone when the monthly Lusor Internet GB pool is used up and either
-        Overages are turned off (`internet_overages_disabled`) or credits are
-        exhausted (`credits_exhausted`); `422` when the phone cannot take
-        catalog installs (`unsupported_platform`, `unsupported_tier`,
-        `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
-        (`unsupported_app`); `409` when the install conflicts with the phone's
-        state (`install_in_progress`, `device_offline`,
+        install meters its on-disk IPA size against the monthly Lusor Internet
+        GB pool shared across the billing account (organization) and overage
+        credits. Follow it with `GET …/installs` (or the `…/installs/events`
+        stream). `402` on a Cloud iPhone when the requested app's listed size
+        plus active installs in flight exceed the remaining monthly Lusor
+        Internet GB pool with Overages turned off (`internet_overages_disabled`),
+        even before the pool reaches 0, or when Overages are on and credits
+        cannot cover the projected overage (`credits_exhausted`); `422` when
+        the phone cannot take catalog installs (`unsupported_platform`,
+        `unsupported_tier`, `unsupported_daemon`) or the iOS app can't run on a
+        Cloud iPhone (`unsupported_app`); `409` when the install conflicts with
+        the phone's state (`install_in_progress`, `device_offline`,
         `idempotency_conflict`); `503 install_outcome_unknown` means it may
         have started: list the installs before retrying with a new key.
 
@@ -9732,7 +9734,7 @@ components:
       description: |
         An action with no fields. `clear` empties the focused field
         (Android), `back` goes back, `home` goes to the home screen, `recent`
-        opens the app switcher (Android), `screenshot` returns the screen's
+        opens the app switcher, `screenshot` returns the screen's
         picture, and `state` returns the screen's snapshot `seq` and elements
         (each with generational `ref` `e0..eN`) for `tap` and `fill`.
       properties:
@@ -14018,7 +14020,7 @@ components:
           type: string
         version_code:
           type: string
-          description: The app version code, as a decimal string.
+          description: The app version code, as a decimal string. On a Cloud iPhone, the App Store `trackId`.
         status:
           type: string
           enum:
@@ -14050,6 +14052,16 @@ components:
         updated_at:
           type: string
           format: date-time
+        version:
+          type:
+            - string
+            - "null"
+          description: Cloud iPhone only. The installed app version once `installed`.
+        error_message:
+          type:
+            - string
+            - "null"
+          description: Cloud iPhone only. Why the install failed, in words; null otherwise.
         ipaBytes:
           type:
             - integer

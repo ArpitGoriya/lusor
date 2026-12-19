@@ -37,9 +37,9 @@ Lusor Phone minutes are time on your Lusor Phones. Agent runs, interact tasks an
 
 ## Lusor Internet
 
-Lusor Internet is the data your Lusor Phones use. It counts everything they send and receive through Lusor's connection, even when no agent is running.
+Lusor Internet is the data your Lusor Phones use. It counts everything they send and receive through Lusor's connection, even when no agent is running. The monthly Lusor Internet GB pool is shared across your billing account (organization), not separate per workspace.
 
-Every completed Cloud iPhone catalog app install from the Dashboard, API, or SDK also meters its on-disk IPA size in bytes against your workspace's monthly Lusor Internet GB pool first, then debits credits at your plan's extra GB rate ($5.00/GB on Free down to $4.40/GB on Business, respecting your **Overages** setting). This applies to every completed install, including cached apps. Failed installs never charge.
+Every completed Cloud iPhone catalog app install from the Dashboard, API, SDK, or MCP (`lusor_install_app`) also meters its on-disk IPA size in bytes against that billing-account monthly Lusor Internet GB pool first, then debits credits at your plan's extra GB rate ($5.00/GB on Free down to $4.40/GB on Business, respecting your **Overages** setting). This applies to every completed install, including cached apps. Failed installs never charge.
 
 Traffic through your own proxy doesn't use your Lusor Internet data and costs nothing extra. Your proxy provider may charge you for it.
 
@@ -50,7 +50,7 @@ Traffic through your own proxy doesn't use your Lusor Internet data and costs no
 - **Overages on:** usage past your allowance is paid from your credits, at 1,000 credits per US dollar.
 - **Overages off:** Lusor doesn't charge for usage past your allowance. Agents cannot use Lusor Phone minutes past it. Direct API control stops once the meter sees your allowance is used up. The meter checks about every 5 minutes while your API key controls a phone, so commands sent before that check can still reach the phone, at no charge. Your Lusor Phones' internet can pause until you add credits or turn Overages on.
 
-Before starting a Cloud iPhone catalog app install, Lusor checks your remaining monthly Lusor Internet GB pool and credit balance. If your included pool is used up and **Overages** is off, the API refuses the request with `402 internet_overages_disabled`. If **Overages** is on and your credits cannot cover the projected overage, the API refuses with `402 credits_exhausted`. Completed Cloud iPhone installs return `ipaBytes` and `creditsUsed` on the install record.
+Before starting a Cloud iPhone catalog app install, Lusor checks your billing account's remaining monthly Lusor Internet GB pool and credit balance against the app's listed size plus any active installs in flight. If projected bytes exceed the included pool while **Overages** is off (even before the pool reaches 0), the API refuses the request with `402 internet_overages_disabled`. If **Overages** is on and your credits cannot cover the projected overage, the API refuses with `402 credits_exhausted`. Completed Cloud iPhone installs return `ipaBytes` and `creditsUsed` on the install record.
 
 Overages is off by default on the Free plan. Workspace admins can turn it on or off with the **Overages** switch in **Billing**.
 

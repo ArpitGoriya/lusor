@@ -152,7 +152,7 @@ Each action is an object with a `type`. Send one object, or a list of 1 to 100.
 | `clear` | none | Empties the focused field. Android only. On an iPhone, send `type` with `clear: true`. |
 | `back` | none | Presses Back. On an iPhone, it swipes from the left edge. |
 | `home` | none | Goes to the home screen. |
-| `recent` | none | Opens the recent apps. Android only. |
+| `recent` | none | Opens the recent apps (App Switcher). |
 | `openApp` | `app`; `activity` | `app` is an Android package or an iPhone bundle id, such as `com.android.settings` or `com.apple.Preferences`. `activity` is an Android activity, such as `.MainActivity`. |
 | `stopApp` | `app` | Closes the app. An Android phone needs privileged access for it. |
 | `wait` | `ms` | Waits 1 to 30,000 ms. Invalidates earlier snapshot refs. |
