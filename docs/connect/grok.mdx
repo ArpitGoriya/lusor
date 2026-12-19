@@ -1,9 +1,9 @@
 ---
 title: "Grok"
-description: "Connect Grok on the web, Grok Business, or Grok Build to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server."
+description: "Connect Grok on the web, Grok Business, or Grok Build to your real iPhone, Android phone, Cloud iPhone (iOS 27), or Cloud Android Lusor Phone through Lusor's remote MCP server, or run npx lusor-ai inside Grok Build Cloud Agent VMs."
 ---
 
-To let Grok on the web, Grok Business and Enterprise, or Grok Build control your real iPhone, Android phone, or a Cloud Android Lusor Phone, add `https://mcp.lusor.ai/mcp` as a custom connector or run `grok mcp add --transport http lusor https://mcp.lusor.ai/mcp`. Sign in with Lusor OAuth to pick your workspace and grant Grok 19 phone tools with no workspace API key on disk.
+To let Grok on the web, Grok Business and Enterprise, or Grok Build control your real iPhone, Android phone, a Cloud iPhone (iOS 27), or a Cloud Android Lusor Phone, add `https://mcp.lusor.ai/mcp` as a custom connector or run `grok mcp add --transport http lusor https://mcp.lusor.ai/mcp`. Sign in with Lusor OAuth to pick your workspace and grant Grok 19 phone tools with no workspace API key on disk.
 
 Custom connectors are available on every Grok plan, including Free. On Business and Enterprise, an admin adds the connector for the team first.
 
@@ -40,7 +40,41 @@ grok mcp add --transport http lusor https://mcp.lusor.ai/mcp
 
 Grok Build opens the Lusor sign-in the first time it connects. If it doesn't, run `/mcps` in a session, select `lusor` and authenticate. `--transport http` is required: without it, the URL is treated as a local command. `grok mcp list` shows the connection.
 
-See [Connect an AI app](/connect) for what Lusor allows over MCP.
+## Grok Build Cloud Agents (macOS VMs and Linux nested virtualization)
+
+Grok Build Cloud Agents run beta [macOS VMs](https://docs.grok.com/build/agents-window/cloud-agent/macos#feature-support) with Xcode and iOS Simulator alongside Linux nested-KVM (`"virtualization": "nested"`, `/dev/kvm`) Android Emulators. Pair Grok Build Cloud Agents with Lusor in two ways depending on whether a task targets the simulator inside the VM or real devices outside it.
+
+### Real phones and Cloud Phones over Lusor MCP
+
+Add Lusor's remote MCP server so a Grok Build agent can drive paired personal phones, Cloud iPhone (iOS 27), and Cloud Android phones when a workflow needs capabilities that simulators and beta macOS VMs omit:
+
+```bash
+grok mcp add --transport http lusor https://mcp.lusor.ai/mcp
+```
+
+- **Apple Services and third-party apps.** iOS Simulator has no App Store, real Apple Account sign-in, iCloud, APNs push notifications, App Attest, or third-party App Store apps. Cloud iPhone (iOS 27) and paired real iPhones support them.
+- **Persistent state past 7 days.** Grok Build macOS VMs have a maximum 7-day lifetime, sleeping kills running processes and terminal sessions, and snapshots and file-preserving forks are unavailable. Lusor Cloud Phones and paired personal phones retain installed apps and signed-in sessions across runs.
+- **Regional IPs and workspace policies.** Grok Build macOS VMs require "Allow all network access" and are unavailable for teams using Privacy Mode, CMEK, or dedicated deployments. Lusor Cloud Android and Cloud iPhone exit from a chosen country, and Cloud Android also supports persistent IPs and your own proxy.
+
+### Local `npx lusor-ai` inside a Grok Build VM
+
+When you want structured accessibility-tree reads and Playwright-style deterministic actions inside a Grok Build VM instead of raw screenshot clicks, run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) directly against the VM's emulator or simulator with no Lusor account and no model API key required for tree reads or `--direct` and `--code` turns:
+
+```bash
+# Linux Grok Build VM (nested KVM Android Emulator on adb)
+npx lusor-ai devices
+npx lusor-ai scrape app://settings --formats markdown
+npx lusor-ai interact app://settings --direct '{"type":"state"}'
+
+# macOS Grok Build VM (iOS Simulator with apps/ios-wda on port 8100)
+export LUSOR_WDA_URL="http://127.0.0.1:8100"
+npx lusor-ai devices --wda-url "$LUSOR_WDA_URL"
+npx lusor-ai scrape app://settings --wda-url "$LUSOR_WDA_URL" --formats markdown
+npx lusor-ai interact app://settings --wda-url "$LUSOR_WDA_URL" \
+  --code 'await page.getByText("General").tap()' --formats markdown
+```
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP, and [Your own phone vs Lusor Cloud Phones](/phones/personal-vs-cloud) for Cloud iPhone and Cloud Android details.
 
 ## FAQ
 
@@ -50,10 +84,10 @@ No. Custom connectors work on every personal Grok plan, including Free. On Busin
 
 ### Which phones can Grok control through Lusor?
 
-Grok drives any phone in your connected workspace: a paired Android 12 or later phone through [Lusor Launcher](/help/connect-your-android), an iOS 27 iPhone paired over Wi-Fi in the [Lusor iPhone TestFlight beta](/help/install-the-iphone-app) without a computer (requires a Lusor account), an iOS 17 to 26 iPhone paired through the [Lusor Mac app](/help/connect-your-iphone) on an Apple silicon Mac with Xcode, or a Cloud Android Lusor Phone ($40/month, no hardware needed, requires a Lusor account and plan).
+Grok drives any phone in your connected workspace: a paired Android 12 or later phone through [Lusor Launcher](/help/connect-your-android), an iOS 27 iPhone paired over Wi-Fi in the [Lusor iPhone TestFlight beta](/help/install-the-iphone-app) without a computer (requires a Lusor account), an iOS 17 to 26 iPhone paired through the [Lusor Mac app](/help/connect-your-iphone) on an Apple silicon Mac with full Xcode, a Cloud Android Lusor Phone ($40/month billed monthly, or $32/month billed annually at $384/year, no hardware needed), or a Cloud iPhone on iOS 27 ($150/month billed monthly, or $120/month billed annually at $1,440/year, with a one-time 10,000 non-expiring credit bonus on the first paid Cloud iPhone and no local hardware needed).
 
 ### Why is `--transport http` required in Grok Build?
 
 Without `--transport http`, Grok Build interprets `https://mcp.lusor.ai/mcp` as a local command instead of a remote HTTP MCP server. Run `grok mcp list` to verify the server entry, or run `/mcps` inside a session to start OAuth sign-in manually.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
