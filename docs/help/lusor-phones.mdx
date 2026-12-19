@@ -19,6 +19,7 @@ Each Lusor Phone is billed per phone, separately from your plan. See [lusor.ai/p
 - Each Lusor Phone uses one of your plan's phone slots.
 - Agent time on your Lusor Phones counts toward your plan's **Lusor Phone minutes**.
 - Data your Lusor Phones send and receive counts toward your **Lusor Internet** GB, even when no agent is running.
+- Every completed Lusor iPhone catalog app install from the Dashboard, API, or SDK meters its on-disk IPA size in bytes against your workspace's monthly **Lusor Internet** GB pool first, then debits credits at your plan's extra GB rate ($5.00/GB on Free down to $4.40/GB on Business, respecting your **Overages** setting). This applies to every completed install, including cached apps. Failed installs never charge. Before starting an install, Lusor refuses the request with `402 internet_overages_disabled` if the included pool is used up with Overages off, or `402 credits_exhausted` if credits cannot cover the projected overage. Completed install records return `ipaBytes` and `creditsUsed`.
 - A Lusor Android can also use your own proxy. Traffic through your own proxy does not use your Lusor Internet data and costs nothing extra. A Lusor iPhone always uses Lusor Internet.
 
 See [Plans and credits](/help/plans-and-credits) for the allowances on each plan.
@@ -62,7 +63,7 @@ On the **Phones** page, each phone has a row of controls under its screen. Choos
 
 ## Lusor iPhone limits
 
-A Lusor iPhone is a hosted iOS 27 virtual iPhone with strict per-seat isolation. Full Apple Services work on Lusor iPhone, including the App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. You can install apps directly through the Lusor Dashboard, REST API, and SDK, or by signing in to the App Store inside the phone.
+A Lusor iPhone is a hosted iOS 27 virtual iPhone with strict per-seat isolation. Full Apple Services work on Lusor iPhone, including the App Store, Apple Account sign-in, iCloud, APNs push notifications, and App Attest. You can install apps directly through the Lusor Dashboard, REST API, and SDK, or by signing in to the App Store inside the phone. Every completed catalog app install from the Dashboard, API, or SDK meters its on-disk IPA size in bytes against your monthly Lusor Internet GB pool and overage credits, including cached apps; failed installs never charge.
 
 Current limits on Lusor iPhone:
 

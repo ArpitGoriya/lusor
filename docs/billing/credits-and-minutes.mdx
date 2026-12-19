@@ -1,14 +1,15 @@
 ---
 title: "Credits and minutes"
-description: "What uses credits, what uses Lusor Phone minutes, and what happens when either runs out."
+description: "What uses credits, Lusor Phone minutes, and Lusor Internet, how Cloud iPhone app installs are metered, and what happens when allowances run out."
 ---
 
-Lusor bills two things:
+Lusor bills three usage meters:
 
 | | What it pays for | Where it applies |
 | --- | --- | --- |
-| **Credits** | The AI model the agent uses | Every agent session, on any phone, your own included |
+| **Credits** | The AI model the agent uses, plus overage usage when Overages are on | Every agent session, on any phone, your own included |
 | **Lusor Phone minutes** | Time on a Lusor Phone | Agent time, interact tasks and direct API control on Lusor Phones |
+| **Lusor Internet** | Network data on Lusor Phones and completed Cloud iPhone catalog app installs | Lusor Phone traffic (except Cloud Android BYO proxy) and Cloud iPhone catalog app installs |
 
 Your plan includes a monthly amount of each. See [Pricing](https://lusor.ai/pricing) for the numbers, and **Settings → Billing** in the [Lusor app](https://app.lusor.ai) for your balance.
 
@@ -36,6 +37,16 @@ When your workspace has used its included minutes, the **Overages** setting deci
 
 Overages are off by default on the Free plan and on by default on paid plans. Workspace admins change the setting on the plan card in **Settings → Billing**.
 
+## Lusor Internet and Cloud iPhone app installs
+
+Lusor Internet counts the data your Lusor Phones send and receive through Lusor's connection each month, shared across the workspace.
+
+Every completed Cloud iPhone catalog app install from the Dashboard, API, or SDK meters its on-disk IPA size in bytes against the workspace's monthly Lusor Internet GB pool first. Once the included pool is used up, extra bytes debit credits at your plan's Internet GB overage rate ($5.00/GB on Free down to $4.40/GB on Business), respecting your **Overages** setting.
+
+- **Cached apps count too.** Every completed Cloud iPhone catalog app install meters its on-disk IPA size, even on a cache hit.
+- **Failed installs never charge.** Only completed installs consume pool bytes or debit credits.
+- **Receipt fields.** Completed Cloud iPhone installs return `ipaBytes` (the recorded on-disk IPA size in bytes) and `creditsUsed` (the credits debited, or `0` when covered by the included pool or when Overages are off). Both fields are `null` before completion or on failure.
+
 ## When you run out
 
 ### Before a session starts
@@ -59,6 +70,13 @@ If the workspace has no credits left, Lusor refuses new work before it starts. S
 When a session starts, Lusor notes the workspace's credit balance. If the session's model cost reaches that balance, the session stops partway: its status becomes `failed` and its `error` is `credits_exhausted`.
 
 To finish the work, add credits, then send the agent a [new turn](/agents/send-a-turn) such as "Carry on where you stopped." The agent keeps the context of its earlier turns. For a session started without an agent, send the session a [follow-up message](/agents/follow-up-messages) instead.
+
+### Before a Cloud iPhone app install starts
+
+Before starting a Cloud iPhone catalog app install via `POST /v1/workspaces/{workspaceId}/devices/{deviceId}/installs`, Lusor checks your remaining monthly Lusor Internet GB pool and credit balance against the app's listed size plus any active installs in flight:
+
+- `402` with `error: "internet_overages_disabled"` when projected bytes exceed your included Lusor Internet GB pool and **Overages** is turned off. Turn on Overages in **Settings → Billing** to keep installing apps.
+- `402` with `error: "credits_exhausted"` when **Overages** is on and your credit balance cannot cover the projected overage cost. Upgrade your plan or buy a credit pack in **Settings → Billing**.
 
 ### A Lusor Phone without a paid plan
 

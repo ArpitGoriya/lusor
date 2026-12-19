@@ -6139,13 +6139,21 @@ paths:
       operationId: createAppInstall
       summary: Install a catalog app on a phone
       description: |
-        Starts installing one catalog app on a Lusor cloud Android phone.
-        Follow it with `GET …/installs` (or the `…/installs/events`
-        stream). `422` when the phone cannot take catalog installs
-        (`unsupported_platform`, `unsupported_tier`, `unsupported_daemon`);
-        `409` when the install conflicts with the phone's state; `503
-        install_outcome_unknown` means it may have started: list the
-        installs before retrying with a new key.
+        Starts installing one catalog app on a Lusor cloud Android phone or a
+        Cloud iPhone. On a Cloud iPhone, `package` is the iOS bundle id,
+        installs run one at a time on the phone's host, and every completed
+        install meters its on-disk IPA size against the workspace's monthly
+        Lusor Internet GB pool and overage credits. Follow it with
+        `GET …/installs` (or the `…/installs/events` stream). `402` on a Cloud
+        iPhone when the monthly Lusor Internet GB pool is used up and either
+        Overages are turned off (`internet_overages_disabled`) or credits are
+        exhausted (`credits_exhausted`); `422` when the phone cannot take
+        catalog installs (`unsupported_platform`, `unsupported_tier`,
+        `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
+        (`unsupported_app`); `409` when the install conflicts with the phone's
+        state (`install_in_progress`, `device_offline`,
+        `idempotency_conflict`); `503 install_outcome_unknown` means it may
+        have started: list the installs before retrying with a new key.
 
         **Retries:** safe: the required UUID `Idempotency-Key` returns the same install on a repeat.
       tags:
@@ -6167,7 +6175,10 @@ paths:
                 package:
                   type: string
                   maxLength: 255
-                  description: Catalog package name, for example `com.instagram.android`.
+                  description: >-
+                    Catalog package name, for example `com.instagram.android`;
+                    on a Cloud iPhone, the iOS bundle id, for example
+                    `net.whatsapp.WhatsApp`.
       responses:
         "202":
           description: The install, started
@@ -6184,6 +6195,8 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/AppInstallRefused"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
@@ -14037,6 +14050,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        ipaBytes:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+          description: Cloud iPhone only. On-disk IPA size in bytes recorded on completion; null before completion or on failure.
+        creditsUsed:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+          description: Cloud iPhone only. Credits debited for this completed install (0 when covered by the monthly Lusor Internet GB pool or when Overages are off); null before completion or on failure.
     AppInstallEvent:
       type: object
       additionalProperties: false
