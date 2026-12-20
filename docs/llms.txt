@@ -51,7 +51,7 @@
 - [Phone numbers and email](https://docs.lusor.ai/phones/phone-numbers-and-email.md): Read your workspace's phone numbers, the SMS they receive, and your Agent Mail inboxes.
 - [Shell](https://docs.lusor.ai/phones/shell.md): Run a restricted Android shell command on a Lusor Phone, as a last resort.
 - [Playwright on Android over CDP](https://docs.lusor.ai/phones/browser-cdp.md): Connect Playwright or Puppeteer to Chrome on a real Android phone through the Chrome DevTools Protocol. Use the phone's own Chrome profile, cookies and open tabs.
-- [Credits and minutes](https://docs.lusor.ai/billing/credits-and-minutes.md): What uses credits, Lusor Phone minutes, and Lusor Internet, how Cloud iPhone app installs are metered, and what happens when allowances run out.
+- [Credits and minutes](https://docs.lusor.ai/billing/credits-and-minutes.md): What uses credits, pay-as-you-go Cloud Android metering, Lusor Phone minutes, and Lusor Internet, how Cloud iPhone app installs are metered, and what happens when allowances run out.
 - [Rate limits](https://docs.lusor.ai/billing/rate-limits.md): How Lusor limits request rates, and how to handle a 429.
 - [Run AndroidWorld with Lusor](https://docs.lusor.ai/benchmarks/run-androidworld.md): Set up AndroidWorld's emulator, connect it to Lusor, run each task as one agent turn and grade it with both graders, the way Lusor's 9 November 2026 run did.
 - [AndroidWorld results](https://docs.lusor.ai/benchmarks/androidworld-results.md): Lusor's 9 November 2026 production AndroidWorld run: 116/116 on Mobilerun's grader, 114/116 on Google's original grader, 48.2 s median, $2.95 total model cost.
@@ -131,6 +131,10 @@
 - [Wipe a Lusor Phone (destructive)](https://docs.lusor.ai/api-reference/devices/wipe-a-lusor-phone-destructive.md)
 - [Get a phone's restart progress](https://docs.lusor.ai/api-reference/devices/get-a-phones-restart-progress.md)
 - [Restart a phone](https://docs.lusor.ai/api-reference/devices/restart-a-phone.md)
+- [Create a pay-as-you-go cloud Android phone](https://docs.lusor.ai/api-reference/devices/create-a-pay-as-you-go-cloud-android-phone.md)
+- [Pause a pay-as-you-go cloud Android phone](https://docs.lusor.ai/api-reference/devices/pause-a-pay-as-you-go-cloud-android-phone.md)
+- [Resume a paused pay-as-you-go cloud Android phone](https://docs.lusor.ai/api-reference/devices/resume-a-paused-pay-as-you-go-cloud-android-phone.md)
+- [Delete a pay-as-you-go cloud Android phone](https://docs.lusor.ai/api-reference/devices/delete-a-pay-as-you-go-cloud-android-phone.md)
 - [List the apps installed on a phone](https://docs.lusor.ai/api-reference/devices/list-the-apps-installed-on-a-phone.md)
 - [Get a Lusor Phone's language](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-language.md)
 - [Set a Lusor Phone's language](https://docs.lusor.ai/api-reference/devices/set-a-lusor-phones-language.md)

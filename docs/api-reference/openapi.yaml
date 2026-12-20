@@ -2475,6 +2475,249 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /v1/workspaces/{workspaceId}/devices/payg:
+    post:
+      operationId: createPaygDevice
+      summary: Create a pay-as-you-go cloud Android phone
+      description: |
+        Creates and starts provisioning a pay-as-you-go cloud Android 17 phone
+        in the workspace.
+
+        Pay-as-you-go requires a one-time top up minimum $5 on Free (2,500
+        credits at $2.00 per 1,000, about 2 hours powered on, $0.04/min
+        effective). Purchased credits can be used for all Lusor resources. Paid
+        plans unlock pay-as-you-go automatically ($0.02/min from included
+        monthly credits at 1,000 credits per $1; add-on credit packs follow
+        each plan's per-1,000 rate).
+
+        Powered-on pay-as-you-go phones are metered at 20 credits/min and
+        require at least 20 credits to start or resume (auto-pausing below 20
+        credits). Paused phones are free for 7 days, receive a warning from day
+        5, and are automatically deleted after 7 days paused. Pay-as-you-go
+        phones use managed US rotating Internet routing and US location
+        defaults (US-only, no bring-your-own-proxy).
+
+        Send an `Idempotency-Key` header so network retries return the same
+        `deviceId` without creating a second phone.
+      tags:
+        - Devices
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceIdPath"
+        - $ref: "#/components/parameters/PaygCreateIdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaygDeviceCreateRequest"
+      responses:
+        "202":
+          description: "Pay-as-you-go phone created and provisioning started, or existing phone returned on a valid same-workspace `Idempotency-Key` retry with `Idempotent-Replayed: true` and `created: false`."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaygDeviceCreateResponse"
+                required:
+                  - data
+        "400":
+          description: |
+            `validation_error`, returned as `{ error, details }` with no
+            `message` field when request body fields fail schema validation or
+            `name` looks like a device ID, or as `{ error, message }` when the
+            request body is not valid JSON. `invalid_idempotency_key`,
+            returned as `{ error, message }` when `Idempotency-Key` is not 1
+            to 255 visible ASCII characters. `bad_request`, returned as
+            `{ error, message }` when request parameters are invalid.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          description: "`payg_topup_required`, `credits_exhausted`, or `tier_phone_limit`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "408":
+          description: "`request_timeout`: the request body took too long to arrive."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: |
+            `idempotency_conflict` when the `Idempotency-Key` was already used
+            in a different workspace, or `timed_android_us_only` when `gps`
+            does not match a verified US exit-city coordinate within `0.0001`
+            degrees in latitude and longitude or `timezone` is not a supported
+            US IANA timezone.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: |
+            `upstream_error` when a required Lusor service returned an error
+            or could not be reached, or `dispatch_outcome_unknown` when
+            provisioning dispatch timed out or failed before a response
+            arrived and provisioning may already have started. In either case,
+            retry with the same `Idempotency-Key` so the existing phone record
+            is reused without creating a second phone.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/workspaces/{workspaceId}/devices/{deviceId}/pause:
+    post:
+      operationId: pausePaygDevice
+      summary: Pause a pay-as-you-go cloud Android phone
+      description: |
+        Powers off a pay-as-you-go cloud Android phone while preserving its
+        state so per-minute metering stops. Paused phones are free for 7 days,
+        receive a warning from day 5, and are automatically deleted after 7
+        days paused.
+      tags:
+        - Devices
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceIdPath"
+        - $ref: "#/components/parameters/DeviceIdPath"
+      responses:
+        "200":
+          description: Phone paused
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaygDevicePauseResponse"
+                required:
+                  - data
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: "`not_timed_android`, `device_deleting`, `phone_busy`, or `phone_not_ready`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "`upstream_error`: a required Lusor service could not be reached or returned an error."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/workspaces/{workspaceId}/devices/{deviceId}/resume:
+    post:
+      operationId: resumePaygDevice
+      summary: Resume a paused pay-as-you-go cloud Android phone
+      description: |
+        Powers on a paused pay-as-you-go cloud Android phone and restores its
+        connection. Requires pay-as-you-go unlock and at least 20 credits in
+        the workspace balance.
+      tags:
+        - Devices
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceIdPath"
+        - $ref: "#/components/parameters/DeviceIdPath"
+      responses:
+        "200":
+          description: Phone running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaygDeviceResumeResponse"
+                required:
+                  - data
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          description: "`payg_topup_required` or `credits_exhausted`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: "`not_timed_android`, `device_deleting`, `phone_busy`, or `phone_not_ready`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "`upstream_error`: a required Lusor service could not be reached or returned an error."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/workspaces/{workspaceId}/devices/{deviceId}/payg:
+    delete:
+      operationId: deletePaygDevice
+      summary: Delete a pay-as-you-go cloud Android phone
+      description: |
+        Queues permanent deletion and teardown of a pay-as-you-go cloud Android
+        phone. Once queued, the phone can no longer be resumed and any open
+        metering run closes cleanly.
+      tags:
+        - Devices
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceIdPath"
+        - $ref: "#/components/parameters/DeviceIdPath"
+      responses:
+        "202":
+          description: Deletion queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaygDeviceDeleteResponse"
+                required:
+                  - data
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: "`not_timed_android`: this device is not a pay-as-you-go cloud Android phone."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: |
+            `upstream_error` when a required Lusor service returned an error
+            or could not be reached, or `dispatch_outcome_unknown` when
+            deletion dispatch timed out or failed before a response arrived
+            and deletion may already be queued. Safe to retry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /v1/workspaces/{workspaceId}/devices/{deviceId}/apps:
     get:
       operationId: listDeviceApps
@@ -7643,6 +7886,47 @@ components:
         type: string
         format: uuid
       description: A UUID per install request; a repeat with the same key returns the same install instead of starting another.
+    PaygCreateIdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+        pattern: ^[\x21-\x7E]+$
+      description: |
+        Makes a retry of pay-as-you-go phone creation safe. Send a fresh key,
+        such as a UUID, per phone and the same key when you retry the request.
+
+        * The key is stored on the created phone record while that phone
+          exists, not in a 24-hour response cache.
+        * Request validation, covering `400` header, JSON, and field checks
+          plus `409 timed_android_us_only` for `gps` and `timezone`, runs
+          before the same-key lookup, so a retry that fails validation returns
+          `400` or `409` instead of replaying the existing phone.
+        * Once a request passes validation, a repeat with the same key in the
+          same workspace returns `202` with `Idempotent-Replayed: true`, the
+          existing `deviceId`, `status: "provisioning"`, and `created: false`
+          without creating a second phone. Valid request body fields are not
+          compared against the original request, so a valid changed body in
+          the same workspace reuses the existing phone rather than returning
+          `422`.
+        * If the phone record was created before provisioning was dispatched,
+          such as after `503 dispatch_outcome_unknown` or `503
+          upstream_error`, a same-workspace retry re-checks unlock and the
+          20-credit minimum and retries provisioning dispatch for that existing
+          phone.
+        * Reusing the same key in a different workspace of the same account
+          returns `409 idempotency_conflict`.
+        * A key that is not 1 to 255 visible ASCII characters returns `400
+          invalid_idempotency_key`. Without the header, or with a blank
+          header, the server generates a fresh key and nothing is
+          deduplicated.
+        * Refusals before the phone record is created, including validation
+          errors, `402 payg_topup_required`, `402 credits_exhausted`, `402
+          tier_phone_limit`, and `409 timed_android_us_only`, do not record
+          the key.
   schemas:
     DeviceInternetLocationInput:
       type: object
@@ -11194,8 +11478,46 @@ components:
             - personal
             - virtual
             - glass
+            - hourly
+            - cloud_iphone
             - unknown
-          description: The device's plan. `unknown` marks older rows without a recorded plan.
+          description: The device's plan. `hourly` is a pay-as-you-go cloud Android phone. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan.
+        padKind:
+          type:
+            - string
+            - "null"
+          enum:
+            - timed
+            - null
+          description: Present as `timed` on pay-as-you-go cloud Android phones; omitted on other devices.
+        timedPowerState:
+          type:
+            - string
+            - "null"
+          enum:
+            - booting
+            - running
+            - paused
+            - null
+          description: Current power state of a pay-as-you-go cloud Android phone (`booting`, `running`, or `paused`).
+        timedPausedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: When a paused pay-as-you-go cloud Android phone was paused; null while running or booting.
+        timedDeleteAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: When a paused pay-as-you-go cloud Android phone will be automatically deleted (7 days after pause); null while running or booting.
+        timedPauseWarnedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: When the pre-deletion pause warning email was sent for a paused pay-as-you-go phone; null if not sent.
         pairedAt:
           type: string
           format: date-time
@@ -11227,6 +11549,102 @@ components:
         lastSeen:
           type: integer
           description: Unix timestamp (seconds), live-only.
+    PaygDeviceCreateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Optional display name for the phone. Must not contain control characters or look like a device ID.
+        gps:
+          type: object
+          additionalProperties: false
+          required:
+            - latitude
+            - longitude
+          properties:
+            latitude:
+              type: number
+              minimum: -90
+              maximum: 90
+            longitude:
+              type: number
+              minimum: -180
+              maximum: 180
+          description: |
+            Optional GPS override matching a verified Lusor US exit-city
+            coordinate within `0.0001` degrees in latitude and longitude.
+            Arbitrary US coordinates outside the verified US exit-city list
+            are rejected with `409 timed_android_us_only`. Defaults to New
+            York when omitted.
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Optional supported US IANA timezone (for example, `America/New_York`). Other values return `409 timed_android_us_only`.
+    PaygDeviceCreateResponse:
+      type: object
+      required:
+        - deviceId
+        - status
+        - created
+      properties:
+        deviceId:
+          type: string
+        status:
+          type: string
+          enum:
+            - provisioning
+        created:
+          type: boolean
+          description: True when a new phone was created; false when an existing phone in the same workspace was returned for the same `Idempotency-Key`.
+    PaygDevicePauseResponse:
+      type: object
+      required:
+        - deviceId
+        - status
+        - alreadyPaused
+      properties:
+        deviceId:
+          type: string
+        status:
+          type: string
+          enum:
+            - paused
+        alreadyPaused:
+          type: boolean
+    PaygDeviceResumeResponse:
+      type: object
+      required:
+        - deviceId
+        - status
+        - alreadyAwake
+        - proxyReapplied
+      properties:
+        deviceId:
+          type: string
+        status:
+          type: string
+          enum:
+            - running
+        alreadyAwake:
+          type: boolean
+        proxyReapplied:
+          type: boolean
+    PaygDeviceDeleteResponse:
+      type: object
+      required:
+        - deviceId
+        - status
+      properties:
+        deviceId:
+          type: string
+        status:
+          type: string
+          enum:
+            - deleting
     DeviceControlState:
       type:
         - string

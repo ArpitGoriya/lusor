@@ -5,22 +5,24 @@ description: "What a Lusor Phone is, what it costs, how to add and remove one, w
 
 A Lusor Phone is a cloud phone that Lusor runs for you. It is private to your workspace, always on, and ready for your agents, so you can put your own phone down. You can install apps on it, and agents use it the same way they use your own phone.
 
-There are two kinds, both added from **Add phone** in the Lusor app:
+There are three cloud phone options, all added from **Add phone** in the Lusor app:
 
-- **Lusor Android.** A cloud Android phone.
+- **Lusor Android.** An always-on cloud Android phone subscription with your choice of country, persistent or rotating IP, or your own proxy.
+- **Pay-as-you-go Android.** A US Android 17 cloud phone billed from credits while powered on, with free pause for up to 7 days.
 - **Lusor iPhone.** A hosted iOS 27 virtual iPhone with strict per-seat isolation and full Apple Services support. See [Lusor iPhone limits](#lusor-iphone-limits).
 
 ## What it costs
 
-Each Lusor Phone is billed per phone, separately from your plan. See [lusor.ai/pricing](https://lusor.ai/pricing).
+Monthly and annual Lusor Phones are billed per phone, separately from your plan, while Pay-as-you-go Android bills from workspace credits while powered on. See [lusor.ai/pricing](https://lusor.ai/pricing).
 
-- A Lusor Android is $40 per month.
+- A Lusor Android subscription is $40 per month billed monthly, or $32 per month billed annually ($384 per year, 20% savings).
+- **Pay-as-you-go Android** (US Android 17) meters **20 credits per powered-on minute** from your workspace credits (1-minute minimum per running session; auto-pauses when your balance drops below 20 credits; does not consume monthly Lusor Phone minutes). Pay-as-you-go requires a one-time top-up minimum $5 on the Free plan (2,500 credits at Free's $2.00 per 1,000 rate, about 2 hours powered on, $0.04/min effective; purchased credits never expire and can be used for all Lusor resources). Paid plans unlock pay-as-you-go automatically ($0.02/min from included monthly credits valued at 1,000 credits per $1; add-on credit packs follow your plan's per-1,000 rate). Pausing a pay-as-you-go phone stops per-minute metering for free for 7 days. Lusor warns you from day 5 (48 hours before deletion) and automatically deletes paused phones after 7 days.
 - A Lusor iPhone is $150 per month billed monthly, or $120 per month billed annually ($1,440 per year, 20% savings). When your first Lusor iPhone is activated, your workspace receives a one-time bonus of 10,000 credits. Bonus credits never expire.
-- Each Lusor Phone uses one of your plan's phone slots.
-- Agent time on your Lusor Phones counts toward your plan's **Lusor Phone minutes**.
+- Each Lusor Phone (including pay-as-you-go phones while running or paused) uses one of your plan's phone slots.
+- Agent time on monthly and annual Lusor Phones counts toward your plan's **Lusor Phone minutes**.
 - Data your Lusor Phones send and receive counts toward your **Lusor Internet** GB, even when no agent is running.
 - Every completed Lusor iPhone catalog app install from the Dashboard, API, SDK, or MCP (`lusor_install_app`) meters its on-disk IPA size in bytes against the monthly **Lusor Internet** GB pool shared across your billing account (organization) first, then debits credits at your plan's extra GB rate ($5.00/GB on Free down to $4.40/GB on Business, respecting your **Overages** setting). This applies to every completed install, including cached apps. Failed installs never charge. Before starting an install, Lusor compares the app's listed size plus any active installs in flight against remaining headroom, and refuses the request with `402 internet_overages_disabled` if projected bytes exceed the included pool with Overages off (even before the pool reaches 0), or `402 credits_exhausted` if credits cannot cover the projected overage. Completed install records return `ipaBytes` and `creditsUsed`.
-- A Lusor Android can also use your own proxy. Traffic through your own proxy does not use your Lusor Internet data and costs nothing extra. A Lusor iPhone always uses Lusor Internet.
+- A subscription Lusor Android can also use your own proxy. Traffic through your own proxy does not use your Lusor Internet data and costs nothing extra. Pay-as-you-go Android uses managed US rotating Lusor Internet (US-only, no bring-your-own-proxy). A Lusor iPhone always uses Lusor Internet.
 
 See [Plans and credits](/help/plans-and-credits) for the allowances on each plan.
 
@@ -39,6 +41,16 @@ You need to be a workspace admin to buy phones.
     5. Choose how many phones you want, then choose **Confirm and pay**.
 
     If your plan does not have enough free phone slots, an **Upgrade workspace** section appears. Pick a plan, then choose **Upgrade and pay**.
+  </Tab>
+  <Tab title="Pay-as-you-go Android">
+    Paid plans unlock pay-as-you-go Cloud Android automatically. On the Free plan, a workspace admin completes a one-time credit top-up of at least $5 (2,500 credits, usable for all Lusor resources) to unlock it. Once unlocked, workspace admins and members can launch, pause, resume, and delete pay-as-you-go phones.
+
+    1. Open the **Phones** tab and choose **Add phone**.
+    2. Under **Phone type**, choose **Pay-as-you-go Android**.
+    3. Phone location is set to **United States** with automatic US GPS and timezone.
+    4. Optionally enter a **Phone name**, then confirm to launch the phone (requires at least 20 credits in your workspace balance).
+
+    Pause the phone from the **Phones** page whenever you are done to stop the 20 credits/min charge. Paused phones stay free for 7 days, show a warning from day 5, and delete automatically after 7 days paused.
   </Tab>
   <Tab title="Lusor iPhone">
     Lusor iPhone additions depend on current host seat availability. When seats are available:
@@ -78,7 +90,7 @@ Current limits on Lusor iPhone:
 
 ## Change the internet location
 
-These settings apply to Lusor Android. A Lusor iPhone keeps the rotating Lusor Internet connection and the exit country you chose at purchase, and does not support bring-your-own-proxy yet.
+These settings apply to subscription Lusor Android phones. Pay-as-you-go Android uses managed US rotating Lusor Internet with US GPS and timezone defaults and does not support non-US regions or bring-your-own-proxy. A Lusor iPhone keeps the rotating Lusor Internet connection and the exit country you chose at purchase, and does not support bring-your-own-proxy yet.
 
 1. Open **Phone settings** → **Internet & Location**. You can also choose **Internet & location** from the phone menu.
 2. Under **Connection type**, choose **Persistent**, **Rotating · Home** or **Rotating · Mobile**.
@@ -109,6 +121,11 @@ The phone is unavailable for about 5 to 10 minutes while it resets.
     3. Check the **Credit to your account** and the **New total at renewal**, then choose **Confirm phone removal**.
 
     To remove your last Lusor Android, cancel the Phone plan in **Settings** → **Billing**.
+  </Tab>
+  <Tab title="Pay-as-you-go Android">
+    To stop per-minute metering while keeping your apps and logins, choose **Pause** on the phone. Paused phones incur no charge for 7 days, receive a warning from day 5, and are deleted automatically after 7 days paused.
+
+    To delete a pay-as-you-go Android phone immediately and free its phone slot, choose **Delete** on the phone and confirm. Deletion permanently erases the phone and cannot be undone.
   </Tab>
   <Tab title="Lusor iPhone">
     You cannot remove one Lusor iPhone at a time yet. Cancelling the Lusor iPhone subscription in **Settings** → **Billing** removes **all** Lusor iPhones on that subscription and deletes their apps, logins, and data. It cannot be undone.
