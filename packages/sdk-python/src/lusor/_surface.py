@@ -45,6 +45,8 @@ from .rest.api.devices import (
     cancel_persistent_ip,
     check_device_internet_location,
     clear_device_geo,
+    create_payg_device,
+    delete_payg_device,
     deploy_device,
     disable_device_static_ip,
     enable_device_static_ip,
@@ -69,6 +71,7 @@ from .rest.api.devices import (
     list_internet_cities,
     list_internet_locations,
     list_workspace_devices,
+    pause_payg_device,
     preview_device_deploy,
     preview_device_remove,
     preview_persistent_ip,
@@ -77,6 +80,7 @@ from .rest.api.devices import (
     reset_device,
     reset_device_advertising_id,
     restart_device,
+    resume_payg_device,
     rotate_device_ip,
     set_device_geo,
     set_device_identity,
@@ -169,6 +173,7 @@ from .rest.models.create_agent_input import CreateAgentInput
 from .rest.models.create_agent_turn_input import CreateAgentTurnInput
 from .rest.models.create_app_install_body import CreateAppInstallBody
 from .rest.models.create_app_install_response_202 import CreateAppInstallResponse202
+from .rest.models.create_payg_device_response_202 import CreatePaygDeviceResponse202
 from .rest.models.create_routine_response_201 import CreateRoutineResponse201
 from .rest.models.create_session_input import CreateSessionInput
 from .rest.models.create_session_result import CreateSessionResult
@@ -177,6 +182,7 @@ from .rest.models.dataset_list_response import DatasetListResponse
 from .rest.models.dataset_response import DatasetResponse
 from .rest.models.delete_dataset_response import DeleteDatasetResponse
 from .rest.models.delete_model_key_provider import DeleteModelKeyProvider
+from .rest.models.delete_payg_device_response_202 import DeletePaygDeviceResponse202
 from .rest.models.deploy_device_response_200 import DeployDeviceResponse200
 from .rest.models.device_change_confirm_input import DeviceChangeConfirmInput
 from .rest.models.device_deploy_preview_input import DeviceDeployPreviewInput
@@ -247,6 +253,8 @@ from .rest.models.model_key_input import ModelKeyInput
 from .rest.models.number_cancellation_input import NumberCancellationInput
 from .rest.models.number_order_place_input import NumberOrderPlaceInput
 from .rest.models.number_order_quote_input import NumberOrderQuoteInput
+from .rest.models.pause_payg_device_response_200 import PausePaygDeviceResponse200
+from .rest.models.payg_device_create_request import PaygDeviceCreateRequest
 from .rest.models.persistent_ip_preview_input import PersistentIpPreviewInput
 from .rest.models.persistent_ip_purchase_input import PersistentIpPurchaseInput
 from .rest.models.phone_number_list_response import PhoneNumberListResponse
@@ -271,6 +279,7 @@ from .rest.models.rename_file_response_200 import RenameFileResponse200
 from .rest.models.reset_device_advertising_id_response_202 import ResetDeviceAdvertisingIdResponse202
 from .rest.models.reset_device_response_202 import ResetDeviceResponse202
 from .rest.models.restart_device_response_202 import RestartDeviceResponse202
+from .rest.models.resume_payg_device_response_200 import ResumePaygDeviceResponse200
 from .rest.models.retarget_agent_queue_response_200 import RetargetAgentQueueResponse200
 from .rest.models.rotate_device_ip_response_200 import RotateDeviceIpResponse200
 from .rest.models.routine_create_input import RoutineCreateInput
@@ -651,6 +660,22 @@ class Devices(_Group):
     def list_internet_locations(self, workspace_id: UUID) -> ListInternetLocationsResponse200:
         """List the countries a Lusor Phone's Internet can exit from."""
         return self._lusor._call(list_internet_locations.sync_detailed, True, workspace_id=workspace_id)
+
+    def create_payg(
+        self,
+        workspace_id: UUID,
+        *,
+        body: PaygDeviceCreateRequest | dict[str, Any] | Unset = UNSET,
+        idempotency_key: str | Unset = UNSET,
+    ) -> CreatePaygDeviceResponse202:
+        """Create a pay-as-you-go cloud Android phone."""
+        return self._lusor._call(
+            create_payg_device.sync_detailed,
+            False,
+            workspace_id=workspace_id,
+            body=_model(PaygDeviceCreateRequest, body),
+            idempotency_key=idempotency_key,
+        )
 
 
 class Emails(_Group):
@@ -1350,6 +1375,24 @@ class Device(_DeviceBase):
         """Restart a phone."""
         return self._lusor._call(
             restart_device.sync_detailed, False, workspace_id=self._device._workspace(), device_id=self._device.id
+        )
+
+    def pause_payg(self) -> PausePaygDeviceResponse200:
+        """Pause a pay-as-you-go cloud Android phone."""
+        return self._lusor._call(
+            pause_payg_device.sync_detailed, False, workspace_id=self._device._workspace(), device_id=self._device.id
+        )
+
+    def resume_payg(self) -> ResumePaygDeviceResponse200:
+        """Resume a paused pay-as-you-go cloud Android phone."""
+        return self._lusor._call(
+            resume_payg_device.sync_detailed, False, workspace_id=self._device._workspace(), device_id=self._device.id
+        )
+
+    def delete_payg(self) -> DeletePaygDeviceResponse202:
+        """Delete a pay-as-you-go cloud Android phone."""
+        return self._lusor._call(
+            delete_payg_device.sync_detailed, False, workspace_id=self._device._workspace(), device_id=self._device.id
         )
 
     def list_apps(self, *, include_system: bool | Unset = False) -> InstalledApps:

@@ -74,6 +74,11 @@ def _parse_response(
 
         return response_401
 
+    if response.status_code == 402:
+        response_402 = ErrorResponse.from_dict(response.json())
+
+        return response_402
+
     if response.status_code == 403:
         response_403 = ErrorResponse.from_dict(response.json())
 
@@ -129,9 +134,14 @@ def sync_detailed(
      Starts installing one catalog app on a Lusor cloud Android phone
     (`installMode: android_catalog`) or a Cloud iPhone
     (`installMode: vphone_catalog`). On a Cloud iPhone, `package` is the
-    iOS bundle id from `GET /v1/catalog/ios`, and installs run one at a
-    time on the phone's host. Follow it with `GET …/installs` (or the
-    `…/installs/events` stream). `422` when the phone cannot take catalog
+    iOS bundle id from `GET /v1/catalog/ios`, installs run one at a time on
+    the phone's host, and every completed install meters its on-disk IPA
+    size against the workspace's monthly Lusor Internet GB pool and overage
+    credits. Follow it with `GET …/installs` (or the `…/installs/events`
+    stream). `402` on a Cloud iPhone when the monthly Lusor Internet GB
+    pool is used up and either Overages are turned off
+    (`internet_overages_disabled`) or credits are exhausted
+    (`credits_exhausted`); `422` when the phone cannot take catalog
     installs (`unsupported_platform`, `unsupported_tier`,
     `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
     (`unsupported_app`); `409` when the install conflicts with the phone's
@@ -182,9 +192,14 @@ def sync(
      Starts installing one catalog app on a Lusor cloud Android phone
     (`installMode: android_catalog`) or a Cloud iPhone
     (`installMode: vphone_catalog`). On a Cloud iPhone, `package` is the
-    iOS bundle id from `GET /v1/catalog/ios`, and installs run one at a
-    time on the phone's host. Follow it with `GET …/installs` (or the
-    `…/installs/events` stream). `422` when the phone cannot take catalog
+    iOS bundle id from `GET /v1/catalog/ios`, installs run one at a time on
+    the phone's host, and every completed install meters its on-disk IPA
+    size against the workspace's monthly Lusor Internet GB pool and overage
+    credits. Follow it with `GET …/installs` (or the `…/installs/events`
+    stream). `402` on a Cloud iPhone when the monthly Lusor Internet GB
+    pool is used up and either Overages are turned off
+    (`internet_overages_disabled`) or credits are exhausted
+    (`credits_exhausted`); `422` when the phone cannot take catalog
     installs (`unsupported_platform`, `unsupported_tier`,
     `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
     (`unsupported_app`); `409` when the install conflicts with the phone's
@@ -230,9 +245,14 @@ async def asyncio_detailed(
      Starts installing one catalog app on a Lusor cloud Android phone
     (`installMode: android_catalog`) or a Cloud iPhone
     (`installMode: vphone_catalog`). On a Cloud iPhone, `package` is the
-    iOS bundle id from `GET /v1/catalog/ios`, and installs run one at a
-    time on the phone's host. Follow it with `GET …/installs` (or the
-    `…/installs/events` stream). `422` when the phone cannot take catalog
+    iOS bundle id from `GET /v1/catalog/ios`, installs run one at a time on
+    the phone's host, and every completed install meters its on-disk IPA
+    size against the workspace's monthly Lusor Internet GB pool and overage
+    credits. Follow it with `GET …/installs` (or the `…/installs/events`
+    stream). `402` on a Cloud iPhone when the monthly Lusor Internet GB
+    pool is used up and either Overages are turned off
+    (`internet_overages_disabled`) or credits are exhausted
+    (`credits_exhausted`); `422` when the phone cannot take catalog
     installs (`unsupported_platform`, `unsupported_tier`,
     `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
     (`unsupported_app`); `409` when the install conflicts with the phone's
@@ -281,9 +301,14 @@ async def asyncio(
      Starts installing one catalog app on a Lusor cloud Android phone
     (`installMode: android_catalog`) or a Cloud iPhone
     (`installMode: vphone_catalog`). On a Cloud iPhone, `package` is the
-    iOS bundle id from `GET /v1/catalog/ios`, and installs run one at a
-    time on the phone's host. Follow it with `GET …/installs` (or the
-    `…/installs/events` stream). `422` when the phone cannot take catalog
+    iOS bundle id from `GET /v1/catalog/ios`, installs run one at a time on
+    the phone's host, and every completed install meters its on-disk IPA
+    size against the workspace's monthly Lusor Internet GB pool and overage
+    credits. Follow it with `GET …/installs` (or the `…/installs/events`
+    stream). `402` on a Cloud iPhone when the monthly Lusor Internet GB
+    pool is used up and either Overages are turned off
+    (`internet_overages_disabled`) or credits are exhausted
+    (`credits_exhausted`); `422` when the phone cannot take catalog
     installs (`unsupported_platform`, `unsupported_tier`,
     `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
     (`unsupported_app`); `409` when the install conflicts with the phone's

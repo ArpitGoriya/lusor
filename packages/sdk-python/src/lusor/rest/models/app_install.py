@@ -31,6 +31,10 @@ class AppInstall:
         updated_at (datetime.datetime):
         version (None | str | Unset): Cloud iPhone only. The installed app version once `installed`.
         error_message (None | str | Unset): Cloud iPhone only. Why the install failed, in words; null otherwise.
+        ipa_bytes (int | None | Unset): Cloud iPhone only. On-disk IPA size in bytes recorded on completion; null before
+            completion or on failure.
+        credits_used (int | None | Unset): Cloud iPhone only. Credits debited for this completed install (0 when covered
+            by the monthly Lusor Internet GB pool or when Overages are off); null before completion or on failure.
     """
 
     id: UUID
@@ -45,6 +49,8 @@ class AppInstall:
     updated_at: datetime.datetime
     version: None | str | Unset = UNSET
     error_message: None | str | Unset = UNSET
+    ipa_bytes: int | None | Unset = UNSET
+    credits_used: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -81,6 +87,18 @@ class AppInstall:
         else:
             error_message = self.error_message
 
+        ipa_bytes: int | None | Unset
+        if isinstance(self.ipa_bytes, Unset):
+            ipa_bytes = UNSET
+        else:
+            ipa_bytes = self.ipa_bytes
+
+        credits_used: int | None | Unset
+        if isinstance(self.credits_used, Unset):
+            credits_used = UNSET
+        else:
+            credits_used = self.credits_used
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -101,6 +119,10 @@ class AppInstall:
             field_dict["version"] = version
         if error_message is not UNSET:
             field_dict["error_message"] = error_message
+        if ipa_bytes is not UNSET:
+            field_dict["ipaBytes"] = ipa_bytes
+        if credits_used is not UNSET:
+            field_dict["creditsUsed"] = credits_used
 
         return field_dict
 
@@ -150,6 +172,24 @@ class AppInstall:
 
         error_message = _parse_error_message(d.pop("error_message", UNSET))
 
+        def _parse_ipa_bytes(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        ipa_bytes = _parse_ipa_bytes(d.pop("ipaBytes", UNSET))
+
+        def _parse_credits_used(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        credits_used = _parse_credits_used(d.pop("creditsUsed", UNSET))
+
         app_install = cls(
             id=id,
             device_id=device_id,
@@ -163,6 +203,8 @@ class AppInstall:
             updated_at=updated_at,
             version=version,
             error_message=error_message,
+            ipa_bytes=ipa_bytes,
+            credits_used=credits_used,
         )
 
         app_install.additional_properties = d

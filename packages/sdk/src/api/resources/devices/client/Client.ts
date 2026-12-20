@@ -422,15 +422,18 @@ export class DevicesClient {
     }
 
     /**
-     * Quotes removing this Lusor Phone from the Phone plan: the plan
+     * Quotes removing this Lusor Phone from the Phone plan. The plan
      * quantity falls by one and the unused rest of the current period is
-     * credited to the account balance (applied to the next invoice).
-     * Nothing changes yet. The quote expires after 10 minutes; confirm it
-     * with `POST /devices/{deviceId}/remove`.
+     * credited to the account balance, applied to the next invoice.
+     * Removing a sole-item, 1-of-1 paid Cloud iPhone succeeds in preview
+     * with `totalAtRenewal: 0`. Nothing changes yet. The quote expires
+     * after 10 minutes; confirm it with `POST /devices/{deviceId}/remove`.
      *
-     * Refused with 409 `device_busy` while a session is running on the
-     * phone, and 409 `last_phone` for the plan's last phone (cancel the
-     * plan in billing management instead).
+     * Refused with 409 `device_busy` while a session, live view, or
+     * maintenance operation holds the phone. For Cloud Android, the last
+     * phone on the plan is refused with 409 `last_phone`; cancel the plan
+     * in billing management instead. Comped `billingExempt` Cloud iPhones
+     * are refused with 409 `billing_exempt`.
      *
      * **Retries:** safe without an `Idempotency-Key`: a preview only quotes, it changes nothing.
      *
@@ -2578,6 +2581,423 @@ export class DevicesClient {
             _response.rawResponse,
             "POST",
             "/v1/workspaces/{workspaceId}/devices/{deviceId}/restart",
+        );
+    }
+
+    /**
+     * Creates and starts provisioning a pay-as-you-go cloud Android phone in
+     * the workspace.
+     *
+     * Pay-as-you-go requires a one-time top up minimum $5. Purchased credits
+     * can be used for all Lusor resources. Paid plans unlock pay-as-you-go
+     * automatically.
+     *
+     * Powered-on pay-as-you-go phones are metered at 20 credits/min and
+     * require at least 20 credits to start or resume. Paused phones are free
+     * for 7 days, receive a warning before day 7, and are automatically
+     * deleted after 7 days paused. Pay-as-you-go phones use managed US
+     * Internet routing and US location defaults.
+     *
+     * Send an `Idempotency-Key` header so network retries return the same
+     * `deviceId` without creating a second phone.
+     *
+     * @param {Lusor.PaygDeviceCreateRequest} request
+     * @param {DevicesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Lusor.BadRequestError}
+     * @throws {@link Lusor.UnauthorizedError}
+     * @throws {@link Lusor.PaymentRequiredError}
+     * @throws {@link Lusor.ForbiddenError}
+     * @throws {@link Lusor.NotFoundError}
+     * @throws {@link Lusor.RequestTimeoutError}
+     * @throws {@link Lusor.ConflictError}
+     * @throws {@link Lusor.ServiceUnavailableError}
+     * @throws {@link errors.LusorError}
+     * @throws {@link errors.LusorTimeoutError}
+     *
+     * @example
+     *     await client.devices.createPayg({
+     *         workspaceId: "workspaceId"
+     *     })
+     */
+    public createPayg(
+        request: Lusor.PaygDeviceCreateRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): core.HttpResponsePromise<Lusor.CreatePaygDevicesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createPayg(request, requestOptions));
+    }
+
+    private async __createPayg(
+        request: Lusor.PaygDeviceCreateRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Lusor.CreatePaygDevicesResponse>> {
+        const { workspaceId, "Idempotency-Key": idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ "Idempotency-Key": idempotencyKey }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.LusorEnvironment.Production,
+                `v1/workspaces/${core.url.encodePathParam(workspaceId)}/devices/payg`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: 0,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Lusor.CreatePaygDevicesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Lusor.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Lusor.UnauthorizedError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 402:
+                    throw new Lusor.PaymentRequiredError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Lusor.ForbiddenError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 404:
+                    throw new Lusor.NotFoundError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 408:
+                    throw new Lusor.RequestTimeoutError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Lusor.ConflictError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 503:
+                    throw new Lusor.ServiceUnavailableError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.LusorError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v1/workspaces/{workspaceId}/devices/payg",
+        );
+    }
+
+    /**
+     * Powers off a pay-as-you-go cloud Android phone while preserving its
+     * state so per-minute metering stops. Paused phones are free for 7 days,
+     * receive a warning before day 7, and are automatically deleted after 7
+     * days paused.
+     *
+     * @param {Lusor.PausePaygDevicesRequest} request
+     * @param {DevicesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Lusor.UnauthorizedError}
+     * @throws {@link Lusor.ForbiddenError}
+     * @throws {@link Lusor.NotFoundError}
+     * @throws {@link Lusor.ConflictError}
+     * @throws {@link Lusor.ServiceUnavailableError}
+     * @throws {@link errors.LusorError}
+     * @throws {@link errors.LusorTimeoutError}
+     *
+     * @example
+     *     await client.devices.pausePayg({
+     *         workspaceId: "workspaceId",
+     *         deviceId: "deviceId"
+     *     })
+     */
+    public pausePayg(
+        request: Lusor.PausePaygDevicesRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): core.HttpResponsePromise<Lusor.PausePaygDevicesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__pausePayg(request, requestOptions));
+    }
+
+    private async __pausePayg(
+        request: Lusor.PausePaygDevicesRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Lusor.PausePaygDevicesResponse>> {
+        const { workspaceId, deviceId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.LusorEnvironment.Production,
+                `v1/workspaces/${core.url.encodePathParam(workspaceId)}/devices/${core.url.encodePathParam(deviceId)}/pause`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: 0,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Lusor.PausePaygDevicesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Lusor.UnauthorizedError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Lusor.ForbiddenError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 404:
+                    throw new Lusor.NotFoundError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Lusor.ConflictError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 503:
+                    throw new Lusor.ServiceUnavailableError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.LusorError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v1/workspaces/{workspaceId}/devices/{deviceId}/pause",
+        );
+    }
+
+    /**
+     * Powers on a paused pay-as-you-go cloud Android phone and restores its
+     * connection. Requires pay-as-you-go unlock and at least 20 credits in
+     * the workspace balance.
+     *
+     * @param {Lusor.ResumePaygDevicesRequest} request
+     * @param {DevicesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Lusor.UnauthorizedError}
+     * @throws {@link Lusor.PaymentRequiredError}
+     * @throws {@link Lusor.ForbiddenError}
+     * @throws {@link Lusor.NotFoundError}
+     * @throws {@link Lusor.ConflictError}
+     * @throws {@link Lusor.ServiceUnavailableError}
+     * @throws {@link errors.LusorError}
+     * @throws {@link errors.LusorTimeoutError}
+     *
+     * @example
+     *     await client.devices.resumePayg({
+     *         workspaceId: "workspaceId",
+     *         deviceId: "deviceId"
+     *     })
+     */
+    public resumePayg(
+        request: Lusor.ResumePaygDevicesRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): core.HttpResponsePromise<Lusor.ResumePaygDevicesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__resumePayg(request, requestOptions));
+    }
+
+    private async __resumePayg(
+        request: Lusor.ResumePaygDevicesRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Lusor.ResumePaygDevicesResponse>> {
+        const { workspaceId, deviceId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.LusorEnvironment.Production,
+                `v1/workspaces/${core.url.encodePathParam(workspaceId)}/devices/${core.url.encodePathParam(deviceId)}/resume`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: 0,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Lusor.ResumePaygDevicesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Lusor.UnauthorizedError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 402:
+                    throw new Lusor.PaymentRequiredError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Lusor.ForbiddenError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 404:
+                    throw new Lusor.NotFoundError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Lusor.ConflictError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 503:
+                    throw new Lusor.ServiceUnavailableError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.LusorError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v1/workspaces/{workspaceId}/devices/{deviceId}/resume",
+        );
+    }
+
+    /**
+     * Queues permanent deletion and teardown of a pay-as-you-go cloud Android
+     * phone. Once queued, the phone can no longer be resumed and any open
+     * metering run closes cleanly.
+     *
+     * @param {Lusor.DeletePaygDevicesRequest} request
+     * @param {DevicesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Lusor.UnauthorizedError}
+     * @throws {@link Lusor.ForbiddenError}
+     * @throws {@link Lusor.NotFoundError}
+     * @throws {@link Lusor.ConflictError}
+     * @throws {@link Lusor.ServiceUnavailableError}
+     * @throws {@link errors.LusorError}
+     * @throws {@link errors.LusorTimeoutError}
+     *
+     * @example
+     *     await client.devices.deletePayg({
+     *         workspaceId: "workspaceId",
+     *         deviceId: "deviceId"
+     *     })
+     */
+    public deletePayg(
+        request: Lusor.DeletePaygDevicesRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): core.HttpResponsePromise<Lusor.DeletePaygDevicesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__deletePayg(request, requestOptions));
+    }
+
+    private async __deletePayg(
+        request: Lusor.DeletePaygDevicesRequest,
+        requestOptions?: DevicesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Lusor.DeletePaygDevicesResponse>> {
+        const { workspaceId, deviceId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.LusorEnvironment.Production,
+                `v1/workspaces/${core.url.encodePathParam(workspaceId)}/devices/${core.url.encodePathParam(deviceId)}/payg`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: 0,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Lusor.DeletePaygDevicesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Lusor.UnauthorizedError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Lusor.ForbiddenError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 404:
+                    throw new Lusor.NotFoundError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Lusor.ConflictError(_response.error.body as Lusor.ErrorResponse, _response.rawResponse);
+                case 503:
+                    throw new Lusor.ServiceUnavailableError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.LusorError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/v1/workspaces/{workspaceId}/devices/{deviceId}/payg",
         );
     }
 

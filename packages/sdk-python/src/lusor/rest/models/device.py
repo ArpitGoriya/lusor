@@ -10,11 +10,17 @@ from attrs import field as _attrs_field
 from ..models.device_driver import DeviceDriver
 from ..models.device_install_mode import DeviceInstallMode
 from ..models.device_iphone_route_kind import DeviceIphoneRouteKind
+from ..models.device_pad_kind_type_1 import DevicePadKindType1
+from ..models.device_pad_kind_type_2_type_1 import DevicePadKindType2Type1
+from ..models.device_pad_kind_type_3_type_1 import DevicePadKindType3Type1
 from ..models.device_plan_id import DevicePlanId
 from ..models.device_route_kind import DeviceRouteKind
 from ..models.device_tier_type_1 import DeviceTierType1
 from ..models.device_tier_type_2_type_1 import DeviceTierType2Type1
 from ..models.device_tier_type_3_type_1 import DeviceTierType3Type1
+from ..models.device_timed_power_state_type_1 import DeviceTimedPowerStateType1
+from ..models.device_timed_power_state_type_2_type_1 import DeviceTimedPowerStateType2Type1
+from ..models.device_timed_power_state_type_3_type_1 import DeviceTimedPowerStateType3Type1
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -32,13 +38,24 @@ class Device:
         name (None | str): Live name when connected; last-known name or device id when offline.
         tier (DeviceTierType1 | DeviceTierType2Type1 | DeviceTierType3Type1 | None): Pairing/provisioning class. Null
             only for forward compatibility.
-        plan_id (DevicePlanId): The device's plan. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows
-            without a recorded plan.
+        plan_id (DevicePlanId): The device's plan. `hourly` is a pay-as-you-go cloud Android phone. `cloud_iphone` is a
+            hosted virtual iPhone. `unknown` marks older rows without a recorded plan.
         install_mode (DeviceInstallMode): How apps get onto the phone. `vphone_catalog`: a Cloud iPhone; pick an app
             from `GET /v1/catalog/ios` and install it with `POST …/installs`. `android_catalog`: a Lusor cloud Android;
             install from `GET /v1/catalog/apps`. `agent_app_store`: the agent installs from the phone's own app store.
         paired_at (datetime.datetime): Durable pairing timestamp.
         connected (bool): Whether the device is connected to Lusor right now.
+        pad_kind (DevicePadKindType1 | DevicePadKindType2Type1 | DevicePadKindType3Type1 | None | Unset): Present as
+            `timed` on pay-as-you-go cloud Android phones; omitted on other devices.
+        timed_power_state (DeviceTimedPowerStateType1 | DeviceTimedPowerStateType2Type1 |
+            DeviceTimedPowerStateType3Type1 | None | Unset): Current power state of a pay-as-you-go cloud Android phone
+            (`booting`, `running`, or `paused`).
+        timed_paused_at (datetime.datetime | None | Unset): When a paused pay-as-you-go cloud Android phone was paused;
+            null while running or booting.
+        timed_delete_at (datetime.datetime | None | Unset): When a paused pay-as-you-go cloud Android phone will be
+            automatically deleted (7 days after pause); null while running or booting.
+        timed_pause_warned_at (datetime.datetime | None | Unset): When the pre-deletion pause warning email was sent for
+            a paused pay-as-you-go phone; null if not sent.
         platform (str | Unset): Live platform, or validated last-known platform while offline.
         android_version (None | str | Unset): Live-only; omitted while the device is offline.
         api_level (int | None | Unset): Live-only; omitted while the device is offline.
@@ -67,6 +84,13 @@ class Device:
     install_mode: DeviceInstallMode
     paired_at: datetime.datetime
     connected: bool
+    pad_kind: DevicePadKindType1 | DevicePadKindType2Type1 | DevicePadKindType3Type1 | None | Unset = UNSET
+    timed_power_state: (
+        DeviceTimedPowerStateType1 | DeviceTimedPowerStateType2Type1 | DeviceTimedPowerStateType3Type1 | None | Unset
+    ) = UNSET
+    timed_paused_at: datetime.datetime | None | Unset = UNSET
+    timed_delete_at: datetime.datetime | None | Unset = UNSET
+    timed_pause_warned_at: datetime.datetime | None | Unset = UNSET
     platform: str | Unset = UNSET
     android_version: None | str | Unset = UNSET
     api_level: int | None | Unset = UNSET
@@ -104,6 +128,54 @@ class Device:
         paired_at = self.paired_at.isoformat()
 
         connected = self.connected
+
+        pad_kind: None | str | Unset
+        if isinstance(self.pad_kind, Unset):
+            pad_kind = UNSET
+        elif isinstance(self.pad_kind, DevicePadKindType1):
+            pad_kind = self.pad_kind.value
+        elif isinstance(self.pad_kind, DevicePadKindType2Type1):
+            pad_kind = self.pad_kind.value
+        elif isinstance(self.pad_kind, DevicePadKindType3Type1):
+            pad_kind = self.pad_kind.value
+        else:
+            pad_kind = self.pad_kind
+
+        timed_power_state: None | str | Unset
+        if isinstance(self.timed_power_state, Unset):
+            timed_power_state = UNSET
+        elif isinstance(self.timed_power_state, DeviceTimedPowerStateType1):
+            timed_power_state = self.timed_power_state.value
+        elif isinstance(self.timed_power_state, DeviceTimedPowerStateType2Type1):
+            timed_power_state = self.timed_power_state.value
+        elif isinstance(self.timed_power_state, DeviceTimedPowerStateType3Type1):
+            timed_power_state = self.timed_power_state.value
+        else:
+            timed_power_state = self.timed_power_state
+
+        timed_paused_at: None | str | Unset
+        if isinstance(self.timed_paused_at, Unset):
+            timed_paused_at = UNSET
+        elif isinstance(self.timed_paused_at, datetime.datetime):
+            timed_paused_at = self.timed_paused_at.isoformat()
+        else:
+            timed_paused_at = self.timed_paused_at
+
+        timed_delete_at: None | str | Unset
+        if isinstance(self.timed_delete_at, Unset):
+            timed_delete_at = UNSET
+        elif isinstance(self.timed_delete_at, datetime.datetime):
+            timed_delete_at = self.timed_delete_at.isoformat()
+        else:
+            timed_delete_at = self.timed_delete_at
+
+        timed_pause_warned_at: None | str | Unset
+        if isinstance(self.timed_pause_warned_at, Unset):
+            timed_pause_warned_at = UNSET
+        elif isinstance(self.timed_pause_warned_at, datetime.datetime):
+            timed_pause_warned_at = self.timed_pause_warned_at.isoformat()
+        else:
+            timed_pause_warned_at = self.timed_pause_warned_at
 
         platform = self.platform
 
@@ -178,6 +250,16 @@ class Device:
                 "connected": connected,
             }
         )
+        if pad_kind is not UNSET:
+            field_dict["padKind"] = pad_kind
+        if timed_power_state is not UNSET:
+            field_dict["timedPowerState"] = timed_power_state
+        if timed_paused_at is not UNSET:
+            field_dict["timedPausedAt"] = timed_paused_at
+        if timed_delete_at is not UNSET:
+            field_dict["timedDeleteAt"] = timed_delete_at
+        if timed_pause_warned_at is not UNSET:
+            field_dict["timedPauseWarnedAt"] = timed_pause_warned_at
         if platform is not UNSET:
             field_dict["platform"] = platform
         if android_version is not UNSET:
@@ -257,6 +339,140 @@ class Device:
         paired_at = datetime.datetime.fromisoformat(d.pop("pairedAt"))
 
         connected = d.pop("connected")
+
+        def _parse_pad_kind(
+            data: object,
+        ) -> DevicePadKindType1 | DevicePadKindType2Type1 | DevicePadKindType3Type1 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                pad_kind_type_1 = DevicePadKindType1(data)
+
+                return pad_kind_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                pad_kind_type_2_type_1 = DevicePadKindType2Type1(data)
+
+                return pad_kind_type_2_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                pad_kind_type_3_type_1 = DevicePadKindType3Type1(data)
+
+                return pad_kind_type_3_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(DevicePadKindType1 | DevicePadKindType2Type1 | DevicePadKindType3Type1 | None | Unset, data)
+
+        pad_kind = _parse_pad_kind(d.pop("padKind", UNSET))
+
+        def _parse_timed_power_state(
+            data: object,
+        ) -> (
+            DeviceTimedPowerStateType1
+            | DeviceTimedPowerStateType2Type1
+            | DeviceTimedPowerStateType3Type1
+            | None
+            | Unset
+        ):
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                timed_power_state_type_1 = DeviceTimedPowerStateType1(data)
+
+                return timed_power_state_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                timed_power_state_type_2_type_1 = DeviceTimedPowerStateType2Type1(data)
+
+                return timed_power_state_type_2_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                timed_power_state_type_3_type_1 = DeviceTimedPowerStateType3Type1(data)
+
+                return timed_power_state_type_3_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(
+                DeviceTimedPowerStateType1
+                | DeviceTimedPowerStateType2Type1
+                | DeviceTimedPowerStateType3Type1
+                | None
+                | Unset,
+                data,
+            )
+
+        timed_power_state = _parse_timed_power_state(d.pop("timedPowerState", UNSET))
+
+        def _parse_timed_paused_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                timed_paused_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return timed_paused_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        timed_paused_at = _parse_timed_paused_at(d.pop("timedPausedAt", UNSET))
+
+        def _parse_timed_delete_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                timed_delete_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return timed_delete_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        timed_delete_at = _parse_timed_delete_at(d.pop("timedDeleteAt", UNSET))
+
+        def _parse_timed_pause_warned_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                timed_pause_warned_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return timed_pause_warned_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        timed_pause_warned_at = _parse_timed_pause_warned_at(d.pop("timedPauseWarnedAt", UNSET))
 
         platform = d.pop("platform", UNSET)
 
@@ -360,6 +576,11 @@ class Device:
             install_mode=install_mode,
             paired_at=paired_at,
             connected=connected,
+            pad_kind=pad_kind,
+            timed_power_state=timed_power_state,
+            timed_paused_at=timed_paused_at,
+            timed_delete_at=timed_delete_at,
+            timed_pause_warned_at=timed_pause_warned_at,
             platform=platform,
             android_version=android_version,
             api_level=api_level,

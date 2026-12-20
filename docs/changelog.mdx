@@ -4,6 +4,46 @@ description: "New features and changes in the Lusor app, the API, Lusor Phones a
 rss: true
 ---
 
+<Update label="December 19, 2026" description="December 18 to 19" tags={["CLI", "Open Source", "Agents", "Dashboard", "MCP", "Docs"]} rss={{ title: "December 19, 2026", description: "lusor-ai@0.2.3 adds doctor diagnostics, init MCP client setup, Android lock-state detection, and loop-aware local video watching. MIT agent plugins, Gemini CLI and Skillshare manifests ship in lusor-ai/lusor. Direct recent action works on iPhone, the dashboard adds the guided Fix Connection UI and Android browser pairing deep links, and 14 new docs guides are live.", date: "2026-12-19" }}>
+## CLI and local runner
+
+**`lusor-ai@0.2.3` adds environment diagnostics, one-command MCP client setup, local Android lock-state detection, and loop-aware video watching.** See [Local CLI](/core/local-cli) and [Video Scraping](/core/video-scraping).
+
+- Run `npx lusor-ai doctor` to inspect the Node runtime, attached ADB devices, iPhone WebDriverAgent and `iproxy`, `ffmpeg`, local model keys, Lusor Cloud auth, and MCP client configs in one pass.
+- Run `npx lusor-ai init` to configure Claude Code, Cursor, Codex, and Pi idempotently without writing raw secrets to disk.
+- `AdbDriver` reads Android lock state over `adb`, so unlocked local Android phones and emulators no longer fail app launches with a false locked-phone error while locked phones stay refused.
+- Local `--formats video` scrapes and crawls detect playbar resets and repeated audio and stop after one loop instead of waiting out the full timer.
+
+## Open source and extensions
+
+**Official MIT agent plugins, Gemini CLI Extension and Skillshare manifests, and strict checkout approval validation ship in `lusor-ai/lusor`.** See [lusor-ai/lusor](https://github.com/lusor-ai/lusor).
+
+- `plugins/lusor/` hosts the MIT-licensed Lusor plugin with Claude Code, Cursor, Factory, and Hermes Marketplace manifests.
+- Added `gemini-extension.json` for Gemini CLI Extensions and `skillshare-hub.json` for Skillshare skill installs.
+- The `authenticated-purchase` Kit validates checkout approvals through a strict JSON-only payload that checks totals and rejects duplicate JSON keys before human confirmation.
+
+## Agents and direct control
+
+**The `recent` (App Switcher) direct action now works on iPhone as well as Android.** See [Direct turns](/interact/direct).
+
+## Dashboard
+
+**The dashboard updates phone troubleshooting, Android browser pairing, and App Directory installs.**
+
+- Replaced the legacy connection check with the guided Fix Connection UI, including Xiaomi/HyperOS setup steps on Android and troubleshooting threads that persist across reloads.
+- Added a direct Android browser pairing deep-link button during onboarding.
+- Added clearer App Directory install progress and a visible retry action on failed installs.
+
+## Docs
+
+**Fourteen new guides and an updated Grok Cloud Agents MCP guide are live on `docs.lusor.ai`.**
+
+- Five Lusor Local guides cover [Local CLI](/core/local-cli), [Kits & App Skills](/core/kits-and-app-skills), [Built on Pi](/core/built-on-pi), [Video Scraping](/core/video-scraping), and [Safety & Human Approvals](/core/safety-and-human-approvals).
+- [Playwright on real phones](/playwright) explains Playwright-style locators for native iOS and Android apps and real Playwright over Chrome DevTools Protocol on Android.
+- Eight new AI client guides cover [OpenClaw](/connect/openclaw), [Gemini CLI](/connect/gemini-cli), [GitHub Copilot CLI](/connect/copilot-cli), [Cline](/connect/cline), [Windsurf](/connect/windsurf), [Kiro](/connect/kiro), [LangChain](/connect/langchain), and [Vercel AI SDK](/connect/vercel-ai-sdk).
+- [Grok](/connect/grok) adds updated Cloud Agents MCP setup instructions.
+</Update>
+
 <Update label="December 17, 2026" description="December 9 to 17" tags={["Open Source", "CLI", "SDK", "Agents", "MCP", "Docs"]} rss={{ title: "December 17, 2026", description: "Open-source Lusor Local v0.5.0 and v0.5.1 with npx lusor-ai, five MIT Lusor Kits, Built on Pi with @lusor/pi-phone-use, @lusor/sdk 2.1.0 with generational snapshot refs, Python SDK guides, faster wait-free agent runs, lusor_check_connection on MCP, and native Mermaid docs diagrams.", date: "2026-12-17" }}>
 ## Open-source Lusor Local and CLI
 

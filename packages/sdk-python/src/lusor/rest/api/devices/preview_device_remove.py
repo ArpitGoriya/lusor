@@ -119,15 +119,18 @@ def sync_detailed(
 ) -> Response[ErrorResponse | ErrorResponse | ValidationErrorResponse | PreviewDeviceRemoveResponse200]:
     """Preview removing a Lusor Phone
 
-     Quotes removing this Lusor Phone from the Phone plan: the plan
+     Quotes removing this Lusor Phone from the Phone plan. The plan
     quantity falls by one and the unused rest of the current period is
-    credited to the account balance (applied to the next invoice).
-    Nothing changes yet. The quote expires after 10 minutes; confirm it
-    with `POST /devices/{deviceId}/remove`.
+    credited to the account balance, applied to the next invoice.
+    Removing a sole-item, 1-of-1 paid Cloud iPhone succeeds in preview
+    with `totalAtRenewal: 0`. Nothing changes yet. The quote expires
+    after 10 minutes; confirm it with `POST /devices/{deviceId}/remove`.
 
-    Refused with 409 `device_busy` while a session is running on the
-    phone, and 409 `last_phone` for the plan's last phone (cancel the
-    plan in billing management instead).
+    Refused with 409 `device_busy` while a session, live view, or
+    maintenance operation holds the phone. For Cloud Android, the last
+    phone on the plan is refused with 409 `last_phone`; cancel the plan
+    in billing management instead. Comped `billingExempt` Cloud iPhones
+    are refused with 409 `billing_exempt`.
 
     **Retries:** safe without an `Idempotency-Key`: a preview only quotes, it changes nothing.
 
@@ -166,15 +169,18 @@ def sync(
 ) -> ErrorResponse | ErrorResponse | ValidationErrorResponse | PreviewDeviceRemoveResponse200 | None:
     """Preview removing a Lusor Phone
 
-     Quotes removing this Lusor Phone from the Phone plan: the plan
+     Quotes removing this Lusor Phone from the Phone plan. The plan
     quantity falls by one and the unused rest of the current period is
-    credited to the account balance (applied to the next invoice).
-    Nothing changes yet. The quote expires after 10 minutes; confirm it
-    with `POST /devices/{deviceId}/remove`.
+    credited to the account balance, applied to the next invoice.
+    Removing a sole-item, 1-of-1 paid Cloud iPhone succeeds in preview
+    with `totalAtRenewal: 0`. Nothing changes yet. The quote expires
+    after 10 minutes; confirm it with `POST /devices/{deviceId}/remove`.
 
-    Refused with 409 `device_busy` while a session is running on the
-    phone, and 409 `last_phone` for the plan's last phone (cancel the
-    plan in billing management instead).
+    Refused with 409 `device_busy` while a session, live view, or
+    maintenance operation holds the phone. For Cloud Android, the last
+    phone on the plan is refused with 409 `last_phone`; cancel the plan
+    in billing management instead. Comped `billingExempt` Cloud iPhones
+    are refused with 409 `billing_exempt`.
 
     **Retries:** safe without an `Idempotency-Key`: a preview only quotes, it changes nothing.
 
@@ -208,15 +214,18 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | ErrorResponse | ValidationErrorResponse | PreviewDeviceRemoveResponse200]:
     """Preview removing a Lusor Phone
 
-     Quotes removing this Lusor Phone from the Phone plan: the plan
+     Quotes removing this Lusor Phone from the Phone plan. The plan
     quantity falls by one and the unused rest of the current period is
-    credited to the account balance (applied to the next invoice).
-    Nothing changes yet. The quote expires after 10 minutes; confirm it
-    with `POST /devices/{deviceId}/remove`.
+    credited to the account balance, applied to the next invoice.
+    Removing a sole-item, 1-of-1 paid Cloud iPhone succeeds in preview
+    with `totalAtRenewal: 0`. Nothing changes yet. The quote expires
+    after 10 minutes; confirm it with `POST /devices/{deviceId}/remove`.
 
-    Refused with 409 `device_busy` while a session is running on the
-    phone, and 409 `last_phone` for the plan's last phone (cancel the
-    plan in billing management instead).
+    Refused with 409 `device_busy` while a session, live view, or
+    maintenance operation holds the phone. For Cloud Android, the last
+    phone on the plan is refused with 409 `last_phone`; cancel the plan
+    in billing management instead. Comped `billingExempt` Cloud iPhones
+    are refused with 409 `billing_exempt`.
 
     **Retries:** safe without an `Idempotency-Key`: a preview only quotes, it changes nothing.
 
@@ -253,15 +262,18 @@ async def asyncio(
 ) -> ErrorResponse | ErrorResponse | ValidationErrorResponse | PreviewDeviceRemoveResponse200 | None:
     """Preview removing a Lusor Phone
 
-     Quotes removing this Lusor Phone from the Phone plan: the plan
+     Quotes removing this Lusor Phone from the Phone plan. The plan
     quantity falls by one and the unused rest of the current period is
-    credited to the account balance (applied to the next invoice).
-    Nothing changes yet. The quote expires after 10 minutes; confirm it
-    with `POST /devices/{deviceId}/remove`.
+    credited to the account balance, applied to the next invoice.
+    Removing a sole-item, 1-of-1 paid Cloud iPhone succeeds in preview
+    with `totalAtRenewal: 0`. Nothing changes yet. The quote expires
+    after 10 minutes; confirm it with `POST /devices/{deviceId}/remove`.
 
-    Refused with 409 `device_busy` while a session is running on the
-    phone, and 409 `last_phone` for the plan's last phone (cancel the
-    plan in billing management instead).
+    Refused with 409 `device_busy` while a session, live view, or
+    maintenance operation holds the phone. For Cloud Android, the last
+    phone on the plan is refused with 409 `last_phone`; cancel the plan
+    in billing management instead. Comped `billingExempt` Cloud iPhones
+    are refused with 409 `billing_exempt`.
 
     **Retries:** safe without an `Idempotency-Key`: a preview only quotes, it changes nothing.
 

@@ -17,6 +17,10 @@ export interface AppInstall {
     version?: (string | null) | undefined;
     /** Cloud iPhone only. Why the install failed, in words; null otherwise. */
     error_message?: (string | null) | undefined;
+    /** Cloud iPhone only. On-disk IPA size in bytes recorded on completion; null before completion or on failure. */
+    ipaBytes?: (number | null) | undefined;
+    /** Cloud iPhone only. Credits debited for this completed install (0 when covered by the monthly Lusor Internet GB pool or when Overages are off); null before completion or on failure. */
+    creditsUsed?: (number | null) | undefined;
 }
 
 export namespace AppInstall {

@@ -81,6 +81,7 @@ from .create_agent_input import CreateAgentInput
 from .create_agent_turn_input import CreateAgentTurnInput
 from .create_app_install_body import CreateAppInstallBody
 from .create_app_install_response_202 import CreateAppInstallResponse202
+from .create_payg_device_response_202 import CreatePaygDeviceResponse202
 from .create_routine_response_201 import CreateRoutineResponse201
 from .create_session_input import CreateSessionInput
 from .create_session_input_schema_type_0 import CreateSessionInputSchemaType0
@@ -98,6 +99,7 @@ from .dataset_response import DatasetResponse
 from .dataset_source import DatasetSource
 from .delete_dataset_response import DeleteDatasetResponse
 from .delete_model_key_provider import DeleteModelKeyProvider
+from .delete_payg_device_response_202 import DeletePaygDeviceResponse202
 from .deploy_device_response_200 import DeployDeviceResponse200
 from .device import Device
 from .device_advertising_id_reset import DeviceAdvertisingIdReset
@@ -152,6 +154,9 @@ from .device_occupancy import DeviceOccupancy
 from .device_occupancy_active_type_0 import DeviceOccupancyActiveType0
 from .device_occupancy_assigned_item import DeviceOccupancyAssignedItem
 from .device_occupancy_queue_item import DeviceOccupancyQueueItem
+from .device_pad_kind_type_1 import DevicePadKindType1
+from .device_pad_kind_type_2_type_1 import DevicePadKindType2Type1
+from .device_pad_kind_type_3_type_1 import DevicePadKindType3Type1
 from .device_plan_id import DevicePlanId
 from .device_remove_result import DeviceRemoveResult
 from .device_reset import DeviceReset
@@ -181,6 +186,9 @@ from .device_static_ip_status_state import DeviceStaticIpStatusState
 from .device_tier_type_1 import DeviceTierType1
 from .device_tier_type_2_type_1 import DeviceTierType2Type1
 from .device_tier_type_3_type_1 import DeviceTierType3Type1
+from .device_timed_power_state_type_1 import DeviceTimedPowerStateType1
+from .device_timed_power_state_type_2_type_1 import DeviceTimedPowerStateType2Type1
+from .device_timed_power_state_type_3_type_1 import DeviceTimedPowerStateType3Type1
 from .device_update_input import DeviceUpdateInput
 from .device_update_result import DeviceUpdateResult
 from .direct_fill_ref import DirectFillRef
@@ -361,6 +369,17 @@ from .owned_static_ips import OwnedStaticIps
 from .owned_static_ips_ips_item import OwnedStaticIpsIpsItem
 from .owned_static_ips_ips_item_phones_item import OwnedStaticIpsIpsItemPhonesItem
 from .page_read_mode import PageReadMode
+from .pause_payg_device_response_200 import PausePaygDeviceResponse200
+from .payg_device_create_request import PaygDeviceCreateRequest
+from .payg_device_create_request_gps import PaygDeviceCreateRequestGps
+from .payg_device_create_response import PaygDeviceCreateResponse
+from .payg_device_create_response_status import PaygDeviceCreateResponseStatus
+from .payg_device_delete_response import PaygDeviceDeleteResponse
+from .payg_device_delete_response_status import PaygDeviceDeleteResponseStatus
+from .payg_device_pause_response import PaygDevicePauseResponse
+from .payg_device_pause_response_status import PaygDevicePauseResponseStatus
+from .payg_device_resume_response import PaygDeviceResumeResponse
+from .payg_device_resume_response_status import PaygDeviceResumeResponseStatus
 from .pending_payment import PendingPayment
 from .persistent_ip_cancel_result import PersistentIpCancelResult
 from .persistent_ip_preview import PersistentIpPreview
@@ -401,6 +420,7 @@ from .rename_file_response_200 import RenameFileResponse200
 from .reset_device_advertising_id_response_202 import ResetDeviceAdvertisingIdResponse202
 from .reset_device_response_202 import ResetDeviceResponse202
 from .restart_device_response_202 import RestartDeviceResponse202
+from .resume_payg_device_response_200 import ResumePaygDeviceResponse200
 from .retarget_agent_queue_response_200 import RetargetAgentQueueResponse200
 from .retarget_queued_turns_result import RetargetQueuedTurnsResult
 from .rotate_device_ip_response_200 import RotateDeviceIpResponse200
@@ -564,6 +584,7 @@ __all__ = (
     "CreateAgentTurnInput",
     "CreateAppInstallBody",
     "CreateAppInstallResponse202",
+    "CreatePaygDeviceResponse202",
     "CreateRoutineResponse201",
     "CreateSessionInput",
     "CreateSessionInputSchemaType0",
@@ -581,6 +602,7 @@ __all__ = (
     "DatasetSource",
     "DeleteDatasetResponse",
     "DeleteModelKeyProvider",
+    "DeletePaygDeviceResponse202",
     "DeployDeviceResponse200",
     "Device",
     "DeviceAdvertisingIdReset",
@@ -635,6 +657,9 @@ __all__ = (
     "DeviceOccupancyActiveType0",
     "DeviceOccupancyAssignedItem",
     "DeviceOccupancyQueueItem",
+    "DevicePadKindType1",
+    "DevicePadKindType2Type1",
+    "DevicePadKindType3Type1",
     "DevicePlanId",
     "DeviceRemoveResult",
     "DeviceReset",
@@ -664,6 +689,9 @@ __all__ = (
     "DeviceTierType1",
     "DeviceTierType2Type1",
     "DeviceTierType3Type1",
+    "DeviceTimedPowerStateType1",
+    "DeviceTimedPowerStateType2Type1",
+    "DeviceTimedPowerStateType3Type1",
     "DeviceUpdateInput",
     "DeviceUpdateResult",
     "DirectFillRef",
@@ -842,6 +870,17 @@ __all__ = (
     "OwnedStaticIpsIpsItem",
     "OwnedStaticIpsIpsItemPhonesItem",
     "PageReadMode",
+    "PausePaygDeviceResponse200",
+    "PaygDeviceCreateRequest",
+    "PaygDeviceCreateRequestGps",
+    "PaygDeviceCreateResponse",
+    "PaygDeviceCreateResponseStatus",
+    "PaygDeviceDeleteResponse",
+    "PaygDeviceDeleteResponseStatus",
+    "PaygDevicePauseResponse",
+    "PaygDevicePauseResponseStatus",
+    "PaygDeviceResumeResponse",
+    "PaygDeviceResumeResponseStatus",
     "PendingPayment",
     "PersistentIpCancelResult",
     "PersistentIpPreview",
@@ -882,6 +921,7 @@ __all__ = (
     "ResetDeviceAdvertisingIdResponse202",
     "ResetDeviceResponse202",
     "RestartDeviceResponse202",
+    "ResumePaygDeviceResponse200",
     "RetargetAgentQueueResponse200",
     "RetargetQueuedTurnsResult",
     "RotateDeviceIpResponse200",

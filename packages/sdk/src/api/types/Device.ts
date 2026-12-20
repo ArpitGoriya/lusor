@@ -8,8 +8,18 @@ export interface Device {
     name: string | null;
     /** Pairing/provisioning class. Null only for forward compatibility. */
     tier: Device.Tier | null;
-    /** The device's plan. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan. */
+    /** The device's plan. `hourly` is a pay-as-you-go cloud Android phone. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan. */
     planId: Device.PlanId;
+    /** Present as `timed` on pay-as-you-go cloud Android phones; omitted on other devices. */
+    padKind?: (Device.PadKind | null) | undefined;
+    /** Current power state of a pay-as-you-go cloud Android phone (`booting`, `running`, or `paused`). */
+    timedPowerState?: (Device.TimedPowerState | null) | undefined;
+    /** When a paused pay-as-you-go cloud Android phone was paused; null while running or booting. */
+    timedPausedAt?: (string | null) | undefined;
+    /** When a paused pay-as-you-go cloud Android phone will be automatically deleted (7 days after pause); null while running or booting. */
+    timedDeleteAt?: (string | null) | undefined;
+    /** When the pre-deletion pause warning email was sent for a paused pay-as-you-go phone; null if not sent. */
+    timedPauseWarnedAt?: (string | null) | undefined;
     /** How apps get onto the phone. `vphone_catalog`: a Cloud iPhone; pick an app from `GET /v1/catalog/ios` and install it with `POST …/installs`. `android_catalog`: a Lusor cloud Android; install from `GET /v1/catalog/apps`. `agent_app_store`: the agent installs from the phone's own app store. */
     installMode: Device.InstallMode;
     /** Durable pairing timestamp. */
@@ -48,15 +58,28 @@ export namespace Device {
         Byod: "byod",
     } as const;
     export type Tier = (typeof Tier)[keyof typeof Tier];
-    /** The device's plan. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan. */
+    /** The device's plan. `hourly` is a pay-as-you-go cloud Android phone. `cloud_iphone` is a hosted virtual iPhone. `unknown` marks older rows without a recorded plan. */
     export const PlanId = {
         Personal: "personal",
         Virtual: "virtual",
         Glass: "glass",
+        Hourly: "hourly",
         CloudIphone: "cloud_iphone",
         Unknown: "unknown",
     } as const;
     export type PlanId = (typeof PlanId)[keyof typeof PlanId];
+    /** Present as `timed` on pay-as-you-go cloud Android phones; omitted on other devices. */
+    export const PadKind = {
+        Timed: "timed",
+    } as const;
+    export type PadKind = (typeof PadKind)[keyof typeof PadKind];
+    /** Current power state of a pay-as-you-go cloud Android phone (`booting`, `running`, or `paused`). */
+    export const TimedPowerState = {
+        Booting: "booting",
+        Running: "running",
+        Paused: "paused",
+    } as const;
+    export type TimedPowerState = (typeof TimedPowerState)[keyof typeof TimedPowerState];
     /** How apps get onto the phone. `vphone_catalog`: a Cloud iPhone; pick an app from `GET /v1/catalog/ios` and install it with `POST …/installs`. `android_catalog`: a Lusor cloud Android; install from `GET /v1/catalog/apps`. `agent_app_store`: the agent installs from the phone's own app store. */
     export const InstallMode = {
         VphoneCatalog: "vphone_catalog",

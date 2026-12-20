@@ -117,9 +117,14 @@ export class AppInstallsClient {
      * Starts installing one catalog app on a Lusor cloud Android phone
      * (`installMode: android_catalog`) or a Cloud iPhone
      * (`installMode: vphone_catalog`). On a Cloud iPhone, `package` is the
-     * iOS bundle id from `GET /v1/catalog/ios`, and installs run one at a
-     * time on the phone's host. Follow it with `GET …/installs` (or the
-     * `…/installs/events` stream). `422` when the phone cannot take catalog
+     * iOS bundle id from `GET /v1/catalog/ios`, installs run one at a time on
+     * the phone's host, and every completed install meters its on-disk IPA
+     * size against the workspace's monthly Lusor Internet GB pool and overage
+     * credits. Follow it with `GET …/installs` (or the `…/installs/events`
+     * stream). `402` on a Cloud iPhone when the monthly Lusor Internet GB
+     * pool is used up and either Overages are turned off
+     * (`internet_overages_disabled`) or credits are exhausted
+     * (`credits_exhausted`); `422` when the phone cannot take catalog
      * installs (`unsupported_platform`, `unsupported_tier`,
      * `unsupported_daemon`) or the iOS app can't run on a Cloud iPhone
      * (`unsupported_app`); `409` when the install conflicts with the phone's
@@ -134,6 +139,7 @@ export class AppInstallsClient {
      *
      * @throws {@link Lusor.BadRequestError}
      * @throws {@link Lusor.UnauthorizedError}
+     * @throws {@link Lusor.PaymentRequiredError}
      * @throws {@link Lusor.ForbiddenError}
      * @throws {@link Lusor.NotFoundError}
      * @throws {@link Lusor.ConflictError}
@@ -196,6 +202,11 @@ export class AppInstallsClient {
                     throw new Lusor.BadRequestError(_response.error.body as unknown, _response.rawResponse);
                 case 401:
                     throw new Lusor.UnauthorizedError(
+                        _response.error.body as Lusor.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 402:
+                    throw new Lusor.PaymentRequiredError(
                         _response.error.body as Lusor.ErrorResponse,
                         _response.rawResponse,
                     );

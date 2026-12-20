@@ -1928,9 +1928,6 @@ export class InteractEngine<E extends InteractElement = InteractElement> {
   async recent(options: InteractActionOptions = {}, signal?: AbortSignal): Promise<InteractActionResult<E>> {
     const sig = mergeSignals(options.signal, signal);
     throwIfAborted(sig, "recent");
-    if (this.platform === "ios") {
-      return { ok: false, verb: "recent", unsupported: true, error: "unsupported_platform: recent is not available on iPhone; use home" };
-    }
     this.pageInterruptions.closed = 0;
     return this.executeAction("recent", "recent", {}, options, sig);
   }

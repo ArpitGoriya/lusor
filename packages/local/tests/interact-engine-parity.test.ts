@@ -32,10 +32,12 @@ function makeScreen(text: string, els: readonly InteractElement[] = makeElements
 }
 
 function createHarness(opts: {
+  platform?: "android" | "ios";
   readMode?: "tree" | "hybrid";
   inlineCapture?: boolean;
   els?: readonly InteractElement[];
 } = {}) {
+  const platform = opts.platform ?? "android";
   let readCalls = 0;
   let settleCalls = 0;
   let shotCalls = 0;
@@ -59,13 +61,13 @@ function createHarness(opts: {
   };
 
   const transport: InteractTransport<InteractElement> = {
-    platform: "android",
+    platform,
     readMode: opts.readMode ?? "tree",
     profile: resolveDeviceProfile({
-      platform: "android",
-      route: "android_dex",
+      platform,
+      route: platform === "ios" ? "ios_native" : "android_dex",
       readMode: opts.readMode ?? "tree",
-      swipeCatchSchema: 2,
+      swipeCatchSchema: platform === "ios" ? null : 2,
     }),
     size: () => ANDROID_SIZE,
     settle: async () => {
@@ -187,5 +189,25 @@ describe("InteractEngine core parity", () => {
     expect(h.counts().readCalls).toBe(readsBeforeIndexedDescribe);
     expect(h.counts().checkerCalls).toBe(0);
     expect(h.counts().shotCalls).toBe(0);
+  });
+
+  test("recent dispatches on iOS, invalidates earlier snapshot refs, and keeps clear unsupported", async () => {
+    const h = createHarness({ platform: "ios", readMode: "tree" });
+    const initial = h.engine.adoptRead(makeScreen("screen-initial"), { settled: true });
+    expect(h.engine.resolveSnapshotRef("e0", initial.seq)?.semanticLabel).toBe("General");
+
+    const recentRes = await h.engine.recent({ raw: true, capture: false });
+    expect(recentRes).toMatchObject({ ok: true, verb: "recent" });
+    expect(h.dispatched).toHaveLength(1);
+    expect(h.dispatched[0]?.verb).toBe("recent");
+    expect(h.dispatched[0]?.params).toEqual({});
+    expect(h.engine.resolveSnapshotRef("e0", initial.seq)).toBeNull();
+    expect(h.engine.snapshotRefs()).toEqual([]);
+
+    const clearRes = await h.engine.clear({ raw: true, capture: false });
+    expect(clearRes.ok).toBe(false);
+    expect(clearRes.verb).toBe("clear");
+    expect(clearRes.unsupported).toBe(true);
+    expect(h.dispatched).toHaveLength(1);
   });
 });

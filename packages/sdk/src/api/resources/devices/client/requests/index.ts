@@ -1,5 +1,6 @@
 export type { CheckInternetLocationDevicesRequest } from "./CheckInternetLocationDevicesRequest.js";
 export type { ClearGeoDevicesRequest } from "./ClearGeoDevicesRequest.js";
+export type { DeletePaygDevicesRequest } from "./DeletePaygDevicesRequest.js";
 export type { DeployDevicesRequest } from "./DeployDevicesRequest.js";
 export { DeviceDeployPreviewInput } from "./DeviceDeployPreviewInput.js";
 export type { DeviceGeoInput } from "./DeviceGeoInput.js";
@@ -27,10 +28,13 @@ export type { ListInternetLocationsRequest } from "./ListInternetLocationsReques
 export type { ListInWorkspaceDevicesRequest } from "./ListInWorkspaceDevicesRequest.js";
 export type { ListOwnedStaticIpsDevicesRequest } from "./ListOwnedStaticIpsDevicesRequest.js";
 export type { OccupancyDevicesRequest } from "./OccupancyDevicesRequest.js";
+export type { PausePaygDevicesRequest } from "./PausePaygDevicesRequest.js";
+export type { PaygDeviceCreateRequest } from "./PaygDeviceCreateRequest.js";
 export type { PreviewRemoveDevicesRequest } from "./PreviewRemoveDevicesRequest.js";
 export type { RemoveDevicesRequest } from "./RemoveDevicesRequest.js";
 export type { ResetAdvertisingIdDevicesRequest } from "./ResetAdvertisingIdDevicesRequest.js";
 export type { RestartDevicesRequest } from "./RestartDevicesRequest.js";
+export type { ResumePaygDevicesRequest } from "./ResumePaygDevicesRequest.js";
 export type { RotateIpDevicesRequest } from "./RotateIpDevicesRequest.js";
 export type { SetIdentityDevicesRequest } from "./SetIdentityDevicesRequest.js";
 export type { ShellInput } from "./ShellInput.js";

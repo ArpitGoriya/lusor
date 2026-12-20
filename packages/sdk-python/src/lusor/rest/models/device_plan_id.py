@@ -4,6 +4,7 @@ from enum import StrEnum
 class DevicePlanId(StrEnum):
     CLOUD_IPHONE = "cloud_iphone"
     GLASS = "glass"
+    HOURLY = "hourly"
     PERSONAL = "personal"
     UNKNOWN = "unknown"
     VIRTUAL = "virtual"

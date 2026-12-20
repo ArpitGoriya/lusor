@@ -4,6 +4,40 @@ Full release notes are on [GitHub Releases](https://github.com/lusor-ai/lusor/re
 The SDK keeps its own changelog in [`packages/sdk/CHANGELOG.md`](packages/sdk/CHANGELOG.md),
 with the same versions as [`@lusor/sdk`](https://www.npmjs.com/package/@lusor/sdk) on npm.
 
+## 0.7.2 (2026-12-20)
+
+- **iPhone `recent` action (`packages/local`, `apps/agent-service`).** `InteractEngine` now supports the `recent` (App Switcher) action on iPhone as well as Android.
+- **Gemini CLI and Skillshare manifests (`gemini-extension.json`, `skillshare-hub.json`).** Added `gemini-extension.json` for Gemini CLI Extensions and `skillshare-hub.json` for Skillshare skill installs.
+- **Documentation and client guides (`docs/`, `README.md`, `context7.json`).** Added the Playwright on real phones hub (`docs/playwright.mdx`) and root `context7.json`, upgraded AI client guides (Claude, Cursor, Codex, ChatGPT, Hermes, and Grok Build Cloud Agents MCP), and updated overview and comparison pages.
+- **SDK docstrings and public CI (`packages/sdk`, `packages/sdk-python`, `.github/workflows/ci.yml`).** Updated OpenAPI-generated SDK docstrings for iPhone `recent` and single-phone removal preview docs, and upgraded public CI actions to `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0.
+
+## 0.7.1 (2026-12-18)
+
+- **Local Android lock-state detection (`packages/local`, `lusor-ai@0.2.3`).** `AdbDriver.deviceDetails()` reads Android lock state (`isKeyguardShowing`, `mDreamingLockscreen`, and `mAwake`) over `adb` and reports it to the screen guard. Unlocked local Android phones and emulators no longer fail app launches with a false locked-phone error, while locked phones stay refused.
+
+## 0.7.0 (2026-12-18)
+
+- **CLI diagnostics and client setup (`packages/cli`, `lusor-ai@0.2.2`).** Added `npx lusor-ai doctor` to check the Node runtime, attached ADB devices, iPhone WebDriverAgent and `iproxy`, `ffmpeg`, local model keys, Lusor Cloud auth, and MCP client configs in one command. Added `npx lusor-ai init` (`--all`, `--client`, `--auth oauth|api-key`, `--scope user|project`, `--dry-run`) to configure Claude Code, Cursor, Codex, and Pi idempotently without writing raw secrets to disk.
+- **Strict JSON checkout approval gate (`kits/authenticated-purchase`).** Replaced freeform checkout total parsing with a strict JSON-only approval payload that validates totals and rejects duplicate JSON keys before human confirmation.
+- **Pi package update (`@lusor/pi-phone-use@0.3.2`).** Published `0.3.2` on npm with an updated preview banner and versioned asset URLs.
+- **Thirteen new documentation guides (`docs/`).** Added five Lusor Local guides (Local CLI, Kits and App Skills, Built on Pi, Video Scraping, and Safety and Human Approvals) and eight AI client connection guides (OpenClaw, Gemini CLI, Copilot CLI, Cline, Windsurf, Kiro, LangChain, and Vercel AI SDK).
+
+## 0.6.0 (2026-12-18)
+
+- **Loop-aware local video watching (`--formats video`).** `apps/agent-service` and `packages/local` detect playbar resets and repeated audio during local short-video scrapes and crawls, and stop after one loop instead of waiting out the full timer.
+- **Official agent plugins (`plugins/lusor/`, MIT).** Added the MIT-licensed Lusor plugin (v1.3.0) with Claude Code (`.claude-plugin/`), Cursor (`.cursor-plugin/`), Factory (`.factory-plugin/`), and Hermes Marketplace manifests, updated skills and commands, and the Hermes Marketplace banner.
+- **README demos and comparison (`README.md`).** Replaced the top hero video with Demo Video v4, added real-phone TikTok and Airbnb demo clips with sanitized `sample-steps.json` traces under `kits/`, and added the framework comparison table.
+- **Android screenshot fallback and session budget fixes (`apps/agent-service`).** `InteractEngine.takeScreenshot` falls back to `take_screenshot` on Android stream misses, and sessions enforce pre-send request caps alongside credit-cap compaction fixes.
+- **Pi package update and docs changelog.** Published `@lusor/pi-phone-use@0.3.1` on npm alongside `@lusor/sdk@2.1.0` and `lusor-ai@0.1.0`, and updated `docs/changelog.mdx` through December 17.
+
+## 0.5.1 (2026-12-17)
+
+- **Five runnable Kits (`kits/`, MIT).** Added `mobile-qa-checkout`, `amazon-price-compare`, `airbnb-stay-finder`, `tiktok-video-research`, and `authenticated-purchase` with `SKILL.md` guides, runnable `run.ts` scripts built on `@lusor/sdk` 2.1.0, JSON schemas, and sample outputs. Install them alongside app skills with `npx skills add lusor-ai/lusor`.
+- **Modernized examples (`examples/`, MIT).** Updated `run-agent`, `structured-output`, and `direct-control` onto `@lusor/sdk` 2.1.0 (`lusor.agent()` and `lusor.interact()` with `page.*` and generational snapshot refs).
+- **Updated README (`README.md`).** Added the Built on Pi architecture section, zero-signup `npx lusor-ai` quickstart with real outputs, the Kits index, Lusor Cloud capabilities, and the v3 demo video.
+- **Public npm releases.** Published `@lusor/sdk@2.1.0` and `@lusor/pi-phone-use@0.3.0` on npm alongside `lusor-ai@0.1.0`.
+- **Docs and CI updates.** Replaced static SVG architecture graphs in `docs/` with native Mermaid diagrams and isolated the screen-reader provider fixture in `apps/agent-service` tests.
+
 ## 0.5.0 — 2026-12-17
 
 Open-source release of Lusor's local mobile agent runtime, CLI, Android and iPhone drivers, and terminal integrations. The CLI publishes on npm as [`lusor-ai@0.1.0`](https://www.npmjs.com/package/lusor-ai) while this repository release is `v0.5.0`.
