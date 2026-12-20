@@ -107,6 +107,8 @@ const Phone = Type.Object({
   id: Type.String(),
   mode: choice(["cloud", "local"]),
   connected: Type.Boolean(),
+  state: Type.Optional(Type.String({ description: "Device availability state, such as ready, connected, unauthorized or offline." })),
+  nextStep: Type.Optional(Type.String({ description: "Safe recovery step when a device is not ready for commands." })),
   name: text(),
   platform: text(),
   tier: text(),
@@ -121,6 +123,7 @@ const Phone = Type.Object({
 export const DevicesOutput = Type.Object({
   action: choice(["list", "get", "occupancy"]),
   phones: Type.Optional(Type.Array(Phone, { description: "list: every phone found." })),
+  cloudError: Type.Optional(Type.String({ description: "list: why Lusor Cloud phones could not be listed." })),
   localError: Type.Optional(Type.String({ description: "list: why the phones on this computer could not be listed." })),
   phone: Type.Optional(Phone),
   deviceId: text(),

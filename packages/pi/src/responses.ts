@@ -18,7 +18,7 @@ const task = { status: Type.String(), error: Type.Optional(nullableText) };
 const document = { markdown: text, screenshot: text, screenshots: texts, json: Type.Optional(Type.Unknown()) };
 
 const LocalPhone = Type.Object({
-  serial: Type.String(), state: Type.String(), platform: text, model: text, iosVersion: text, udid: text, wdaUrl: text,
+  serial: Type.String({ minLength: 1 }), state: Type.String({ minLength: 1 }), platform: text, model: text, iosVersion: text, udid: text, wdaUrl: text,
 });
 export const LocalPhones = Type.Array(LocalPhone);
 export const LocalRun = Type.Object({ id: text, status: text, data: Type.Optional(Type.Unknown()), error: task.error });

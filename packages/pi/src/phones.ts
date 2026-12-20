@@ -2,6 +2,7 @@ import type { ImageContent } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { Lusor, LusorClient } from "@lusor/sdk";
 import { Type, type Static } from "typebox";
+import { Check } from "typebox/value";
 import { lusorClient, sendJson } from "./client.ts";
 import {
   LIMITS,
@@ -18,7 +19,7 @@ import {
   showScreenshot,
   type ToolResult,
 } from "./format.ts";
-import { isLocal, runLusor, targetArgs, type Mode } from "./local.ts";
+import { formatLocalRefusal, isLocal, runLusor, targetArgs, type Mode } from "./local.ts";
 import { defined, device, mode, oneOf, taskId, waitSeconds, wdaUrl } from "./params.ts";
 import {
   AgentOutput,
@@ -40,12 +41,13 @@ export function registerPhones(pi: ExtensionAPI): void {
     name: "lusor_devices",
     label: "Lusor phones",
     description:
-      'List the phones in your Lusor workspace and the phones attached to this computer, show one phone, or see what is running on it. action "list" (default) lists every phone with its id, platform and whether it is connected: Lusor Cloud phones when LUSOR_API_KEY is set, and local phones (Android phones and emulators over adb, an iPhone or iOS Simulator whose WebDriverAgent runner answers) through the lusor CLI. mode "cloud" or "local" lists one kind only. "get" shows one phone\'s details. "occupancy" shows the task running on a Lusor Cloud phone and the tasks queued for it. get and occupancy need device_id.',
+      'List the phones in your Lusor workspace and the phones attached to this computer, show one phone, or see what is running on it. action "list" (default) lists every phone with its id, platform, connection status and state (including unauthorized and offline Android phones with recovery steps): Lusor Cloud phones when LUSOR_API_KEY is set, and local phones (Android phones over Wi-Fi, USB or emulators via adb, and iPhones or iOS Simulators whose WebDriverAgent runner answers) through the lusor CLI. When both sources are queried and one is unavailable, the available source is still returned with cloudError or localError naming what failed. mode "cloud" or "local" lists one kind only and fails when that source fails. "get" shows one phone\'s details. "occupancy" shows the task running on a Lusor Cloud phone and the tasks queued for it. get and occupancy need device_id.',
     promptSnippet: "List your Lusor phones (iPhone and Android), show one, or see what runs on it",
     promptGuidelines: [
       "lusor_scrape, lusor_crawl, lusor_search, lusor_agent and lusor_interact return a task id. When a task is still running, call the same tool again with its id; never start the same job again, which runs it twice and spends credits twice.",
       "Use lusor_map to find app:// addresses before lusor_scrape or lusor_crawl. Use lusor_agent for a phone job that needs judgment or many steps, and lusor_interact for exact steps on one screen.",
       'A phone that lusor_devices lists as local is driven with mode "local" and its id as device (or wda_url for an iPhone or iOS Simulator). A local call runs to its end before it returns, with no Lusor API key; its direct and code turns need no model key either.',
+      "When lusor_devices reports a local Android phone as unauthorized or offline, share its nextStep recovery guidance instead of running phone actions on it, then re-run lusor_devices after the user fixes it.",
     ],
     parameters: Type.Object({
       action: Type.Optional(oneOf(["list", "get", "occupancy"], "list (default), get or occupancy.")),
@@ -243,17 +245,65 @@ export function registerPhones(pi: ExtensionAPI): void {
 }
 
 type LocalPhoneData = Static<typeof LocalPhones>[number];
+type LocalAndroidIssue = "unauthorized" | "offline";
+
+type SourceOutcome<T> =
+  | { kind: "skipped" }
+  | { kind: "ok"; items: T[] }
+  | { kind: "error"; error: string };
+
+const ANDROID_RECOVERY_STEPS: Record<LocalAndroidIssue, string> = {
+  unauthorized:
+    "Unlock the Android phone and accept the debugging authorization prompt on screen, then run lusor_devices again.",
+  offline:
+    "Reconnect the Android phone over USB or re-establish Wireless Debugging / adb connect (or restart the emulator), then run lusor_devices again.",
+};
+
+export function parseLocalPhones(body: unknown): LocalPhoneData[] {
+  if (!Array.isArray(body)) {
+    const actual = body === null ? "null" : typeof body;
+    throw new Error(`lusor devices returned an invalid response format: expected a JSON array of devices, got ${actual}.`);
+  }
+  if (!Check(LocalPhones, body) || body.some((entry) => entry.serial.trim().length === 0 || entry.state.trim().length === 0)) {
+    throw new Error("lusor devices returned an invalid device list: each entry must be an object with non-empty string serial and state fields.");
+  }
+  return body;
+}
 
 async function localPhones(wda: string | undefined, signal: AbortSignal | undefined): Promise<LocalPhoneData[]> {
-  const { body } = await runLusor(["devices", ...(wda ? [`--wda-url=${wda}`] : [])], signal);
-  return Array.isArray(body) ? readResponse(LocalPhones, body, "lusor devices") : [];
+  const { body, failed } = await runLusor(["devices", ...(wda ? [`--wda-url=${wda}`] : [])], signal);
+  if (failed) {
+    const message =
+      isRecord(body) && typeof body.error === "string" && body.error.trim().length > 0
+        ? formatLocalRefusal(body.error.trim())
+        : "lusor devices failed with a non-zero exit code.";
+    throw new Error(message);
+  }
+  return parseLocalPhones(body);
+}
+
+function localPhoneState(phone: LocalPhoneData): string {
+  const normalized = phone.state.trim().toLowerCase();
+  return normalized === "device" ? "ready" : normalized;
+}
+
+function localPhoneNextStep(phone: LocalPhoneData): string | undefined {
+  if ((phone.platform ?? "android") !== "android") return undefined;
+  const state = localPhoneState(phone);
+  if (state === "unauthorized") return ANDROID_RECOVERY_STEPS.unauthorized;
+  if (state === "offline") return ANDROID_RECOVERY_STEPS.offline;
+  return undefined;
 }
 
 function localPhoneData(phone: LocalPhoneData): PhoneData {
+  const state = localPhoneState(phone);
+  const nextStep = localPhoneNextStep(phone);
   return {
     id: phone.serial,
     mode: "local",
-    connected: phone.state === "device",
+    connected: state === "ready",
+    state,
+    ...(nextStep ? { nextStep } : {}),
     platform: phone.platform ?? "android",
     model: phone.model,
     osVersion: phone.iosVersion,
@@ -265,50 +315,128 @@ function localPhoneData(phone: LocalPhoneData): PhoneData {
 function localPhoneLine(phone: LocalPhoneData): string {
   const ios = phone.platform === "ios";
   const system = ios ? `iOS${phone.iosVersion ? ` ${phone.iosVersion}` : ""}` : "android";
-  const state = phone.state === "device" ? "ready" : phone.state;
+  const state = localPhoneState(phone);
   return `${phone.model ?? (ios ? "iPhone" : "Android phone")} · id ${phone.serial} · ${system} · ${state} · on this computer`;
+}
+
+function localPhoneLines(phone: LocalPhoneData): string[] {
+  const nextStep = localPhoneNextStep(phone);
+  return [`- ${localPhoneLine(phone)}`, ...(nextStep ? [`  next step: ${nextStep}`] : [])];
+}
+
+function localPhoneCountSummary(phones: LocalPhoneData[]): string {
+  const base = `${phones.length} on this computer`;
+  if (phones.length === 0) return base;
+  let ready = 0;
+  let unauthorized = 0;
+  let offline = 0;
+  let other = 0;
+  for (const phone of phones) {
+    const state = localPhoneState(phone);
+    if (state === "ready") ready++;
+    else if (state === "unauthorized") unauthorized++;
+    else if (state === "offline") offline++;
+    else other++;
+  }
+  if (ready === phones.length) return base;
+  const parts = [
+    ready > 0 && `${ready} ready`,
+    unauthorized > 0 && `${unauthorized} unauthorized`,
+    offline > 0 && `${offline} offline`,
+    other > 0 && `${other} other`,
+  ].filter((part): part is string => typeof part === "string");
+  return `${base} (${parts.join(", ")})`;
+}
+
+function formatUnavailableSource(label: string, error: string): string[] {
+  const [first, ...rest] = error
+    .trim()
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return [`${label}: unavailable.${first ? ` ${first}` : ""}`, ...rest.map((line) => `  ${line}`)];
 }
 
 async function listPhones(mode: Mode | undefined, wda: string | undefined, signal: AbortSignal | undefined): Promise<ToolResult> {
   if (mode === "cloud" && wda !== undefined) throw new Error('wda_url names a phone on this computer: use mode "local".');
   const cloud = mode === "cloud" || (mode === undefined && wda === undefined && Boolean(process.env.LUSOR_API_KEY?.trim()));
   const local = mode !== "cloud";
-  const [cloudPhones, localList] = await Promise.all([
-    cloud ? lusorClient().devices.list({}, { abortSignal: signal }).catch((error: unknown) => Promise.reject(failure(error))) : undefined,
+  const [cloudOutcome, localOutcome] = await Promise.all([
+    cloud
+      ? Promise.resolve()
+          .then(() => lusorClient().devices.list({}, { abortSignal: signal }))
+          .then(
+            (items): SourceOutcome<Lusor.Device> => ({ kind: "ok", items }),
+            (error: unknown): SourceOutcome<Lusor.Device> => ({ kind: "error", error: failure(error).message }),
+          )
+      : Promise.resolve<SourceOutcome<Lusor.Device>>({ kind: "skipped" }),
     local
       ? localPhones(wda, signal).then(
-          (phones) => ({ phones }),
-          (error: unknown) => (cloud ? { error: error instanceof Error ? error.message : String(error) } : Promise.reject(error)),
+          (items): SourceOutcome<LocalPhoneData> => ({ kind: "ok", items }),
+          (error: unknown): SourceOutcome<LocalPhoneData> => ({
+            kind: "error",
+            error: error instanceof Error ? error.message : String(error),
+          }),
         )
-      : undefined,
+      : Promise.resolve<SourceOutcome<LocalPhoneData>>({ kind: "skipped" }),
   ]);
+  if (signal?.aborted) {
+    throw new Error("Phone discovery was stopped.");
+  }
+  if (cloudOutcome.kind === "error" && localOutcome.kind === "skipped") {
+    throw new Error(cloudOutcome.error);
+  }
+  if (localOutcome.kind === "error" && cloudOutcome.kind === "skipped") {
+    throw new Error(localOutcome.error);
+  }
+  if (cloudOutcome.kind === "error" && localOutcome.kind === "error") {
+    throw new Error(
+      `Could not list phones from Lusor Cloud or on this computer.\nLusor Cloud: ${cloudOutcome.error}\nOn this computer: ${localOutcome.error}`,
+    );
+  }
+
   const counts: string[] = [];
   const lines: string[] = [];
-  if (cloudPhones) {
-    const connected = cloudPhones.filter((phone) => phone.connected).length;
-    counts.push(`${cloudPhones.length} in Lusor Cloud, ${connected} connected`);
+  if (cloudOutcome.kind === "ok") {
+    const connected = cloudOutcome.items.filter((phone) => phone.connected).length;
+    counts.push(`${cloudOutcome.items.length} in Lusor Cloud, ${connected} connected`);
     lines.push(
-      cloudPhones.length > 0
+      cloudOutcome.items.length > 0
         ? "Lusor Cloud:"
         : "Lusor Cloud: no phones in this workspace. Pair your iPhone or Android phone in the Lusor app, or add a Lusor Phone there.",
-      ...cloudPhones.map((phone) => `- ${phoneLine(phone)}`),
+      ...cloudOutcome.items.map((phone) => `- ${phoneLine(phone)}`),
     );
+  } else if (cloudOutcome.kind === "error") {
+    lines.push(...formatUnavailableSource("Lusor Cloud", cloudOutcome.error));
   }
-  if (localList && "error" in localList) {
-    lines.push(`On this computer: none found. ${localList.error.split("\n")[0]}`);
-  } else if (localList) {
-    counts.push(`${localList.phones.length} on this computer`);
+
+  if (localOutcome.kind === "ok") {
+    counts.push(localPhoneCountSummary(localOutcome.items));
     lines.push(
-      localList.phones.length > 0
+      localOutcome.items.length > 0
         ? 'On this computer (use mode "local"):'
         : "On this computer: no Android phone over adb, and no iPhone or iOS Simulator runner answers.",
-      ...localList.phones.map((phone) => `- ${localPhoneLine(phone)}`),
+      ...localOutcome.items.flatMap(localPhoneLines),
     );
+  } else if (localOutcome.kind === "error") {
+    lines.push(...formatUnavailableSource("On this computer", localOutcome.error));
   }
+
+  if (cloudOutcome.kind === "error") {
+    counts.push("Lusor Cloud unavailable");
+  }
+  if (localOutcome.kind === "error") {
+    counts.push("local discovery unavailable");
+  }
+
   return result(counts.length > 0 ? `Phones: ${counts.join("; ")}` : "Phones", lines, {
     action: "list",
-    phones: [...(cloudPhones ?? []).map(cloudPhoneData), ...(localList && "phones" in localList ? localList.phones.map(localPhoneData) : [])],
-    localError: localList && "error" in localList ? localList.error : undefined,
+    phones: [
+      ...(cloudOutcome.kind === "ok" ? cloudOutcome.items.map(cloudPhoneData) : []),
+      ...(localOutcome.kind === "ok" ? localOutcome.items.map(localPhoneData) : []),
+    ],
+    cloudError: cloudOutcome.kind === "error" ? cloudOutcome.error : undefined,
+    localError: localOutcome.kind === "error" ? localOutcome.error : undefined,
   } satisfies DevicesData);
 }
 
@@ -316,10 +444,15 @@ async function localPhoneResult(deviceId: string, wda: string | undefined, signa
   const phones = await localPhones(wda ?? (/^https?:\/\//i.test(deviceId) ? deviceId : undefined), signal);
   const phone = phones.find((candidate) => [candidate.serial, candidate.wdaUrl, candidate.udid].includes(deviceId));
   if (!phone) throw new Error(`No phone on this computer has id ${deviceId}. lusor_devices with mode "local" lists them.`);
-  return result(localPhoneLine(phone), [phone.udid && `udid: ${phone.udid}`, phone.wdaUrl && `runner: ${phone.wdaUrl}`], {
-    action: "get",
-    phone: localPhoneData(phone),
-  } satisfies DevicesData);
+  const nextStep = localPhoneNextStep(phone);
+  return result(
+    localPhoneLine(phone),
+    [nextStep && `next step: ${nextStep}`, phone.udid && `udid: ${phone.udid}`, phone.wdaUrl && `runner: ${phone.wdaUrl}`],
+    {
+      action: "get",
+      phone: localPhoneData(phone),
+    } satisfies DevicesData,
+  );
 }
 
 interface LocalAgentParams {
@@ -473,6 +606,7 @@ function cloudPhoneData(phone: Lusor.Device): PhoneData {
     id: phone.id,
     mode: "cloud",
     connected: phone.connected,
+    state: phone.connected ? "connected" : "offline",
     name: phone.name ?? undefined,
     platform: phone.platform,
     tier: phone.tier ?? undefined,

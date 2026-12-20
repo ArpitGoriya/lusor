@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.4]
+
+Improved phone discovery and local CLI error reporting in `lusor_devices` and local mode:
+
+- `lusor_devices` validates that the local CLI returns a JSON array of device entries with non-empty `serial` and `state` fields. Malformed responses fail with a clear format error instead of looking like zero connected phones, while an actual empty array `[]` remains a valid empty list.
+- When `lusor_devices` queries both Lusor Cloud and local phones and Lusor Cloud fails, usable local phones remain visible with `cloudError` identifying the unavailable cloud source. Explicit `mode: "cloud"` calls and single-source failures still return errors.
+- Missing default `lusor` on `PATH`, an explicit `LUSOR_CLI_BIN` path that does not exist, and a non-executable or permission-denied binary (`EACCES` or `EPERM`) return distinct recovery guidance without printing configured paths, changing permissions, or running installers automatically.
+- `lusor_devices` reports `state` (`ready`, `unauthorized`, `offline`) and distinct `nextStep` recovery guidance for unauthorized and offline local Android phones without sending phone actions.
+
 ## [0.3.3]
 
 When local phone discovery cannot run `adb`, `lusor_devices` now preserves the `device_route_unavailable` error code and explains how to fix the setup instead of returning the raw spawn error. Install Android SDK Platform-Tools or add `adb` to `PATH`, then verify with `adb devices -l`. For an iPhone or iOS Simulator, start the Lusor WebDriverAgent runner and pass `wda_url` or set `LUSOR_WDA_URL`.

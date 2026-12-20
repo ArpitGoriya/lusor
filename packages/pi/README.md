@@ -2,7 +2,7 @@
 
 Phone use for [Pi](https://pi.dev). Turn mobile apps into agent-ready data. Scrape, crawl and interact with mobile app data on iOS and Android devices through [Lusor](https://lusor.ai), or on a phone attached to your own computer.
 
-![Lusor phone use for Pi](https://unpkg.com/@lusor/pi-phone-use@0.3.3/assets/preview.png)
+![Lusor phone use for Pi](https://unpkg.com/@lusor/pi-phone-use@0.3.4/assets/preview.png)
 
 ## Install
 
@@ -70,7 +70,7 @@ Pass `mode: "local"` to use it. When a call leaves `mode` out, it runs locally i
 
 | Tool | In local mode |
 | --- | --- |
-| `lusor_devices` | Lists the phones on your computer. Without `mode` and with `LUSOR_API_KEY` set, it lists your Lusor Cloud phones and the local ones. |
+| `lusor_devices` | Lists the phones on your computer (including `ready`, `unauthorized` and `offline` Android states with recovery steps). Without `mode` and with `LUSOR_API_KEY` set, it lists both Lusor Cloud and local phones and keeps local phones visible with `cloudError` if Lusor Cloud is unavailable. |
 | `lusor_interact` | Takes `direct`, `code` and `prompt` turns with the same `seq` and `e0..eN` snapshot refs and `stale_ref` fresh-screen recovery as Lusor Cloud. Continue with the `local-` id it returns, and end with `stop: true`. |
 | `lusor_scrape` | Reads one screen as markdown or a screenshot. |
 | `lusor_crawl` | Reads the start page of an Android app and the pages its rows open. The crawl's id pages through its results with `offset` while Pi runs. |
