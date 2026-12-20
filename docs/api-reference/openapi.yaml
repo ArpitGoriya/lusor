@@ -4089,6 +4089,13 @@ paths:
     post:
       operationId: createAgent
       summary: Create an agent
+      description: |
+        Only `name` is required among the fields below. These limits apply when you provide a value:
+
+        - `name` and `model`: Required string length: 1 - 255
+        - `color`: Required string length: 1 - 64
+        - `description`: Maximum string length: 4096
+        - `devices`: Maximum array length: 1
       parameters:
         - $ref: "#/components/parameters/WriteIdempotencyKey"
       tags:

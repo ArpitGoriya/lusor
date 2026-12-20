@@ -1,0 +1,261 @@
+# Lusor
+
+> Run AI agents and Playwright-style scripts on real iOS and Android phones, and connect Playwright to Chrome on Android over CDP.
+
+- [Introduction](https://docs.lusor.ai/index.md): Run AI agents on real iOS and Android phones, connect Playwright to Chrome on Android, and use Playwright-style locators on native apps.
+- [Quickstart](https://docs.lusor.ai/quickstart.md): From an API key to your first agent turn in a few minutes.
+- [Authentication](https://docs.lusor.ai/authentication.md): Authenticate every request with a workspace API key.
+- [Core concepts](https://docs.lusor.ai/concepts.md): The objects the Lusor API works with, and how they fit together.
+- [Playwright on real phones](https://docs.lusor.ai/playwright.md): Run Playwright against Chrome on a real Android phone over CDP, and use Playwright-style locators on native iOS and Android apps.
+- [Choose a Call](https://docs.lusor.ai/core/overview.md): Scrape structured Markdown, page-checked JSON, and screenshots from iOS and Android apps without an API using Lusor Core (scrape, map, crawl, interact, agent).
+- [Interact](https://docs.lusor.ai/interact.md): Open a screen and work on it. Reach a screen that needs steps, run them as code, in plain words or as exact phone actions, and read the answer.
+- [Prompt turns](https://docs.lusor.ai/interact/prompt.md): Give an instruction in plain words. An AI agent carries it out on the screen and answers.
+- [Playwright-style code turns](https://docs.lusor.ai/interact/code.md): Run a Playwright-style JavaScript script on the page handle for native iPhone and Android apps, with no agent model. Find an element with a locator, then tap it, fill it or read it.
+- [Direct turns](https://docs.lusor.ai/interact/direct.md): Send exact phone actions, such as a tap, a swipe, typing or opening an app, with no agent model and no script.
+- [Turns and sessions](https://docs.lusor.ai/interact/sessions.md): Continue a Scrape, Agent or Interact task turn by turn, stop a turn, and retry a turn safely.
+- [Scrape](https://docs.lusor.ai/core/scrape.md): Scrape one screen of an Android or iPhone app into Markdown, page-checked JSON fields (with metadata.unverified), and screenshots.
+- [Addresses](https://docs.lusor.ai/core/scrape/addresses.md): Write an app:// address that Scrape, Interact and Crawl follow to one screen of a phone app.
+- [Extract fields as JSON](https://docs.lusor.ai/core/scrape/json.md): Send a JSON Schema with a scrape and get the fields it names back, each checked against the page.
+- [Screenshots](https://docs.lusor.ai/core/scrape/screenshots.md): Get a picture of the screen a scrape reached, or one picture for each screen it read.
+- [Read modes and page length](https://docs.lusor.ai/core/scrape/read-modes.md): How a scrape reads each screen of a page, and how far down the page it reads.
+- [Proxies (Lusor Internet)](https://docs.lusor.ai/core/scrape/proxies.md): Scrape, and every other Lusor Core call, uses the selected phone's own Internet connection. Set the connection on the phone, not on the request.
+- [Map](https://docs.lusor.ai/core/map.md): List the screens Lusor already knows in a phone app, as app:// addresses you can scrape.
+- [Coverage](https://docs.lusor.ai/core/map/coverage.md): Where Map's links come from, which platform's map it reads, and how to fill the map for an app it doesn't know yet.
+- [Crawl](https://docs.lusor.ai/core/crawl.md): Crawl multi-screen Android and iPhone apps into Markdown from an app:// address and record screen addresses for Map.
+- [Choose the rows](https://docs.lusor.ai/core/crawl/paths.md): How far a crawl goes, and which rows and tabs it opens: limit, maxDiscoveryDepth, includePaths and excludePaths.
+- [Resume a crawl](https://docs.lusor.ai/core/crawl/resume.md): Carry on a crawl that stopped before the end of its list, from the row handle where it stopped.
+- [Results](https://docs.lusor.ai/core/crawl/results.md): What a crawl returns: its status, every page it read as Markdown, where it stopped, and the pages it could not return.
+- [Agent](https://docs.lusor.ai/core/agent.md): Describe a task in plain words. An AI agent does it on a phone and returns the answer, as text or as JSON in your shape.
+- [Results](https://docs.lusor.ai/core/agent/results.md): What an agent task returns: its answer as text or as JSON in your shape, its recording, and what it cost.
+- [Local CLI](https://docs.lusor.ai/core/local-cli.md): Run Lusor locally on your own Android phone or iPhone with npx lusor-ai, or drive Lusor Cloud with --cloud.
+- [Kits & App Skills](https://docs.lusor.ai/core/kits-and-app-skills.md): Install Lusor App Skills and runnable MIT Kits for coding agents and real Android and iOS workflows.
+- [Built on Pi](https://docs.lusor.ai/core/built-on-pi.md): How Lusor layers Pi extensions, JavaScript codemode, InteractEngine, and generational snapshot refs over real iOS and Android drivers.
+- [Video Scraping](https://docs.lusor.ai/core/video-scraping.md): Watch and transcribe short-form videos on your own phone with --formats video, and see how local runs compare with Lusor Cloud.
+- [Safety & Human Approvals](https://docs.lusor.ai/core/safety-and-human-approvals.md): Runtime guards, Vault secret isolation, spending caps, and prompt-guided human approval checkpoints in Lusor.
+- [Create an agent](https://docs.lusor.ai/agents/create-an-agent.md): Create a persistent agent, give it a phone, and manage it over time.
+- [Send a turn](https://docs.lusor.ai/agents/send-a-turn.md): Send a task to an agent, retry safely, and start sessions without an agent.
+- [Follow a session](https://docs.lusor.ai/agents/follow-a-session.md): Track a session's status, read its events and artifacts, and list past sessions.
+- [Answer the agent](https://docs.lusor.ai/agents/answer-the-agent.md): Reply when the agent pauses to ask you a question.
+- [Follow-up messages](https://docs.lusor.ai/agents/follow-up-messages.md): Send a new message into a session started without an agent, on the same conversation.
+- [Structured output](https://docs.lusor.ai/agents/structured-output.md): Get the session's result back as JSON in a shape you define.
+- [Choose a model](https://docs.lusor.ai/agents/choose-a-model.md): Pick the AI model an agent or a session uses.
+- [Recordings and replay](https://docs.lusor.ai/agents/recordings-and-replay.md): Watch a session back as video, or step through it action by action.
+- [Stop a session](https://docs.lusor.ai/agents/stop-a-session.md): Stop a session that has started, or withdraw a turn or message that is still waiting.
+- [Phones overview](https://docs.lusor.ai/phones/overview.md): The two kinds of phone in a workspace, how to list them, and how to see which agent is using one.
+- [Your own phone vs Lusor Cloud Phones](https://docs.lusor.ai/phones/personal-vs-cloud.md): Compare pairing your own iPhone or Android phone for free with running AI agents on Lusor Cloud Phones (Cloud Android and Cloud iPhone): setup, local CLI vs paired workspace, parallel runs, resets, regional IP and GPS, and billing.
+- [Lusor Internet](https://docs.lusor.ai/phones/internet-and-static-ip.md): See and change where a Lusor Phone's Internet traffic exits: its country and network, its rotating IP, its static IP, and your own proxy.
+- [Add and remove Lusor Phones](https://docs.lusor.ai/phones/add-and-remove.md): Add Lusor Phones to your Phone plan, or remove one, with a price preview first.
+- [Live view](https://docs.lusor.ai/phones/live-view.md): Stream a phone's screen into your own app over WebRTC.
+- [Location and timezone](https://docs.lusor.ai/phones/location-and-timezone.md): Read and set the GPS location and timezone a Lusor Phone reports to apps.
+- [Language and identity](https://docs.lusor.ai/phones/language-and-identity.md): Change a Lusor Phone's system language, the device identity apps read, and its advertising ID.
+- [Phone numbers and email](https://docs.lusor.ai/phones/phone-numbers-and-email.md): Read your workspace's phone numbers, the SMS they receive, and your Agent Mail inboxes.
+- [Shell](https://docs.lusor.ai/phones/shell.md): Run a restricted Android shell command on a Lusor Phone, as a last resort.
+- [Playwright on Android over CDP](https://docs.lusor.ai/phones/browser-cdp.md): Connect Playwright or Puppeteer to Chrome on a real Android phone through the Chrome DevTools Protocol. Use the phone's own Chrome profile, cookies and open tabs.
+- [Credits and minutes](https://docs.lusor.ai/billing/credits-and-minutes.md): What uses credits, Lusor Phone minutes, and Lusor Internet, how Cloud iPhone app installs are metered, and what happens when allowances run out.
+- [Rate limits](https://docs.lusor.ai/billing/rate-limits.md): How Lusor limits request rates, and how to handle a 429.
+- [Run AndroidWorld with Lusor](https://docs.lusor.ai/benchmarks/run-androidworld.md): Set up AndroidWorld's emulator, connect it to Lusor, run each task as one agent turn and grade it with both graders, the way Lusor's 9 November 2026 run did.
+- [AndroidWorld results](https://docs.lusor.ai/benchmarks/androidworld-results.md): Lusor's 9 November 2026 production AndroidWorld run: 116/116 on Mobilerun's grader, 114/116 on Google's original grader, 48.2 s median, $2.95 total model cost.
+- [TypeScript SDK](https://docs.lusor.ai/sdks/typescript.md): Install @lusor/sdk, authenticate, call Lusor Core, manage a phone with lusor.device(id), follow a run with lusor.session(id), and handle errors and timeouts.
+- [Python SDK](https://docs.lusor.ai/sdks/python.md): Install the lusor Python package, authenticate, call Lusor Core, manage a phone with lusor.device(id), follow a run with lusor.session(id), and handle errors and timeouts.
+- [API reference](https://docs.lusor.ai/api-reference/introduction.md)
+- [Errors](https://docs.lusor.ai/billing/errors.md): How Lusor reports errors, and what to do about the common ones.
+- [Get session detail](https://docs.lusor.ai/api-reference/sessions/get-session-detail.md)
+- [Rename a session](https://docs.lusor.ai/api-reference/sessions/rename-a-session.md)
+- [Get session events](https://docs.lusor.ai/api-reference/sessions/get-session-events.md)
+- [Get the detailed step breakdown (session JSON)](https://docs.lusor.ai/api-reference/sessions/get-the-detailed-step-breakdown-session-json.md)
+- [List sessions for device](https://docs.lusor.ai/api-reference/sessions/list-sessions-for-device.md)
+- [Create a new session on this device](https://docs.lusor.ai/api-reference/sessions/create-a-new-session-on-this-device.md)
+- [List sessions](https://docs.lusor.ai/api-reference/sessions/list-sessions.md)
+- [Get the workspace's session-history retention policy](https://docs.lusor.ai/api-reference/sessions/get-the-workspaces-session-history-retention-policy.md)
+- [Get a session in the v0 shape](https://docs.lusor.ai/api-reference/sessions/get-a-session-in-the-v0-shape.md)
+- [Get session status (lightweight)](https://docs.lusor.ai/api-reference/sessions/get-session-status-lightweight.md)
+- [Get session artifacts (screenshots + ui-states + output)](https://docs.lusor.ai/api-reference/sessions/get-session-artifacts-screenshots-+-ui-states-+-output.md)
+- [Cancel a running session](https://docs.lusor.ai/api-reference/sessions/cancel-a-running-session.md)
+- [Get one captured UI state of a session](https://docs.lusor.ai/api-reference/sessions/get-one-captured-ui-state-of-a-session.md)
+- [Cancel a queued follow-up or queued agent turn](https://docs.lusor.ai/api-reference/sessions/cancel-a-queued-follow-up-or-queued-agent-turn.md)
+- [Send a follow-up message to a session](https://docs.lusor.ai/api-reference/sessions/send-a-follow-up-message-to-a-session.md)
+- [Answer the agent's question (request_human)](https://docs.lusor.ai/api-reference/sessions/answer-the-agents-question-request_human.md)
+- [Get the session's video recording](https://docs.lusor.ai/api-reference/sessions/get-the-sessions-video-recording.md)
+- [Get the session's step-by-step replay](https://docs.lusor.ai/api-reference/sessions/get-the-sessions-step-by-step-replay.md)
+- [Download one replay frame (PNG)](https://docs.lusor.ai/api-reference/sessions/download-one-replay-frame-png.md)
+- [List the outside apps that started runs in a workspace](https://docs.lusor.ai/api-reference/sessions/list-the-outside-apps-that-started-runs-in-a-workspace.md)
+- [Read one page of an outside app's runs](https://docs.lusor.ai/api-reference/sessions/read-one-page-of-an-outside-apps-runs.md)
+- [List skills](https://docs.lusor.ai/api-reference/skills/list-skills.md)
+- [Create a skill](https://docs.lusor.ai/api-reference/skills/create-a-skill.md)
+- [Get a skill](https://docs.lusor.ai/api-reference/skills/get-a-skill.md)
+- [Delete a skill](https://docs.lusor.ai/api-reference/skills/delete-a-skill.md)
+- [Update a skill](https://docs.lusor.ai/api-reference/skills/update-a-skill.md)
+- [List the secrets saved in a workspace](https://docs.lusor.ai/api-reference/secrets/list-the-secrets-saved-in-a-workspace.md)
+- [List the workspace's secret tags](https://docs.lusor.ai/api-reference/secrets/list-the-workspaces-secret-tags.md)
+- [Get one saved secret](https://docs.lusor.ai/api-reference/secrets/get-one-saved-secret.md)
+- [List workspace phone numbers](https://docs.lusor.ai/api-reference/phonenumbers/list-workspace-phone-numbers.md)
+- [Get one workspace phone number](https://docs.lusor.ai/api-reference/phonenumbers/get-one-workspace-phone-number.md)
+- [Page stored SMS messages for a workspace number](https://docs.lusor.ai/api-reference/phonenumbers/page-stored-sms-messages-for-a-workspace-number.md)
+- [List the phone numbers that can be ordered](https://docs.lusor.ai/api-reference/phonenumbers/list-the-phone-numbers-that-can-be-ordered.md)
+- [Quote a phone number order](https://docs.lusor.ai/api-reference/phonenumbers/quote-a-phone-number-order.md)
+- [Order the quoted phone number](https://docs.lusor.ai/api-reference/phonenumbers/order-the-quoted-phone-number.md)
+- [Get the workspace's open number order](https://docs.lusor.ai/api-reference/phonenumbers/get-the-workspaces-open-number-order.md)
+- [Get a number order](https://docs.lusor.ai/api-reference/phonenumbers/get-a-number-order.md)
+- [Abandon an unpaid number order](https://docs.lusor.ai/api-reference/phonenumbers/abandon-an-unpaid-number-order.md)
+- [Cancel a phone number](https://docs.lusor.ai/api-reference/phonenumbers/cancel-a-phone-number.md)
+- [List the workspace's Agent Mail addresses](https://docs.lusor.ai/api-reference/emails/list-the-workspaces-agent-mail-addresses.md)
+- [Add an Agent Mail address](https://docs.lusor.ai/api-reference/emails/add-an-agent-mail-address.md)
+- [Preview adding an Agent Mail address](https://docs.lusor.ai/api-reference/emails/preview-adding-an-agent-mail-address.md)
+- [Preview removing an Agent Mail address](https://docs.lusor.ai/api-reference/emails/preview-removing-an-agent-mail-address.md)
+- [Remove an Agent Mail address](https://docs.lusor.ai/api-reference/emails/remove-an-agent-mail-address.md)
+- [Page stored inbound mail for a workspace address](https://docs.lusor.ai/api-reference/emails/page-stored-inbound-mail-for-a-workspace-address.md)
+- [List devices in the key's workspace](https://docs.lusor.ai/api-reference/devices/list-devices-in-the-keys-workspace.md)
+- [List devices in a workspace](https://docs.lusor.ai/api-reference/devices/list-devices-in-a-workspace.md)
+- [Preview deploying Lusor Phones](https://docs.lusor.ai/api-reference/devices/preview-deploying-lusor-phones.md)
+- [Deploy the quoted Lusor Phones](https://docs.lusor.ai/api-reference/devices/deploy-the-quoted-lusor-phones.md)
+- [Preview removing a Lusor Phone](https://docs.lusor.ai/api-reference/devices/preview-removing-a-lusor-phone.md)
+- [Remove a Lusor Phone](https://docs.lusor.ai/api-reference/devices/remove-a-lusor-phone.md)
+- [Get a Lusor Phone's location and timezone](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-location-and-timezone.md)
+- [Set a Lusor Phone's location and timezone](https://docs.lusor.ai/api-reference/devices/set-a-lusor-phones-location-and-timezone.md)
+- [Restore a Lusor Phone's automatic location](https://docs.lusor.ai/api-reference/devices/restore-a-lusor-phones-automatic-location.md)
+- [Get which agents are using, queued for, or attached to a phone](https://docs.lusor.ai/api-reference/devices/get-which-agents-are-using-queued-for-or-attached-to-a-phone.md)
+- [List the countries a Lusor Phone's Internet can exit from](https://docs.lusor.ai/api-reference/devices/list-the-countries-a-lusor-phones-internet-can-exit-from.md)
+- [List every place and network a Lusor Phone's Internet can exit from](https://docs.lusor.ai/api-reference/devices/list-every-place-and-network-a-lusor-phones-internet-can-exit-from.md)
+- [List the cities of one state a Lusor Phone's Internet can exit from](https://docs.lusor.ai/api-reference/devices/list-the-cities-of-one-state-a-lusor-phones-internet-can-exit-from.md)
+- [Get a Lusor Phone's Internet exit country and route](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-internet-exit-country-and-route.md)
+- [Change a Lusor Phone's Internet exit country](https://docs.lusor.ai/api-reference/devices/change-a-lusor-phones-internet-exit-country.md)
+- [Get a Lusor Phone's last public IP check](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-last-public-ip-check.md)
+- [Check a Lusor Phone's public IP and location](https://docs.lusor.ai/api-reference/devices/check-a-lusor-phones-public-ip-and-location.md)
+- [Give a Lusor Phone a new IP](https://docs.lusor.ai/api-reference/devices/give-a-lusor-phone-a-new-ip.md)
+- [Get how often a Lusor Phone takes a new IP](https://docs.lusor.ai/api-reference/devices/get-how-often-a-lusor-phone-takes-a-new-ip.md)
+- [Set how often a Lusor Phone takes a new IP](https://docs.lusor.ai/api-reference/devices/set-how-often-a-lusor-phone-takes-a-new-ip.md)
+- [Get a Lusor Phone's static IP status](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-static-ip-status.md)
+- [Put a Lusor Phone on a static IP](https://docs.lusor.ai/api-reference/devices/put-a-lusor-phone-on-a-static-ip.md)
+- [Take a Lusor Phone off its static IP](https://docs.lusor.ai/api-reference/devices/take-a-lusor-phone-off-its-static-ip.md)
+- [Get a Lusor Phone's wipe-and-reset progress](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-wipe-and-reset-progress.md)
+- [Wipe a Lusor Phone (destructive)](https://docs.lusor.ai/api-reference/devices/wipe-a-lusor-phone-destructive.md)
+- [Get a phone's restart progress](https://docs.lusor.ai/api-reference/devices/get-a-phones-restart-progress.md)
+- [Restart a phone](https://docs.lusor.ai/api-reference/devices/restart-a-phone.md)
+- [List the apps installed on a phone](https://docs.lusor.ai/api-reference/devices/list-the-apps-installed-on-a-phone.md)
+- [Get a Lusor Phone's language](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-language.md)
+- [Set a Lusor Phone's language](https://docs.lusor.ai/api-reference/devices/set-a-lusor-phones-language.md)
+- [Get a Lusor Phone's identity](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-identity.md)
+- [Set a Lusor Phone's identity](https://docs.lusor.ai/api-reference/devices/set-a-lusor-phones-identity.md)
+- [Get a Lusor Phone's last advertising-ID reset](https://docs.lusor.ai/api-reference/devices/get-a-lusor-phones-last-advertising-id-reset.md)
+- [Reset a Lusor Phone's advertising ID](https://docs.lusor.ai/api-reference/devices/reset-a-lusor-phones-advertising-id.md)
+- [Read one page of every run on a phone, from every source](https://docs.lusor.ai/api-reference/devices/read-one-page-of-every-run-on-a-phone-from-every-source.md)
+- [Rename a phone, or move it to another workspace](https://docs.lusor.ai/api-reference/devices/rename-a-phone-or-move-it-to-another-workspace.md)
+- [Open a Chrome DevTools Protocol socket to a phone's browser](https://docs.lusor.ai/api-reference/devices/open-a-chrome-devtools-protocol-socket-to-a-phones-browser.md)
+- [List the workspace's Persistent IPs for a phone](https://docs.lusor.ai/api-reference/devices/list-the-workspaces-persistent-ips-for-a-phone.md)
+- [Get a phone's Persistent IP replacement price](https://docs.lusor.ai/api-reference/devices/get-a-phones-persistent-ip-replacement-price.md)
+- [Quote buying a Persistent IP](https://docs.lusor.ai/api-reference/devices/quote-buying-a-persistent-ip.md)
+- [Buy the quoted Persistent IP](https://docs.lusor.ai/api-reference/devices/buy-the-quoted-persistent-ip.md)
+- [Get a Persistent IP purchase's outcome](https://docs.lusor.ai/api-reference/devices/get-a-persistent-ip-purchases-outcome.md)
+- [Release a Persistent IP](https://docs.lusor.ai/api-reference/devices/release-a-persistent-ip.md)
+- [Run a restricted shell command](https://docs.lusor.ai/api-reference/shell/run-a-restricted-shell-command.md)
+- [Start a live view of the session's phone](https://docs.lusor.ai/api-reference/liveview/start-a-live-view-of-the-sessions-phone.md)
+- [Re-arm a live view](https://docs.lusor.ai/api-reference/liveview/re-arm-a-live-view.md)
+- [Extend a live view's liveness](https://docs.lusor.ai/api-reference/liveview/extend-a-live-views-liveness.md)
+- [Ask the phone for a fresh keyframe](https://docs.lusor.ai/api-reference/liveview/ask-the-phone-for-a-fresh-keyframe.md)
+- [Send a WebRTC answer or ICE candidate to the phone](https://docs.lusor.ai/api-reference/liveview/send-a-webrtc-answer-or-ice-candidate-to-the-phone.md)
+- [Stop a live view](https://docs.lusor.ai/api-reference/liveview/stop-a-live-view.md)
+- [Get the ICE servers for a live view](https://docs.lusor.ai/api-reference/liveview/get-the-ice-servers-for-a-live-view.md)
+- [Receive the phone's WebRTC signaling (Server-Sent Events)](https://docs.lusor.ai/api-reference/liveview/receive-the-phones-webrtc-signaling-server-sent-events.md)
+- [Promote one session run's list to a Dataset](https://docs.lusor.ai/api-reference/datasets/promote-one-session-runs-list-to-a-dataset.md)
+- [List Datasets visible to the caller](https://docs.lusor.ai/api-reference/datasets/list-datasets-visible-to-the-caller.md)
+- [Get a Dataset](https://docs.lusor.ai/api-reference/datasets/get-a-dataset.md)
+- [Delete a Dataset](https://docs.lusor.ai/api-reference/datasets/delete-a-dataset.md)
+- [Update a Dataset (rename and/or replace output)](https://docs.lusor.ai/api-reference/datasets/update-a-dataset-rename-andor-replace-output.md)
+- [List active agents](https://docs.lusor.ai/api-reference/agents/list-active-agents.md)
+- [Create an agent](https://docs.lusor.ai/api-reference/agents/create-an-agent.md)
+- [Get or create the workspace's primary agent](https://docs.lusor.ai/api-reference/agents/get-or-create-the-workspaces-primary-agent.md)
+- [List agents recoverable within the 30-day restore window](https://docs.lusor.ai/api-reference/agents/list-agents-recoverable-within-the-30-day-restore-window.md)
+- [Get an agent, attachments, and the newest page of turns](https://docs.lusor.ai/api-reference/agents/get-an-agent-attachments-and-the-newest-page-of-turns.md)
+- [Archive an agent for 30 days](https://docs.lusor.ai/api-reference/agents/archive-an-agent-for-30-days.md)
+- [Update an agent and atomically replace its attachment set](https://docs.lusor.ai/api-reference/agents/update-an-agent-and-atomically-replace-its-attachment-set.md)
+- [Restore an archived agent within its 30-day window](https://docs.lusor.ai/api-reference/agents/restore-an-archived-agent-within-its-30-day-window.md)
+- [Turn one skill on or off for an agent](https://docs.lusor.ai/api-reference/agents/turn-one-skill-on-or-off-for-an-agent.md)
+- [Move an agent's waiting turns onto its current phone](https://docs.lusor.ai/api-reference/agents/move-an-agents-waiting-turns-onto-its-current-phone.md)
+- [Read one older page of an agent's turn history](https://docs.lusor.ai/api-reference/agents/read-one-older-page-of-an-agents-turn-history.md)
+- [Submit a turn to an agent](https://docs.lusor.ai/api-reference/agents/submit-a-turn-to-an-agent.md)
+- [Cancel a turn that has not started](https://docs.lusor.ai/api-reference/agents/cancel-a-turn-that-has-not-started.md)
+- [List an agent's routines](https://docs.lusor.ai/api-reference/agents/list-an-agents-routines.md)
+- [Create a routine](https://docs.lusor.ai/api-reference/agents/create-a-routine.md)
+- [Delete a routine](https://docs.lusor.ai/api-reference/agents/delete-a-routine.md)
+- [Update a routine](https://docs.lusor.ai/api-reference/agents/update-a-routine.md)
+- [Run a task on a phone](https://docs.lusor.ai/api-reference/agent/run-a-task-on-a-phone.md)
+- [Get a task's status and result](https://docs.lusor.ai/api-reference/agent/get-a-tasks-status-and-result.md)
+- [Open a task's viewer link](https://docs.lusor.ai/api-reference/open-a-tasks-viewer-link.md)
+- [Read one screen of an app](https://docs.lusor.ai/api-reference/scrape/read-one-screen-of-an-app.md)
+- [Get a scrape's status and document](https://docs.lusor.ai/api-reference/scrape/get-a-scrapes-status-and-document.md)
+- [Start a task on a phone and run its first turn](https://docs.lusor.ai/api-reference/interact/start-a-task-on-a-phone-and-run-its-first-turn.md)
+- [Get an interact turn's status and result](https://docs.lusor.ai/api-reference/interact/get-an-interact-turns-status-and-result.md)
+- [Keep working on the screen a task left open](https://docs.lusor.ai/api-reference/interact/keep-working-on-the-screen-a-task-left-open.md)
+- [Stop working on a task's screen](https://docs.lusor.ai/api-reference/interact/stop-working-on-a-tasks-screen.md)
+- [List an app's known screens](https://docs.lusor.ai/api-reference/map/list-an-apps-known-screens.md)
+- [Read many pages of an app](https://docs.lusor.ai/api-reference/crawl/read-many-pages-of-an-app.md)
+- [Get a crawl's status and pages](https://docs.lusor.ai/api-reference/crawl/get-a-crawls-status-and-pages.md)
+- [Get the pages a crawl did not return](https://docs.lusor.ai/api-reference/crawl/get-the-pages-a-crawl-did-not-return.md)
+- [Get a workspace](https://docs.lusor.ai/api-reference/workspaces/get-a-workspace.md)
+- [Get who the caller acts as](https://docs.lusor.ai/api-reference/workspaces/get-who-the-caller-acts-as.md)
+- [Get the plan and credits left](https://docs.lusor.ai/api-reference/billing/get-the-plan-and-credits-left.md)
+- [List the workspace's own model keys](https://docs.lusor.ai/api-reference/modelkeys/list-the-workspaces-own-model-keys.md)
+- [Save the workspace's own model key for a provider](https://docs.lusor.ai/api-reference/modelkeys/save-the-workspaces-own-model-key-for-a-provider.md)
+- [Delete the workspace's own model key for a provider](https://docs.lusor.ai/api-reference/modelkeys/delete-the-workspaces-own-model-key-for-a-provider.md)
+- [List the workspace's files](https://docs.lusor.ai/api-reference/files/list-the-workspaces-files.md)
+- [Get one file's details](https://docs.lusor.ai/api-reference/files/get-one-files-details.md)
+- [Get a download link for a file](https://docs.lusor.ai/api-reference/files/get-a-download-link-for-a-file.md)
+- [Get which apps' notifications a phone forwards](https://docs.lusor.ai/api-reference/notifications/get-which-apps-notifications-a-phone-forwards.md)
+- [List the apps on a phone that can forward notifications](https://docs.lusor.ai/api-reference/notifications/list-the-apps-on-a-phone-that-can-forward-notifications.md)
+- [List forwarded notifications](https://docs.lusor.ai/api-reference/notifications/list-forwarded-notifications.md)
+- [List the workspace's notification rules](https://docs.lusor.ai/api-reference/notifications/list-the-workspaces-notification-rules.md)
+- [List a phone's catalog app installs](https://docs.lusor.ai/api-reference/appinstalls/list-a-phones-catalog-app-installs.md)
+- [Install a catalog app on a phone](https://docs.lusor.ai/api-reference/appinstalls/install-a-catalog-app-on-a-phone.md)
+- [Watch a phone's installs change (Server-Sent Events)](https://docs.lusor.ai/api-reference/appinstalls/watch-a-phones-installs-change-server-sent-events.md)
+- [Uninstall a catalog app from a phone](https://docs.lusor.ai/api-reference/appinstalls/uninstall-a-catalog-app-from-a-phone.md)
+- [Install several catalog apps on a phone, one after another](https://docs.lusor.ai/api-reference/appinstalls/install-several-catalog-apps-on-a-phone-one-after-another.md)
+- [Get a phone's latest install batch](https://docs.lusor.ai/api-reference/appinstalls/get-a-phones-latest-install-batch.md)
+- [Cancel an install batch](https://docs.lusor.ai/api-reference/appinstalls/cancel-an-install-batch.md)
+- [Install catalog apps on an iPhone from the App Store](https://docs.lusor.ai/api-reference/appinstalls/install-catalog-apps-on-an-iphone-from-the-app-store.md)
+- [List installable catalog apps](https://docs.lusor.ai/api-reference/catalog/list-installable-catalog-apps.md)
+- [Get a catalog app's icon (binary image)](https://docs.lusor.ai/api-reference/catalog/get-a-catalog-apps-icon-binary-image.md)
+- [Health check](https://docs.lusor.ai/api-reference/health/health-check.md)
+- [Let an AI agent use your phone](https://docs.lusor.ai/agent-use-your-phone.md): Let ChatGPT, Claude, Cursor, Codex, or your own code control your own iPhone or Android phone or a Cloud Android phone through Lusor MCP or npx lusor-ai.
+- [Docs for AI agents](https://docs.lusor.ai/connect/for-agents.md): Point a coding agent or AI app at the Lusor docs and API spec in a form it can read.
+- [Connect an AI app](https://docs.lusor.ai/connect/index.md): Give Claude, ChatGPT, Cursor, Codex, Grok, Perplexity and other AI apps your phones through the Lusor MCP server.
+- [Best mobile automation MCP servers in 2026](https://docs.lusor.ai/connect/compare-mobile-mcp.md): Honest comparison of mobile automation MCP servers in 2026: Lusor MCP, Callstack agent-device, Mobile Next mobile-mcp, Mobilerun, and Appium appium-mcp.
+- [Claude](https://docs.lusor.ai/connect/claude.md): Connect Claude and Claude Code to your real iPhone, Android, or cloud Lusor Phone through Lusor's remote MCP server.
+- [ChatGPT](https://docs.lusor.ai/connect/chatgpt.md): Connect ChatGPT to your real iPhone, Android phone, or Cloud Android Lusor Phone from the app directory or as a custom MCP server.
+- [Cline](https://docs.lusor.ai/connect/cline.md): Add Lusor to the Cline IDE extension or Cline CLI as a Streamable HTTP MCP server.
+- [Codex](https://docs.lusor.ai/connect/codex.md): Connect the Codex CLI to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server.
+- [GitHub Copilot CLI](https://docs.lusor.ai/connect/copilot-cli.md): Add Lusor to GitHub Copilot CLI as a remote HTTP MCP server with copilot mcp add or ~/.copilot/mcp-config.json.
+- [Cursor](https://docs.lusor.ai/connect/cursor.md): Connect Cursor to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server.
+- [Factory Droid](https://docs.lusor.ai/connect/droid.md): Add Lusor to Factory Droid as a plugin or a remote MCP server.
+- [Gemini CLI](https://docs.lusor.ai/connect/gemini-cli.md): Add Lusor to Gemini CLI as a remote Streamable HTTP MCP server with gemini mcp add or settings.json.
+- [Grok](https://docs.lusor.ai/connect/grok.md): Connect Grok on the web, Grok Business, or Grok Build to your real iPhone, Android phone, Cloud iPhone (iOS 27), or Cloud Android Lusor Phone through Lusor's remote MCP server, or run npx lusor-ai inside Grok Build Cloud Agent VMs.
+- [Herdr](https://docs.lusor.ai/connect/herdr.md): See and drive local Android phones, iPhones, emulators, simulators and Lusor Cloud Phones inside Herdr.
+- [Hermes](https://docs.lusor.ai/connect/hermes.md): Connect Hermes Agent to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server.
+- [Kiro](https://docs.lusor.ai/connect/kiro.md): Add Lusor to Kiro IDE and Kiro CLI as a remote MCP server in ~/.kiro/settings/mcp.json or with kiro-cli.
+- [OpenClaw](https://docs.lusor.ai/connect/openclaw.md): Add Lusor to OpenClaw as a remote Streamable HTTP MCP server with OAuth sign-in, ClawHub packages, or lusor.ai/skill.md.
+- [OpenCode](https://docs.lusor.ai/connect/opencode.md): Add Lusor to OpenCode as a remote MCP server.
+- [Perplexity](https://docs.lusor.ai/connect/perplexity.md): Add Lusor to Perplexity as a custom remote connector.
+- [Pi](https://docs.lusor.ai/connect/pi.md): Connect the Pi coding agent to your real iPhone, Android phone, or Cloud Android Lusor Phone with @lusor/pi-phone-use or Lusor's remote MCP server.
+- [Windsurf](https://docs.lusor.ai/connect/windsurf.md): Add Lusor to Windsurf Cascade as a remote Streamable HTTP MCP server in mcp_config.json.
+- [Firecrawl + Lusor](https://docs.lusor.ai/connect/firecrawl.md): Pair Firecrawl for open web scraping with Lusor for signed-in mobile apps in one agent workflow.
+- [LangChain](https://docs.lusor.ai/connect/langchain.md): Load Lusor's MCP tools into a LangChain or LangGraph agent in TypeScript or Python with MCPAdapter.
+- [Vercel AI SDK](https://docs.lusor.ai/connect/vercel-ai-sdk.md): Connect the Vercel AI SDK to Lusor's MCP server with @ai-sdk/mcp, or wrap @lusor/sdk calls as typed tools.
+- [Help Center](https://docs.lusor.ai/help/index.md): How to use the Lusor app: set up phones, run your first task, and manage your plan, team and account.
+- [Install the Mac app](https://docs.lusor.ai/help/install-the-mac-app.md): Download Lusor for Mac, sign in, and keep the app up to date.
+- [Your first task](https://docs.lusor.ai/help/your-first-task.md): Create an agent, give it a phone, and send it a task in the Lusor app.
+- [Install the Lusor iPhone app (beta)](https://docs.lusor.ai/help/install-the-iphone-app.md): Join the Lusor iPhone app beta on TestFlight, sign in, and on iOS 27 let agents use your iPhone with no computer.
+- [Connect your iPhone](https://docs.lusor.ai/help/connect-your-iphone.md): Set up your own iPhone with the Lusor Mac app, step by step, so agents can use it.
+- [Connect your Android phone](https://docs.lusor.ai/help/connect-your-android.md): Set up your own Android phone with the Lusor Launcher app, step by step, so agents can use it.
+- [Lusor Phones](https://docs.lusor.ai/help/lusor-phones.md): What a Lusor Phone is, what it costs, how to add and remove one, wipe and reset it, set its internet location, and Lusor iPhone capabilities and limits.
+- [Plans and credits](https://docs.lusor.ai/help/plans-and-credits.md): What each Lusor plan includes, what credits pay for, Lusor Phone minutes, Lusor Internet, overages and credit packs.
+- [Recordings and history](https://docs.lusor.ai/help/recordings-and-history.md): What Lusor records while an agent works, how to watch it back, and how long your plan keeps it.
+- [Members and workspaces](https://docs.lusor.ai/help/members-and-workspaces.md): Invite teammates to your organization and control which workspaces they can use.
+- [API keys](https://docs.lusor.ai/help/api-keys.md): Create and revoke API keys so your own scripts and tools can use Lusor.
+- [Troubleshooting](https://docs.lusor.ai/help/troubleshooting.md): Fix common problems: a phone shows offline, an iPhone won't connect, a run failed or ran out of credits, or the agent is waiting on you.
+- [Changelog](https://docs.lusor.ai/changelog.md): New features and changes in the Lusor app, the API, Lusor Phones and the Lusor Mac app.
+
+## OpenAPI Specs
+
+- [openapi](/api-reference/openapi.yaml)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.
