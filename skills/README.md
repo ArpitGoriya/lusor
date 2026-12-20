@@ -20,6 +20,8 @@ README into a skill. -->
 
 ## Install
 
+Browse verified app skills at [browseapps.sh](https://browseapps.sh/).
+
 Install the skills from the catalog at
 [github.com/lusor-ai/skills](https://github.com/lusor-ai/skills), which copies
 this folder together with Lusor's MCP skills:
