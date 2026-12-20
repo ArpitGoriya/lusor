@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.3]
+
+When local phone discovery cannot run `adb`, `lusor_devices` now preserves the `device_route_unavailable` error code and explains how to fix the setup instead of returning the raw spawn error. Install Android SDK Platform-Tools or add `adb` to `PATH`, then verify with `adb devices -l`. For an iPhone or iOS Simulator, start the Lusor WebDriverAgent runner and pass `wda_url` or set `LUSOR_WDA_URL`.
+
 ## [0.3.2]
 
 Updated the package preview banner image and pinned the versioned banner URL in README and package metadata.

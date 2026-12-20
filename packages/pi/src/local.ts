@@ -18,6 +18,15 @@ const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 const NOT_INSTALLED =
   "Local mode runs the lusor CLI on this computer, and it was not found. Install it with `npm install -g lusor-ai`, " +
   "or set LUSOR_CLI_BIN to the path of the lusor command or of its dist/cli.js.";
+const MISSING_ADB_REFUSAL = /^device_route_unavailable:\s+adb devices(?:\s+-l)? could not run:\s+spawn adb(?:\.exe)? ENOENT\b/i;
+const MISSING_ADB_GUIDANCE =
+  "device_route_unavailable: Android adb was not found on PATH. " +
+  "Install Android SDK Platform-Tools or add adb to PATH, then verify with `adb devices -l`. " +
+  "For an iPhone or iOS Simulator, start the Lusor WebDriverAgent runner and pass wda_url or set LUSOR_WDA_URL.";
+
+export function formatLocalRefusal(refusal: string): string {
+  return MISSING_ADB_REFUSAL.test(refusal.trim()) ? MISSING_ADB_GUIDANCE : refusal;
+}
 
 export function isLocal(target: LocalTarget): boolean {
   const localOnly = target.wda_url !== undefined || target.id?.startsWith("local-") === true || /^https?:\/\//i.test(target.device ?? "");
@@ -69,7 +78,9 @@ export function runLusor(args: string[], signal: AbortSignal | undefined): Promi
         return reject(new Error(`lusor ${args[0]} gave no result (exit ${exitCode})${tail ? `:\n${tail}` : ""}`));
       }
       const refusal = isRecord(body) ? body.error : undefined;
-      if (exitCode === 2) return reject(new Error(typeof refusal === "string" ? refusal : `lusor ${args[0]} refused the request`));
+      if (exitCode === 2) {
+        return reject(new Error(typeof refusal === "string" ? formatLocalRefusal(refusal) : `lusor ${args[0]} refused the request`));
+      }
       resolve({ body, failed: exitCode !== 0 });
     });
   });
