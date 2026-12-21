@@ -72,6 +72,10 @@ node challenges/custom-app-eval/validate.mjs "challenges/submissions/$HANDLE/cus
 python3 challenges/custom-app-eval/validate.py "challenges/submissions/$HANDLE/custom-app-eval"
 ```
 
+## Contributing an app skill to the official catalog
+
+If you want a skill considered for Lusor's official public catalog, contribute it through `skills-unverified/<app>/` following [`skills/README.md`](../skills/README.md). Community skills are licensed under the MIT License, go through real-phone verification, and earn 2,500 Lusor credits after review and merge. Challenge sample skills under `challenges/submissions/` stay evaluation-only.
+
 ## License
 
 Everything under `challenges/` is MIT licensed. See [`LICENSE`](LICENSE).

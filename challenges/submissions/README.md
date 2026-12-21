@@ -61,4 +61,4 @@ python3 challenges/custom-app-eval/validate.py "challenges/submissions/$HANDLE/c
 - Do not add `node_modules`, external packages, lockfiles, symlinks, or binary files.
 - Do not include API keys, credentials, or real personal data.
 - Confirm the local checker or validator exits with status `0` on your submission before opening the pull request.
-- Submissions under this directory are for evaluation only and are not shipped in Lusor product code.
+- Submissions under this directory are for evaluation only and are not shipped in Lusor product code. If you want a skill considered for Lusor's official public catalog, contribute it through `skills-unverified/<app>/` following [`skills/README.md`](../../skills/README.md).

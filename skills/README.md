@@ -1,18 +1,21 @@
-# App skills
+# Verified app skills
 
-An app skill teaches an AI agent how to use one phone app: where things are,
-which steps work, and the traps to avoid. Each skill is one folder with a
-`SKILL.md` file, in the [Agent Skills](https://agentskills.io) format, so any
-agent that reads skills can use it.
+This folder holds the verified app skills. An app skill teaches an AI agent how
+to use one phone app: where things are, which steps work, and the traps to
+avoid. Each skill is one folder with a `SKILL.md` file, in the
+[Agent Skills](https://agentskills.io) format, so any agent that reads skills
+can use it.
 
-This folder holds the maintained skills. They are reviewed, and Lusor's
-agent loads the ones whose `platform` front matter allows the run's phone:
-an iPhone run skips Android-only skills such as Google account, and a run
-with no phone loads none. The app skills written for the AndroidWorld
+Community-submitted skills start in [`../skills-unverified/`](../skills-unverified/)
+and move here after review and real-phone verification. Every skill here is
+reviewed, and Lusor's agent loads the ones whose `platform` front matter allows
+the run's phone: an iPhone run skips Android-only skills such as Google account,
+and a run with no phone loads none. The app skills written for the AndroidWorld
 benchmark are kept separately, in
-[`../benchmarks/androidworld/skills/`](../benchmarks/androidworld/skills/). Skills from the community, recorded
-skills and drafts go in [`../skills-unverified/`](../skills-unverified/), which
-Lusor's agent does not load.
+[`../benchmarks/androidworld/skills/`](../benchmarks/androidworld/skills/).
+Skills from the community, recorded skills and drafts go in
+[`../skills-unverified/`](../skills-unverified/), which Lusor's agent does not
+load.
 
 <!-- Keep this README free of front matter. The skill loader also reads .md
 files at this folder's root, and a `description:` field here would turn this
@@ -64,12 +67,16 @@ description: Navigate and automate the Instagram Android app. Use when the task 
 keywords: [instagram, follow, like, post, story, reel, profile]
 platform: android            # android or ios
 app_package: com.instagram.android  # Android package name or iOS bundle id
+author: github-handle        # optional: GitHub handle of the community contributor
 ---
 
 What the agent needs to know to use the app: the path to each feature,
 which controls to use, what to check before finishing, and what to avoid.
 ```
 
+- Optional `author:` credits the GitHub handle of the community contributor
+  when a skill is moved from `skills-unverified/` to `skills/`, and stays
+  unchanged during verification.
 - `description` says what the skill covers and when to use it. The agent sees
   only `name` and `description` until it opens the skill, so make it specific.
 - Write instructions, not a transcript. Describe the app's controls by what
