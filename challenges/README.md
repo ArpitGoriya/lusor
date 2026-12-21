@@ -1,20 +1,30 @@
 # Lusor challenges
 
-Self-contained engineering challenges that run offline in about 30 minutes. No phone, emulator, Lusor account, or API key is required.
+Self-contained engineering challenges that run offline in 30 to 45 minutes. No phone, emulator, Lusor account, or API key is required.
 
 Submissions in `challenges/submissions/` are for evaluation only and are not shipped in Lusor product code.
 
-## Available challenges
+## Available tracks
 
-| Challenge | Runtime | Time | Topic |
-| --- | --- | --- | --- |
-| [`mobile-agent-debug`](mobile-agent-debug/README.md) | Node 18+ or Python 3.9+ | 30 min | Debug four mobile-agent failures against Lusor-format UI tree snapshots |
+| Track | Challenge | Runtime | Time | Topic |
+| --- | --- | --- | --- | --- |
+| Track 1 | [`mobile-agent-debug`](mobile-agent-debug/README.md) | Node 18+ or Python 3.9+ | 30 min | Debug four mobile-agent failures against Lusor-format UI tree snapshots |
+| Track 2 (recommended) | [`custom-app-eval`](custom-app-eval/README.md) | Node 18+ or Python 3.9+ | 30 to 45 min | Build a unique offline mobile-agent eval scenario for an unclaimed app flow |
+
+Pick Track 2 (`custom-app-eval`) to stand out. Every submission covers a unique real-world app flow instead of repeating the shared Track 1 fixture.
 
 ## Fork and pull request workflow
 
 1. Fork [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor). You can optionally star or watch the repository to get updates when new challenges are added.
 2. Clone your fork and create a branch for your submission.
-3. Copy either starter file into `challenges/submissions/<your-github-handle>/`:
+3. Complete either Track 1 or Track 2 using the setup and verification commands below.
+4. Commit only files under `challenges/submissions/` in your own handle directory and open a pull request against `lusor-ai/lusor`.
+
+See [`submissions/README.md`](submissions/README.md) for folder layouts and pull request rules.
+
+## Track 1 (`mobile-agent-debug`)
+
+Copy a starter file into your submission folder:
 
 ```bash
 HANDLE="your-github-handle"
@@ -27,8 +37,7 @@ cp challenges/mobile-agent-debug/starter-js/solution.mjs "challenges/submissions
 cp challenges/mobile-agent-debug/starter-py/solution.py "challenges/submissions/$HANDLE/solution.py"
 ```
 
-4. Read [`mobile-agent-debug/README.md`](mobile-agent-debug/README.md) and fix all four bugs in your copied solution file.
-5. Run the local verifier until every check passes:
+Read [`mobile-agent-debug/README.md`](mobile-agent-debug/README.md), fix all four bugs, add `NOTES.md`, and verify locally:
 
 ```bash
 HANDLE="your-github-handle"
@@ -40,10 +49,28 @@ node challenges/mobile-agent-debug/check.mjs "challenges/submissions/$HANDLE/sol
 python3 challenges/mobile-agent-debug/check.py "challenges/submissions/$HANDLE/solution.py"
 ```
 
-6. Add `challenges/submissions/<your-github-handle>/NOTES.md` with a short summary of each bug and your fix.
-7. Commit only files under `challenges/submissions/<your-github-handle>/` and open a pull request against `lusor-ai/lusor`.
+## Track 2 (`custom-app-eval`, recommended)
 
-See [`submissions/README.md`](submissions/README.md) for submission layout rules.
+Copy the Track 2 template into your `custom-app-eval` folder:
+
+```bash
+HANDLE="your-github-handle"
+mkdir -p "challenges/submissions/$HANDLE/custom-app-eval"
+cp challenges/custom-app-eval/template/screens.json "challenges/submissions/$HANDLE/custom-app-eval/screens.json"
+cp challenges/custom-app-eval/template/NOTES.md "challenges/submissions/$HANDLE/custom-app-eval/NOTES.md"
+```
+
+Read [`custom-app-eval/README.md`](custom-app-eval/README.md), build `screens.json`, `solution.mjs` (or `solution.py`), `test.mjs` (or `test.py`), and `NOTES.md`, then run the validator:
+
+```bash
+HANDLE="your-github-handle"
+
+# JavaScript
+node challenges/custom-app-eval/validate.mjs "challenges/submissions/$HANDLE/custom-app-eval"
+
+# Python
+python3 challenges/custom-app-eval/validate.py "challenges/submissions/$HANDLE/custom-app-eval"
+```
 
 ## License
 
