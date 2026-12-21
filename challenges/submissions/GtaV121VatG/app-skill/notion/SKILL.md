@@ -1,6 +1,6 @@
 ---
 name: notion
-description: Navigate and use the Notion mobile app on Android and iPhone. Create and organize pages, search for notes, manage tasks, and work with databases.
+description: Navigate and use the Notion Android app. Create and organize pages, search for notes, manage tasks, and work with databases.
 keywords:
   - notion
   - productivity
@@ -8,22 +8,21 @@ keywords:
   - workspace
   - tasks
   - databases
-platform: [android, ios]
+platform: android
 app_package: notion.id
-bundle_id: notion.id
 ---
 
 # Notion Mobile App Skill
 
 ## Purpose
 
-Help users navigate Notion and manage their workspace through the mobile app. Follow the visible interface and verify changes after completing actions.
+Help users navigate Notion and manage their workspace through the Android mobile app. Follow the visible interface and verify changes after completing actions.
 
 ## 1. Workspace navigation
 
 - Open the Notion app and identify the currently selected workspace.
 - Use the sidebar or workspace navigation menu to access pages and sections.
-- Use the search control to locate existing pages.
+- Use search to locate existing pages.
 - Check the page title and workspace before making changes.
 - Return to the workspace navigation when finished.
 
@@ -81,13 +80,13 @@ Help users navigate Notion and manage their workspace through the mobile app. Fo
 - Verify that the page appears in the correct location.
 - Do not reorganize unrelated pages.
 
-## 8. Interface differences
+## 8. Interface considerations
 
-- Notion navigation and controls may differ between Android and iOS.
-- Database layouts and available properties depend on the workspace.
+- Follow the controls and labels actually visible on the device.
+- Do not assume that every workspace has the same layout.
+- Database properties and available views depend on workspace configuration.
 - Some features may require additional permissions or a particular workspace plan.
-- Follow the labels and controls actually visible on the device.
-- Do not assume that every workspace has the same structure.
+- Avoid relying on fixed screen coordinates.
 
 ## 9. Safety and permissions
 
