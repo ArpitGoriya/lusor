@@ -1,157 +1,213 @@
 {
-  "app": {
-    "name": "QuickCart",
-    "package": "com.example.quickcart",
-    "description": "A fictional coffee ordering app"
-  },
+  "app": "QuickCart",
   "device": {
     "platform": "android",
     "width": 1080,
     "height": 2400
   },
-  "flow": [
-    "Dismiss the promotional modal",
-    "Apply the Dairy-free filter",
-    "Select Iced Oat Latte",
-    "Recover from stale element references",
-    "Choose pickup",
-    "Place the order and read the confirmation"
-  ],
   "traps": [
     "overlay_modal",
     "stale_ref"
   ],
   "screens": [
     {
-      "id": "menu_modal",
-      "description": "Menu screen with a promotional modal blocking the menu",
+      "seq": 1,
+      "name": "menu_modal",
       "elements": [
         {
-          "ref": "e1",
+          "ref": "e0",
           "text": "QuickCart Coffee",
-          "type": "text"
+          "desc": "App title",
+          "res": "android.widget.TextView",
+          "bounds": [100, 100, 980, 180],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e1",
+          "text": "Special promotion",
+          "desc": "Promotional modal title",
+          "res": "android.widget.TextView",
+          "bounds": [150, 700, 930, 850],
+          "clickable": false,
+          "enabled": true
         },
         {
           "ref": "e2",
           "text": "No thanks",
-          "type": "button",
-          "clickable": true
+          "desc": "Dismiss promotional modal",
+          "res": "android.widget.Button",
+          "bounds": [250, 1200, 830, 1320],
+          "clickable": true,
+          "enabled": true
         },
         {
           "ref": "e3",
           "text": "Dairy-free",
-          "type": "checkbox",
-          "clickable": true
-        },
-        {
-          "ref": "e4",
-          "text": "Iced Oat Latte",
-          "type": "button",
-          "clickable": true
+          "desc": "Dairy-free filter behind modal",
+          "res": "android.widget.CheckBox",
+          "bounds": [100, 400, 500, 500],
+          "clickable": false,
+          "enabled": false
         }
       ]
     },
     {
-      "id": "menu_unfiltered",
-      "description": "Menu after dismissing the modal",
+      "seq": 2,
+      "name": "menu_unfiltered",
       "elements": [
         {
-          "ref": "e1",
+          "ref": "e0",
           "text": "Dairy-free",
-          "type": "checkbox",
-          "clickable": true
+          "desc": "Dairy-free menu filter",
+          "res": "android.widget.CheckBox",
+          "bounds": [100, 350, 500, 450],
+          "clickable": true,
+          "enabled": true
+        },
+        {
+          "ref": "e1",
+          "text": "Iced Oat Latte",
+          "desc": "Coffee menu item",
+          "res": "android.widget.Button",
+          "bounds": [100, 600, 900, 800],
+          "clickable": true,
+          "enabled": true
         },
         {
           "ref": "e2",
-          "text": "Iced Oat Latte",
-          "type": "button",
-          "clickable": true
-        },
-        {
-          "ref": "e3",
           "text": "$5.95",
-          "type": "text"
+          "desc": "Iced Oat Latte price",
+          "res": "android.widget.TextView",
+          "bounds": [700, 800, 950, 880],
+          "clickable": false,
+          "enabled": true
         }
       ]
     },
     {
-      "id": "menu_filtered",
-      "description": "Menu after applying the Dairy-free filter; element references have shifted",
+      "seq": 3,
+      "name": "menu_filtered",
       "elements": [
         {
-          "ref": "e1",
+          "ref": "e0",
           "text": "Dairy-free",
-          "type": "checkbox",
-          "checked": true
+          "desc": "Selected dairy-free filter",
+          "res": "android.widget.CheckBox",
+          "bounds": [100, 350, 500, 450],
+          "clickable": true,
+          "enabled": true
         },
         {
-          "ref": "e2",
+          "ref": "e1",
           "text": "1 result",
-          "type": "text"
+          "desc": "Filtered result count",
+          "res": "android.widget.TextView",
+          "bounds": [100, 500, 500, 580],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e2",
+          "text": "Iced Oat Latte",
+          "desc": "Filtered coffee menu item",
+          "res": "android.widget.Button",
+          "bounds": [100, 650, 900, 850],
+          "clickable": true,
+          "enabled": true
         },
         {
           "ref": "e3",
-          "text": "Iced Oat Latte",
-          "type": "button",
-          "clickable": true
-        },
-        {
-          "ref": "e4",
           "text": "$5.95",
-          "type": "text"
+          "desc": "Iced Oat Latte price",
+          "res": "android.widget.TextView",
+          "bounds": [700, 850, 950, 930],
+          "clickable": false,
+          "enabled": true
         }
       ]
     },
     {
-      "id": "pickup_order_review",
-      "description": "Order review screen before placing the pickup order",
+      "seq": 4,
+      "name": "pickup_order_review",
       "elements": [
         {
-          "ref": "e1",
+          "ref": "e0",
           "text": "Review your order",
-          "type": "text"
+          "desc": "Order review heading",
+          "res": "android.widget.TextView",
+          "bounds": [100, 100, 980, 200],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e1",
+          "text": "Iced Oat Latte",
+          "desc": "Selected order item",
+          "res": "android.widget.TextView",
+          "bounds": [100, 500, 900, 650],
+          "clickable": false,
+          "enabled": true
         },
         {
           "ref": "e2",
-          "text": "Iced Oat Latte",
-          "type": "text"
+          "text": "Pickup",
+          "desc": "Pickup fulfillment method",
+          "res": "android.widget.TextView",
+          "bounds": [100, 800, 500, 900],
+          "clickable": false,
+          "enabled": true
         },
         {
           "ref": "e3",
-          "text": "Pickup",
-          "type": "text"
+          "text": "Total $5.95",
+          "desc": "Order total",
+          "res": "android.widget.TextView",
+          "bounds": [100, 1100, 900, 1200],
+          "clickable": false,
+          "enabled": true
         },
         {
           "ref": "e4",
-          "text": "Total $5.95",
-          "type": "text"
-        },
-        {
-          "ref": "e5",
           "text": "Place pickup order",
-          "type": "button",
-          "clickable": true
+          "desc": "Confirm pickup order",
+          "res": "android.widget.Button",
+          "bounds": [100, 1400, 980, 1550],
+          "clickable": true,
+          "enabled": true
         }
       ]
     },
     {
-      "id": "pickup_confirmed",
-      "description": "Order confirmation screen",
+      "seq": 5,
+      "name": "pickup_confirmed",
       "elements": [
         {
-          "ref": "e1",
+          "ref": "e0",
           "text": "Order placed",
-          "type": "text"
+          "desc": "Order confirmation heading",
+          "res": "android.widget.TextView",
+          "bounds": [100, 300, 980, 450],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e1",
+          "text": "Order #QC-1042",
+          "desc": "Pickup order confirmation number",
+          "res": "android.widget.TextView",
+          "bounds": [100, 700, 980, 850],
+          "clickable": false,
+          "enabled": true
         },
         {
           "ref": "e2",
-          "text": "Order #QC-1042",
-          "type": "text"
-        },
-        {
-          "ref": "e3",
           "text": "Total $5.95",
-          "type": "text"
+          "desc": "Confirmed order total",
+          "res": "android.widget.TextView",
+          "bounds": [100, 1000, 980, 1150],
+          "clickable": false,
+          "enabled": true
         }
       ]
     }
