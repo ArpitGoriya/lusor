@@ -138,7 +138,7 @@ export function solveScenario(data) {
 
   const orderCodeElement = findElement(
     confirmation,
-    (el) => /order\s*#\w+/i.test(el.text),
+    (el) => /Order\s*#[A-Z0-9-]+/i.test(el.text),
     "confirmation order code"
   );
 
@@ -149,7 +149,7 @@ export function solveScenario(data) {
     item: reviewItem.text,
     fulfillment: pickup.text,
     reviewTotal,
-    orderCode: orderCodeElement.text.match(/Order\s*#\w+/i)[0],
+    orderCode: orderCodeElement.text.match(/Order\s*#[A-Z0-9-]+/i)[0],
     total,
     actions
   };
