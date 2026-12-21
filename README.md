@@ -32,6 +32,16 @@ https://github.com/user-attachments/assets/de5c5705-5ec2-48ab-b1e8-5ccf006c7cf6
 
 Star this repository to follow new releases.
 
+## Set up with your AI agent (1 prompt)
+
+Paste this prompt into Claude Code, Codex, Cursor, ChatGPT, Grok, Hermes, OpenCode, or Pi:
+
+```text
+Set up Lusor for my iPhone or Android. Read https://lusor.ai/agent-onboarding/SKILL.md, help me connect my phone locally or through Lusor MCP, then verify the connection by reading one screen in Settings. Ask before changing configuration or spending credits.
+```
+
+Full walkthrough: [onboarding.md](onboarding.md) · [lusor.ai/agent-onboarding/SKILL.md](https://lusor.ai/agent-onboarding/SKILL.md)
+
 ## Built on Pi
 
 Lusor runs on the [Pi](https://pi.dev) coding agent runtime (`@earendil-works/pi-coding-agent`). One shared `InteractEngine` narrow waist connects coding agents, `@lusor/sdk`, and `npx lusor-ai` to deterministic `page.*` scripts, generational `{ ref, seq }` snapshot refs, and real Android and iPhone drivers. Read the architecture post at [lusor.ai/blog/built-on-pi](https://lusor.ai/blog/built-on-pi).

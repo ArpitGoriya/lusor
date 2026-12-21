@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.4]
+
+- Local Windows runs no longer fail with `EPERM` from directory or file `fchmod` during artifact and session directory setup, while still refusing symlink and non-directory targets on Windows and enforcing `0o700`/`0o600` permissions on POSIX.
+- Local Android `open_app` and `start_app` now resolve the app launcher activity via `cmd package resolve-activity --brief` and launch with `am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n` before falling back to `monkey`, avoiding long `monkey` hangs on devices that stall on package-only launches.
+
 ## [0.2.3]
 
 - Local Android `adb` runs now read the device's real lock and screen-on state from `dumpsys window`, so unlocked local Android phones and emulators are no longer refused as locked during `lusor scrape`, `lusor crawl`, `lusor interact`, and `lusor run`.

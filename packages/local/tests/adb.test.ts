@@ -298,3 +298,174 @@ describe("AdbDriver.deviceDetails", () => {
     });
   });
 });
+
+describe("AdbDriver app launch", () => {
+  function makeLaunchStub(name: string, scriptBody: string): { driver: AdbDriver; readCalls: () => string[][] } {
+    const bin = join(dir, name);
+    const logPath = `${bin}.log`;
+    writeFileSync(
+      bin,
+      `#!/bin/sh\nfor a in "$@"; do printf '%s\\n' "$a" >> "${logPath}"; done\necho -- >> "${logPath}"\n${scriptBody}\n`,
+      { mode: 0o755 },
+    );
+    const readCalls = (): string[][] =>
+      existsSync(logPath)
+        ? readFileSync(logPath, "utf8").split("--\n").filter(Boolean).map((c) => c.trimEnd().split("\n"))
+        : [];
+    return { driver: new AdbDriver("emulator-5554", dir, bin), readCalls };
+  }
+
+  test("resolves launcher activity and launches via am start -W with MAIN/LAUNCHER flags for .DefaultIcon and inner classes", async () => {
+    const { driver: aliasDriver, readCalls: aliasCalls } = makeLaunchStub(
+      "adb-launch-alias",
+      `if [ "$4" = "cmd" ]; then\n  printf 'priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\\r\\ncom.example.app/.DefaultIcon\\r\\n'\nelse\n  printf 'Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.example.app/.DefaultIcon }\\nStatus: ok\\nComplete\\n'\nfi`,
+    );
+
+    const out = await aliasDriver.dispatch({ verb: "open_app", params: { package: "com.example.app" } });
+    expect(out).toMatchObject({ answered: true, reply: { ok: true, verb: "open_app" } });
+    expect(aliasCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+      ["-s", "emulator-5554", "shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", "'com.example.app/.DefaultIcon'"],
+    ]);
+
+    const { driver: innerDriver, readCalls: innerCalls } = makeLaunchStub(
+      "adb-launch-inner",
+      `if [ "$4" = "cmd" ]; then\n  printf 'priority=0 preferredOrder=0\\ncom.example.app/com.example.app.MainActivity$DefaultIcon\\n'\nelse\n  printf 'Status: ok\\nComplete\\n'\nfi`,
+    );
+
+    const innerOut = await innerDriver.dispatch({ verb: "start_app", params: { app: "com.example.app" } });
+    expect(innerOut).toMatchObject({ answered: true, reply: { ok: true, verb: "start_app" } });
+    expect(innerCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+      ["-s", "emulator-5554", "shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", "'com.example.app/com.example.app.MainActivity$DefaultIcon'"],
+    ]);
+
+    const { driver: explicitDriver, readCalls: explicitCalls } = makeLaunchStub(
+      "adb-launch-explicit",
+      `printf 'Status: ok\\nComplete\\n'`,
+    );
+    const explicitOut = await explicitDriver.dispatch({ verb: "open_app", params: { package: "com.example.app", activity: ".SettingsActivity" } });
+    expect(explicitOut).toMatchObject({ answered: true, reply: { ok: true, verb: "open_app" } });
+    expect(explicitCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "am", "start", "-W", "-n", "'com.example.app/.SettingsActivity'"],
+    ]);
+  });
+
+  test("falls back to monkey when resolve-activity fails, prints No activity found, or am start fails", async () => {
+    const { driver: noActDriver, readCalls: noActCalls } = makeLaunchStub(
+      "adb-launch-no-activity",
+      `if [ "$4" = "cmd" ]; then\n  printf 'No activity found\\n'\nfi`,
+    );
+    expect(await noActDriver.dispatch({ verb: "startapp", params: { package: "com.example.app" } })).toMatchObject({
+      answered: true,
+      reply: { ok: true, verb: "startapp" },
+    });
+    expect(noActCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+      ["-s", "emulator-5554", "shell", "monkey", "-p", "com.example.app", "-c", "android.intent.category.LAUNCHER", "1"],
+    ]);
+
+    const { driver: failResolveDriver, readCalls: failResolveCalls } = makeLaunchStub(
+      "adb-launch-resolve-fail",
+      `if [ "$4" = "cmd" ]; then\n  printf 'Unknown command\\n' >&2\n  exit 1\nfi`,
+    );
+    expect(await failResolveDriver.dispatch({ verb: "start_app", params: { package: "com.example.app" } })).toMatchObject({
+      answered: true,
+      reply: { ok: true },
+    });
+    expect(failResolveCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+      ["-s", "emulator-5554", "shell", "monkey", "-p", "com.example.app", "-c", "android.intent.category.LAUNCHER", "1"],
+    ]);
+
+    const { driver: failAmDriver, readCalls: failAmCalls } = makeLaunchStub(
+      "adb-launch-am-fail",
+      `if [ "$4" = "cmd" ]; then\n  printf 'com.example.app/.BrokenActivity\\n'\nelif [ "$4" = "am" ]; then\n  printf 'Error: Activity class does not exist.\\n'\nfi`,
+    );
+    expect(await failAmDriver.dispatch({ verb: "open_app", params: { package: "com.example.app" } })).toMatchObject({
+      answered: true,
+      reply: { ok: true },
+    });
+    expect(failAmCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+      ["-s", "emulator-5554", "shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", "'com.example.app/.BrokenActivity'"],
+      ["-s", "emulator-5554", "shell", "monkey", "-p", "com.example.app", "-c", "android.intent.category.LAUNCHER", "1"],
+    ]);
+  });
+
+  test("rejects spoofed packages and unsafe characters in resolve-activity output and falls back safely", async () => {
+    const unsafeOutputs = [
+      ["spoofed-pkg", "com.other.app/.MainActivity"],
+      ["quote-inject", "com.example.app/.Main';reboot"],
+      ["subshell-inject", "com.example.app/.Main$(id)"],
+      ["space-inject", "com.example.app/.Main --es k v"],
+    ] as const;
+
+    for (const [label, output] of unsafeOutputs) {
+      const { driver: stub, readCalls } = makeLaunchStub(
+        `adb-launch-${label}`,
+        `if [ "$4" = "cmd" ]; then\n  cat <<'EOF'\n${output}\nEOF\nfi`,
+      );
+      expect(await stub.dispatch({ verb: "open_app", params: { package: "com.example.app" } })).toMatchObject({
+        answered: true,
+        reply: { ok: true },
+      });
+      expect(readCalls()).toEqual([
+        ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+        ["-s", "emulator-5554", "shell", "monkey", "-p", "com.example.app", "-c", "android.intent.category.LAUNCHER", "1"],
+      ]);
+    }
+  });
+
+  async function waitForFile(path: string, timeoutMs = 5_000): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (!existsSync(path)) {
+      if (Date.now() >= deadline) throw new Error(`timed out waiting for ${path}`);
+      await Bun.sleep(10);
+    }
+  }
+
+  test("does not swallow caller abort during resolve-activity or am start", async () => {
+    const controller = new AbortController();
+    controller.abort(new Error("caller cancelled"));
+    const { driver: stub, readCalls } = makeLaunchStub("adb-launch-abort", "exit 0");
+    const out = await stub.dispatch({ verb: "open_app", params: { package: "com.example.app" } }, controller.signal);
+    expect(out).toMatchObject({ answered: false, status: 503 });
+    expect(readCalls()).toEqual([]);
+  });
+
+  test("aborts cleanly while resolve-activity is in flight without falling back to monkey", async () => {
+    const marker = join(dir, "resolve-in-flight.started");
+    const controller = new AbortController();
+    const { driver: stub, readCalls } = makeLaunchStub(
+      "adb-launch-abort-resolve-inflight",
+      `if [ "$4" = "cmd" ]; then\n  printf 'started\\n' > "${marker}"\n  exec sleep 30\nfi`,
+    );
+    const pending = stub.dispatch({ verb: "open_app", params: { package: "com.example.app" } }, controller.signal);
+    await waitForFile(marker);
+    controller.abort(new Error("cancelled during resolve-activity"));
+    const out = await pending;
+    expect(out).toMatchObject({ answered: false, status: 503 });
+    expect(readCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+    ]);
+  });
+
+  test("aborts cleanly while am start -W is in flight without falling back to monkey", async () => {
+    const marker = join(dir, "am-start-in-flight.started");
+    const controller = new AbortController();
+    const { driver: stub, readCalls } = makeLaunchStub(
+      "adb-launch-abort-am-inflight",
+      `if [ "$4" = "cmd" ]; then\n  printf 'com.example.app/.MainActivity\\n'\nelif [ "$4" = "am" ]; then\n  printf 'started\\n' > "${marker}"\n  exec sleep 30\nfi`,
+    );
+    const pending = stub.dispatch({ verb: "open_app", params: { package: "com.example.app" } }, controller.signal);
+    await waitForFile(marker);
+    controller.abort(new Error("cancelled during am start"));
+    const out = await pending;
+    expect(out).toMatchObject({ answered: false, status: 503 });
+    expect(readCalls()).toEqual([
+      ["-s", "emulator-5554", "shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "com.example.app"],
+      ["-s", "emulator-5554", "shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", "'com.example.app/.MainActivity'"],
+    ]);
+  });
+});

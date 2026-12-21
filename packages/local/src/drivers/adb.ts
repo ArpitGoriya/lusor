@@ -231,6 +231,18 @@ function centre(target: unknown): { x: number; y: number } | undefined {
   return { x: Math.round((l + r) / 2), y: Math.round((t + bt) / 2) };
 }
 
+function parseResolvedLauncherActivity(stdout: string, expectedPkg: string): string | undefined {
+  const lines = stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const last = lines.at(-1);
+  if (!last) return undefined;
+  const slash = last.indexOf("/");
+  if (slash <= 0 || slash !== last.lastIndexOf("/")) return undefined;
+  const resolvedPkg = last.slice(0, slash);
+  const resolvedActivity = last.slice(slash + 1);
+  if (resolvedPkg !== expectedPkg || !ACTIVITY.test(resolvedActivity)) return undefined;
+  return resolvedActivity;
+}
+
 export class AdbDriver implements DeviceDriver {
   private physicalSize: Promise<ScreenSize | undefined> | undefined;
 
@@ -319,6 +331,20 @@ export class AdbDriver implements DeviceDriver {
     return { ok: true, detail: { device_clock: { epoch_ms: epochMs, local: isoWithOffset(epochMs, offset), tz, utc_offset_minutes: offset } } };
   }
 
+  private async resolveLauncherActivity(pkg: string, signal?: AbortSignal): Promise<string | undefined> {
+    try {
+      const r = await this.adb(
+        ["shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", pkg],
+        signal,
+      );
+      if (r.code !== 0 || r.overflowed) return undefined;
+      return parseResolvedLauncherActivity(r.stdout.toString("utf8"), pkg);
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      return undefined;
+    }
+  }
+
   private async verb(verb: string, p: Params, request: VerbRequest, signal?: AbortSignal): Promise<Step | undefined> {
     switch (verb) {
       case "tap": {
@@ -373,6 +399,19 @@ export class AdbDriver implements DeviceDriver {
         if (activity) {
           if (!ACTIVITY.test(activity)) return { ok: false, error: `${verb}: '${activity}' is not an activity name` };
           return this.shellStep(["am", "start", "-W", "-n", `'${pkg}/${activity}'`], signal);
+        }
+        const resolved = await this.resolveLauncherActivity(pkg, signal);
+        if (resolved) {
+          try {
+            const launched = await this.shellStep(
+              ["am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", `'${pkg}/${resolved}'`],
+              signal,
+            );
+            if (launched.ok) return launched;
+          } catch (err) {
+            if (signal?.aborted) throw err;
+          }
+          if (signal?.aborted) throw signal.reason ?? new Error("aborted");
         }
         return this.shellStep(["monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1"], signal);
       }

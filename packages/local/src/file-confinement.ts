@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { mkdir, open, rename, rm } from "node:fs/promises";
+import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { DEVICE_FILE_MAX_BYTES, shQuote, validateDeviceFilePath } from "./shortcuts.js";
 
@@ -115,11 +115,50 @@ function errorCode(error: unknown): unknown {
   return error && typeof error === "object" && "code" in error ? error.code : undefined;
 }
 
+interface FileConfinementHost {
+  platform: NodeJS.Platform;
+  open: typeof open;
+  lstat: typeof lstat;
+  mkdir: typeof mkdir;
+}
+
+const defaultHost: FileConfinementHost = {
+  platform: process.platform,
+  open,
+  lstat,
+  mkdir,
+};
+
+let activeHost: FileConfinementHost = defaultHost;
+
+function isWindows(): boolean {
+  return activeHost.platform === "win32";
+}
+
+/** @internal Test seam for exercising platform-specific confinement paths. */
+export async function withFileConfinementHost<T>(
+  overrides: Partial<FileConfinementHost>,
+  run: () => Promise<T>,
+): Promise<T> {
+  const previous = activeHost;
+  activeHost = { ...previous, ...overrides };
+  try {
+    return await run();
+  } finally {
+    activeHost = previous;
+  }
+}
+
 async function ownedDirectory(path: string): Promise<void> {
-  await mkdir(path, { mode: 0o700 }).catch((error: unknown) => {
+  await activeHost.mkdir(path, { mode: 0o700 }).catch((error: unknown) => {
     if (errorCode(error) !== "EEXIST") throw error;
   });
-  const dir = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW).catch((error: unknown) => {
+  if (isWindows()) {
+    const st = await activeHost.lstat(path);
+    if (st.isSymbolicLink() || !st.isDirectory()) throw symlinkRefusal(path);
+    return;
+  }
+  const dir = await activeHost.open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW).catch((error: unknown) => {
     const code = errorCode(error);
     throw code === "ENOTDIR" || code === "ELOOP" ? symlinkRefusal(path) : error;
   });
@@ -139,7 +178,7 @@ export async function ownerDir(dir: string, root: string = dir): Promise<void> {
   const top = resolve(root);
   const resolved = assertWithinRoot(dir, top);
   const inside = relative(top, resolved);
-  await mkdir(dirname(top), { recursive: true, mode: 0o700 });
+  await activeHost.mkdir(dirname(top), { recursive: true, mode: 0o700 });
   let current = top;
   await ownedDirectory(current);
   for (const segment of inside.split(sep).filter(Boolean)) {
@@ -150,7 +189,21 @@ export async function ownerDir(dir: string, root: string = dir): Promise<void> {
 
 /** Writes `data` to `path` with mode 0600. A link at `path` is refused with `ELOOP`. */
 export async function writeOwnerFile(path: string, data: string | Uint8Array): Promise<void> {
-  const file = await open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o600);
+  if (isWindows()) {
+    const existing = await activeHost.lstat(path).catch((error: unknown) => {
+      if (errorCode(error) === "ENOENT") return undefined;
+      throw error;
+    });
+    if (existing?.isSymbolicLink()) throw symlinkRefusal(path);
+    const file = await activeHost.open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC, 0o600);
+    try {
+      await file.writeFile(data);
+    } finally {
+      await file.close();
+    }
+    return;
+  }
+  const file = await activeHost.open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o600);
   try {
     await file.chmod(0o600);
     await file.writeFile(data);
@@ -161,7 +214,15 @@ export async function writeOwnerFile(path: string, data: string | Uint8Array): P
 
 /** Sets mode 0600 on a file another program wrote. A link at `path` is refused with `ELOOP`. */
 export async function restrictToOwner(path: string): Promise<void> {
-  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  if (isWindows()) {
+    const st = await activeHost.lstat(path);
+    if (st.isSymbolicLink()) throw symlinkRefusal(path);
+    if (!st.isFile()) {
+      throw Object.assign(new Error(`${path} is not a regular file`), { code: st.isDirectory() ? "EISDIR" : "EINVAL" });
+    }
+    return;
+  }
+  const file = await activeHost.open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     await file.chmod(0o600);
   } finally {
@@ -418,8 +479,11 @@ async function pullStream(
       assertFileWithinRoot(dest.path, dest.root);
       await ownerDir(dirname(dest.path), dest.root);
       partPath = partPathOf(dest.path);
-      handle = await open(partPath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
-      await handle.chmod(0o600);
+      const flags = isWindows()
+        ? constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL
+        : constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW;
+      handle = await activeHost.open(partPath, flags, 0o600);
+      if (!isWindows()) await handle.chmod(0o600);
     }
 
     try {
@@ -560,8 +624,11 @@ async function pullCommand(
   let onAbort: (() => void) | undefined;
 
   try {
-    handle = await open(partPath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
-    await handle.chmod(0o600);
+    const flags = isWindows()
+      ? constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL
+      : constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW;
+    handle = await activeHost.open(partPath, flags, 0o600);
+    if (!isWindows()) await handle.chmod(0o600);
     if (signal?.aborted) throw signal.reason ?? new Error("aborted");
 
     const child = spawn(source.command, source.args, { stdio: ["ignore", "pipe", "pipe"], signal });

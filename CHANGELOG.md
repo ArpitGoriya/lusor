@@ -4,6 +4,11 @@ Full release notes are on [GitHub Releases](https://github.com/lusor-ai/lusor/re
 The SDK keeps its own changelog in [`packages/sdk/CHANGELOG.md`](packages/sdk/CHANGELOG.md),
 with the same versions as [`@lusor/sdk`](https://www.npmjs.com/package/@lusor/sdk) on npm.
 
+## 0.7.4 (2026-12-21)
+
+- **1-prompt agent onboarding (`README.md`, `onboarding.md`).** Added a copyable 1-prompt setup box to the top of `README.md` and a standalone `onboarding.md` guide covering local Android and iPhone setup (`npx lusor-ai`) and Remote MCP (`https://mcp.lusor.ai/mcp`) for Claude Code, Codex, Cursor, ChatGPT, Hermes, OpenCode, and Pi.
+- **Local CLI Windows and Android launch fixes (`packages/local`, `packages/cli`, `lusor-ai@0.2.4`).** Avoided unsupported directory and file `fchmod` calls on Windows while keeping symlink refusal and POSIX permission enforcement intact, and updated Android package-only `open_app` to resolve the launcher activity via `cmd package resolve-activity --brief` and launch with `am start -W` (`MAIN`/`LAUNCHER`) before falling back to `monkey`.
+
 ## 0.7.3 (2026-12-21)
 
 - **Pi extension phone discovery (`packages/pi`, `@lusor/pi-phone-use@0.3.4`).** `lusor_devices` validates local CLI JSON output, keeps local phones visible with `cloudError` when Lusor Cloud fails to load, reports distinct recovery guidance for missing `lusor`, missing `adb`, unauthorized, or offline local Android phones, and preserves `device_route_unavailable` when `adb` cannot run.
