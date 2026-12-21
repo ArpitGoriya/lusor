@@ -1,0 +1,159 @@
+{
+  "app": {
+    "name": "QuickCart",
+    "package": "com.example.quickcart",
+    "description": "A fictional coffee ordering app"
+  },
+  "device": {
+    "platform": "android",
+    "width": 1080,
+    "height": 2400
+  },
+  "flow": [
+    "Dismiss the promotional modal",
+    "Apply the Dairy-free filter",
+    "Select Iced Oat Latte",
+    "Recover from stale element references",
+    "Choose pickup",
+    "Place the order and read the confirmation"
+  ],
+  "traps": [
+    "overlay_modal",
+    "stale_ref"
+  ],
+  "screens": [
+    {
+      "id": "menu_modal",
+      "description": "Menu screen with a promotional modal blocking the menu",
+      "elements": [
+        {
+          "ref": "e1",
+          "text": "QuickCart Coffee",
+          "type": "text"
+        },
+        {
+          "ref": "e2",
+          "text": "No thanks",
+          "type": "button",
+          "clickable": true
+        },
+        {
+          "ref": "e3",
+          "text": "Dairy-free",
+          "type": "checkbox",
+          "clickable": true
+        },
+        {
+          "ref": "e4",
+          "text": "Iced Oat Latte",
+          "type": "button",
+          "clickable": true
+        }
+      ]
+    },
+    {
+      "id": "menu_unfiltered",
+      "description": "Menu after dismissing the modal",
+      "elements": [
+        {
+          "ref": "e1",
+          "text": "Dairy-free",
+          "type": "checkbox",
+          "clickable": true
+        },
+        {
+          "ref": "e2",
+          "text": "Iced Oat Latte",
+          "type": "button",
+          "clickable": true
+        },
+        {
+          "ref": "e3",
+          "text": "$5.95",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "menu_filtered",
+      "description": "Menu after applying the Dairy-free filter; element references have shifted",
+      "elements": [
+        {
+          "ref": "e1",
+          "text": "Dairy-free",
+          "type": "checkbox",
+          "checked": true
+        },
+        {
+          "ref": "e2",
+          "text": "1 result",
+          "type": "text"
+        },
+        {
+          "ref": "e3",
+          "text": "Iced Oat Latte",
+          "type": "button",
+          "clickable": true
+        },
+        {
+          "ref": "e4",
+          "text": "$5.95",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "pickup_order_review",
+      "description": "Order review screen before placing the pickup order",
+      "elements": [
+        {
+          "ref": "e1",
+          "text": "Review your order",
+          "type": "text"
+        },
+        {
+          "ref": "e2",
+          "text": "Iced Oat Latte",
+          "type": "text"
+        },
+        {
+          "ref": "e3",
+          "text": "Pickup",
+          "type": "text"
+        },
+        {
+          "ref": "e4",
+          "text": "Total $5.95",
+          "type": "text"
+        },
+        {
+          "ref": "e5",
+          "text": "Place pickup order",
+          "type": "button",
+          "clickable": true
+        }
+      ]
+    },
+    {
+      "id": "pickup_confirmed",
+      "description": "Order confirmation screen",
+      "elements": [
+        {
+          "ref": "e1",
+          "text": "Order placed",
+          "type": "text"
+        },
+        {
+          "ref": "e2",
+          "text": "Order #QC-1042",
+          "type": "text"
+        },
+        {
+          "ref": "e3",
+          "text": "Total $5.95",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}
