@@ -1,71 +1,61 @@
-# Notion Mobile App Skill Notes
+# Notion Android Skill Notes
 
-## Overview
+## Scope
 
-This skill documents how a mobile agent can navigate Notion and help users organize their workspace. It focuses on page navigation, search, content editing, task management, and database interactions.
+This submission focuses on one workflow: searching for an existing Notion page and reading its contents.
 
-## Supported workflows
+## Test environment
 
-### Workspace navigation
-- Open the workspace navigation menu.
-- Locate pages and nested sections.
-- Identify the currently selected workspace.
+- Platform: Android emulator
+- Emulator device profile: Medium Phone API
+- App: Notion
+- Package: `notion.id`
+- Version name: `0.6.4499`
+- Version code: `10499`
+- Inspection method: Android UI Automator using `adb shell uiautomator dump`
 
-### Page management
-- Search for existing pages.
-- Create pages with clear titles.
-- Add headings, paragraphs, bullet lists, and checklists.
-- Edit existing page content.
-- Confirm that changes are saved.
+## Observed interface
 
-### Task management
-- Inspect existing task databases.
-- Identify available task properties.
-- Create and update tasks when requested.
-- Verify changes to task status, priority, and due dates.
+The workspace screen displayed a Search icon, a New page control, and a list of recent and private pages.
 
-### Database management
-- Open existing databases.
-- Inspect available properties and views.
-- Add and update entries.
-- Confirm that database changes appear correctly.
+After searching, the interface displayed a Search heading, an Ask AI option, a Results section, matching pages, and a search field.
 
-## Interface considerations
+Opening a result displayed its page title, workspace location, and page contents.
 
-- Notion workspaces can contain many nested pages.
-- The mobile navigation layout may differ between Android and iOS.
-- Database properties vary depending on how each workspace is configured.
-- Some controls may appear in page menus or contextual menus.
-- The agent should follow visible interface labels rather than relying on fixed screen coordinates.
+The inspected page contained a database with a `To Do` view. Other visible controls included:
 
-## Potential difficulties
+- `Back`
+- `Share`
+- `Actions`
+- `Search`
+- `Filter and Sort`
+- `Settings`
+- `More add options`
+- `New page`
 
-- Multiple pages may have similar titles.
-- The requested page may be located inside a nested section.
-- Database views may display different properties.
-- Workspace permissions may prevent certain changes.
-- Mobile interface controls may vary across app versions.
+## Accessibility and hierarchy observations
 
-## Agent strategy
+The UI hierarchy exposed the package name `notion.id`.
 
-1. Identify the active workspace.
-2. Locate the requested page or database.
-3. Confirm the destination before making changes.
-4. Perform only the requested action.
-5. Review the result.
-6. Confirm that the change was saved.
-7. Report any limitations.
+The workspace toolbar included these resource IDs:
 
-## Safety considerations
+- `floating-toolbar.search-button`
+- `floating-toolbar.agent-button`
+- `floating-toolbar.create-button`
 
-- Do not delete or archive content without explicit confirmation.
-- Do not share pages or invite members without permission.
-- Do not modify unrelated workspace content.
-- Do not expose private workspace information.
-- Ask for clarification when the requested action is ambiguous.
+The toolbar controls inspected had empty content descriptions, although some visible text labels were available separately.
+
+Much of the application interface was exposed through an Android WebView. The hierarchy therefore did not provide traditional native Android nodes for every visible control.
+
+## Observed challenges
+
+- Search results can include both pages and database entries.
+- Similar result names make it important to verify the page title and workspace location.
+- Some controls are exposed through accessibility descriptions rather than visible text.
+- WebView content is not always represented as individual native Android elements in the UI hierarchy.
 
 ## Verification status
 
-This submission currently contains written skill documentation. It has not been tested through a real-device execution.
+The Notion Android application was opened and inspected using an Android emulator. Screenshots and UI Automator output were used to document the visible interface.
 
-Android and iOS behavior should be verified separately before claiming support for both platforms.
+This submission documents an inspected workflow. It does not claim that the complete workflow has been independently tested through Lusor agent execution.
