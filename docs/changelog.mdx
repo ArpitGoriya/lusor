@@ -4,6 +4,57 @@ description: "New features and changes in the Lusor app, the API, Lusor Phones a
 rss: true
 ---
 
+<Update label="December 21, 2026" description="December 19 to 21" tags={["Cloud Phones", "MCP", "Dashboard", "Agents", "API", "Pi"]} rss={{ title: "December 21, 2026", description: "Pay-as-you-go US Cloud Android at 20 credits per powered-on minute, keyless Android OAuth on remote MCP, single-phone Cloud iPhone Cancel and IPA-size Internet GB billing, eligible GitHub bonus at zero credits, BrowseApps directory with Markdown and copyable install commands, Devices search and filter, automated Free account deletion after request, and @lusor/pi-phone-use 0.3.4.", date: "2026-12-21" }}>
+## Cloud Phones
+
+**Run a pay-as-you-go US Cloud Android phone for 20 credits per powered-on minute with no monthly phone subscription.** See [Credits and minutes](/billing/credits-and-minutes) and [Personal vs Cloud](/phones/personal-vs-cloud).
+
+- Paid plans unlock pay-as-you-go automatically. On Free, a one-time top-up of at least $5 (2,500 credits) unlocks pay-as-you-go, and purchased credits work for all Lusor resources.
+- Create, pause, resume, or delete pay-as-you-go phones in the dashboard or through the API (see [Credits and minutes](/billing/credits-and-minutes)). Starting or resuming requires at least 20 credits, and running phones pause automatically if credits drop below 20.
+- Pausing stops per-minute charges for free for up to 7 days. Lusor warns the workspace owner after 5 paused days and automatically deletes phones after 7 paused days.
+- MCP phone tools surface pay-as-you-go status (`pad_kind`, `timed_power_state`, pause and auto-delete timestamps) and unlock errors.
+- Fix: the launch confirmation shows the name of the phone you started, even while another launch is pending.
+
+**Cloud iPhone adds single-phone Cancel, IPA-size Lusor Internet GB metering, direct picker access, and reconnect recovery.**
+
+- Cancel a paid Cloud iPhone from **Phone settings** or via `POST /v1/workspaces/{workspaceId}/devices/{deviceId}/remove/preview` and `POST /v1/workspaces/{workspaceId}/devices/{deviceId}/remove`, including a sole 1-of-1 Cloud iPhone (`totalAtRenewal: 0` in preview). Billing-exempt seats cannot be self-cancelled. Confirming removes the phone immediately and returns unused time as account credit for future invoices.
+- Every completed Cloud iPhone catalog app install meters its on-disk IPA size in bytes against the billing account's monthly Lusor Internet GB pool first, then bills overage credits when Overages are on. Cached installs count toward the pool, and failed installs never charge.
+- Choose Cloud iPhone directly in **Add device** or during setup.
+- Fix: Cloud iPhones respond to taps again after the screen stream reconnects.
+
+## MCP and OAuth
+
+**Keyless Android OAuth lets you connect your own Android phone over remote MCP without creating a Lusor account first.**
+
+- Choose **Continue without an account** on the OAuth consent screen to connect an Android phone in a limited Android-only scope covering seven own-phone tools (`lusor_connect_phone`, `lusor_list_phones`, `lusor_get_phone`, `lusor_check_connection`, `lusor_screenshot`, `lusor_screen_state`, and `lusor_phone_action`) with up to 50 changing actions per day per phone.
+- Calling account-only tools (`lusor_agent`, `lusor_scrape`, `lusor_crawl`, `lusor_map`, `lusor_search`, or `lusor_interact`), pairing an iPhone, or reaching the daily action limit prompts you to sign in and claim your paired phone into a workspace without losing its device ID.
+
+## Dashboard, accounts, and billing
+
+**Search Devices by name and filter by iPhone or Android in both grid and list views.**
+
+- At zero credits, eligible first workspaces with an unclaimed GitHub bonus see a read-only offer in the dashboard and in MCP credit-exhaustion notices ("Star Lusor on GitHub for up to 250 credits. Claim 125 now and verify on your phone for the remaining 125."), and `GET /v1/billing/plan` returns read-only `githubStarBonus` eligibility metadata.
+- After an account deletion request is submitted in the mobile app, eligible sole-owner Free accounts with no billing relationship, no Cloud Phones, no shared organization memberships, and no new activity during a 24-hour grace period are deleted automatically.
+- Fix: Billing no longer shows an upcoming renewal for subscriptions scheduled to end this billing period.
+
+## BrowseApps directory
+
+**Browse verified mobile app skills at [browseapps.sh](https://browseapps.sh/).** See [Kits & App Skills](/core/kits-and-app-skills).
+
+- Search 30 verified app skills with copyable install commands above homepage search and on every app page.
+- Request Markdown directly from `/index.md`, `/apps/<app>.md` (such as `/apps/airbnb.md`), or with `Accept: text/markdown`, and read plain-text agent indexes at `/llms.txt` and `/llms-full.txt`.
+
+## Agents and Pi extension
+
+**`@lusor/pi-phone-use@0.3.4` improves local phone discovery and error reporting in `lusor_devices`.** See [Pi](/connect/pi).
+
+- Keeps local phones visible with `cloudError` when the cloud phone list fails to load, validates local CLI JSON output, and reports distinct recovery guidance for missing `lusor`, missing `adb`, unauthorized, or offline local Android phones.
+- Fix: choosing **New agent** starts a separate chat on the selected phone instead of adding your message to an existing chat.
+- Fix: new agents use the **Double-check work** setting shown in the composer.
+- Fix: if a phone task runs out of credits midway, the agent reports a mid-run stop instead of claiming the task never started.
+- Fix: agents can request an explicit screenshot during hybrid runs even if the live video feed briefly goes idle.
+</Update>
+
 <Update label="December 19, 2026" description="December 18 to 19" tags={["CLI", "Open Source", "Agents", "Dashboard", "MCP", "Docs"]} rss={{ title: "December 19, 2026", description: "lusor-ai@0.2.3 adds doctor diagnostics, init MCP client setup, Android lock-state detection, and loop-aware local video watching. MIT agent plugins, Gemini CLI and Skillshare manifests ship in lusor-ai/lusor. Direct recent action works on iPhone, the dashboard adds the guided Fix Connection UI and Android browser pairing deep links, and 14 new docs guides are live.", date: "2026-12-19" }}>
 ## CLI and local runner
 
@@ -12,7 +63,7 @@ rss: true
 - Run `npx lusor-ai doctor` to inspect the Node runtime, attached ADB devices, iPhone WebDriverAgent and `iproxy`, `ffmpeg`, local model keys, Lusor Cloud auth, and MCP client configs in one pass.
 - Run `npx lusor-ai init` to configure Claude Code, Cursor, Codex, and Pi idempotently without writing raw secrets to disk.
 - `AdbDriver` reads Android lock state over `adb`, so unlocked local Android phones and emulators no longer fail app launches with a false locked-phone error while locked phones stay refused.
-- Local `--formats video` scrapes and crawls detect playbar resets and repeated audio and stop after one loop instead of waiting out the full timer.
+- Local `--formats video` scrapes and crawls stop early when a loop is detected (playbar resets or repeated audio), and otherwise honor `--max-seconds`.
 
 ## Open source and extensions
 
@@ -30,7 +81,7 @@ rss: true
 
 **The dashboard updates phone troubleshooting, Android browser pairing, and App Directory installs.**
 
-- Replaced the legacy connection check with the guided Fix Connection UI, including Xiaomi/HyperOS setup steps on Android and troubleshooting threads that persist across reloads.
+- Replaced the legacy connection check with the guided Fix Connection UI, including device-specific Android setup steps and troubleshooting threads that persist across reloads.
 - Added a direct Android browser pairing deep-link button during onboarding.
 - Added clearer App Directory install progress and a visible retry action on failed installs.
 

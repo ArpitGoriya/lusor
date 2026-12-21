@@ -4,12 +4,18 @@ Full release notes are on [GitHub Releases](https://github.com/lusor-ai/lusor/re
 The SDK keeps its own changelog in [`packages/sdk/CHANGELOG.md`](packages/sdk/CHANGELOG.md),
 with the same versions as [`@lusor/sdk`](https://www.npmjs.com/package/@lusor/sdk) on npm.
 
+## 0.7.3 (2026-12-21)
+
+- **Pi extension phone discovery (`packages/pi`, `@lusor/pi-phone-use@0.3.4`).** `lusor_devices` validates local CLI JSON output, keeps local phones visible with `cloudError` when Lusor Cloud fails to load, reports distinct recovery guidance for missing `lusor`, missing `adb`, unauthorized, or offline local Android phones, and preserves `device_route_unavailable` when `adb` cannot run.
+- **Offline engineering challenges (`challenges/`, MIT).** Added both offline challenge tracks that run locally with Node.js 18+ or Python 3.9+ and no phone, emulator, or account: Track 1 (`mobile-agent-debug`, four UI-tree debugging tasks) and Track 2 (`custom-app-eval`, build and validate a custom offline mobile-agent eval scenario) with fork-and-PR submission rules under `challenges/submissions/`.
+- **Documentation and OpenAPI updates (`docs/`, `skills/README.md`).** Documented pay-as-you-go Cloud Android pricing and API controls (`docs/api-reference/openapi.yaml`, `docs/billing/credits-and-minutes.mdx`, `docs/phones/personal-vs-cloud.mdx`), added BrowseApps directory links (`browseapps.sh`), shortened `docs/llms.txt`, aligned local video-scraping loop-detection wording (`docs/core/video-scraping.mdx`), and updated `docs/changelog.mdx`.
+
 ## 0.7.2 (2026-12-20)
 
 - **iPhone `recent` action (`packages/local`, `apps/agent-service`).** `InteractEngine` now supports the `recent` (App Switcher) action on iPhone as well as Android.
 - **Gemini CLI and Skillshare manifests (`gemini-extension.json`, `skillshare-hub.json`).** Added `gemini-extension.json` for Gemini CLI Extensions and `skillshare-hub.json` for Skillshare skill installs.
 - **Documentation and client guides (`docs/`, `README.md`, `context7.json`).** Added the Playwright on real phones hub (`docs/playwright.mdx`) and root `context7.json`, upgraded AI client guides (Claude, Cursor, Codex, ChatGPT, Hermes, and Grok Build Cloud Agents MCP), and updated overview and comparison pages.
-- **SDK docstrings and public CI (`packages/sdk`, `packages/sdk-python`, `.github/workflows/ci.yml`).** Updated OpenAPI-generated SDK docstrings for iPhone `recent` and single-phone removal preview docs, and upgraded public CI actions to `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0.
+- **SDK docstrings and public CI (`packages/sdk`, `packages/sdk-python`, `.github/workflows/ci.yml`).** Updated OpenAPI-generated SDK docstrings for iPhone `recent` and single-phone Cloud iPhone removal preview, and upgraded public CI actions to `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0.
 
 ## 0.7.1 (2026-12-18)
 
@@ -24,7 +30,7 @@ with the same versions as [`@lusor/sdk`](https://www.npmjs.com/package/@lusor/sd
 
 ## 0.6.0 (2026-12-18)
 
-- **Loop-aware local video watching (`--formats video`).** `apps/agent-service` and `packages/local` detect playbar resets and repeated audio during local short-video scrapes and crawls, and stop after one loop instead of waiting out the full timer.
+- **Loop-aware local video watching (`--formats video`).** `apps/agent-service` and `packages/local` stop early when a loop is detected (playbar resets or repeated audio) during local short-video scrapes and crawls, and otherwise honor `--max-seconds`.
 - **Official agent plugins (`plugins/lusor/`, MIT).** Added the MIT-licensed Lusor plugin (v1.3.0) with Claude Code (`.claude-plugin/`), Cursor (`.cursor-plugin/`), Factory (`.factory-plugin/`), and Hermes Marketplace manifests, updated skills and commands, and the Hermes Marketplace banner.
 - **README demos and comparison (`README.md`).** Replaced the top hero video with Demo Video v4, added real-phone TikTok and Airbnb demo clips with sanitized `sample-steps.json` traces under `kits/`, and added the framework comparison table.
 - **Android screenshot fallback and session budget fixes (`apps/agent-service`).** `InteractEngine.takeScreenshot` falls back to `take_screenshot` on Android stream misses, and sessions enforce pre-send request caps alongside credit-cap compaction fixes.
