@@ -156,6 +156,13 @@
               "benchmarks/run-androidworld",
               "benchmarks/androidworld-results"
             ]
+          },
+          {
+            "group": "Community",
+            "icon": "users",
+            "pages": [
+              "ambassadors-and-affiliates"
+            ]
           }
         ]
       },

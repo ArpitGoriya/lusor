@@ -55,6 +55,7 @@
 - [Rate limits](https://docs.lusor.ai/billing/rate-limits.md): How Lusor limits request rates, and how to handle a 429.
 - [Run AndroidWorld with Lusor](https://docs.lusor.ai/benchmarks/run-androidworld.md): Set up AndroidWorld's emulator, connect it to Lusor, run each task as one agent turn and grade it with both graders, the way Lusor's 9 November 2026 run did.
 - [AndroidWorld results](https://docs.lusor.ai/benchmarks/androidworld-results.md): Lusor's 9 November 2026 production AndroidWorld run: 116/116 on Mobilerun's grader, 114/116 on Google's original grader, 48.2 s median, $2.95 total model cost.
+- [Ambassadors and Affiliates](https://docs.lusor.ai/ambassadors-and-affiliates.md): Apply for monthly Lusor credits as an ambassador or earn a recurring commission as an affiliate. You can do both.
 - [TypeScript SDK](https://docs.lusor.ai/sdks/typescript.md): Install @lusor/sdk, authenticate, call Lusor Core, manage a phone with lusor.device(id), follow a run with lusor.session(id), and handle errors and timeouts.
 - [Python SDK](https://docs.lusor.ai/sdks/python.md): Install the lusor Python package, authenticate, call Lusor Core, manage a phone with lusor.device(id), follow a run with lusor.session(id), and handle errors and timeouts.
 - [API reference](https://docs.lusor.ai/api-reference/introduction.md)
