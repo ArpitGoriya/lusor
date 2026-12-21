@@ -1,7 +1,8 @@
+
 {
   "app": "com.example.quickcart",
   "appName": "QuickCart",
-  "flow": "Dismiss a pickup promo sheet, apply the Dairy-free filter, handle the shifted ref when selecting Oat Latte, and confirm the pickup order.",
+  "flow": "Dismiss the pickup promo, apply the Dairy-free filter, select Iced Oat Latte using fresh UI references, review the pickup order, and confirm it.",
   "traps": [
     "overlay_modal",
     "stale_ref"
@@ -161,6 +162,58 @@
     },
     {
       "seq": 4,
+      "name": "pickup_order_review",
+      "modalOpen": false,
+      "elements": [
+        {
+          "ref": "e0",
+          "text": "Review your order",
+          "desc": "Order review heading",
+          "res": "com.example.quickcart:id/review_title",
+          "bounds": [48, 160, 900, 240],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e1",
+          "text": "Iced Oat Latte",
+          "desc": "Selected menu item",
+          "res": "com.example.quickcart:id/review_item",
+          "bounds": [48, 340, 720, 420],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e2",
+          "text": "Pickup",
+          "desc": "Order fulfillment method",
+          "res": "com.example.quickcart:id/fulfillment_method",
+          "bounds": [48, 480, 500, 560],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e3",
+          "text": "Total: $5.95",
+          "desc": "Final order total",
+          "res": "com.example.quickcart:id/order_total",
+          "bounds": [48, 620, 720, 700],
+          "clickable": false,
+          "enabled": true
+        },
+        {
+          "ref": "e4",
+          "text": "Place pickup order",
+          "desc": "Confirm and place pickup order",
+          "res": "com.example.quickcart:id/place_order",
+          "bounds": [48, 820, 1032, 940],
+          "clickable": true,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "seq": 5,
       "name": "pickup_confirmed",
       "modalOpen": false,
       "elements": [
