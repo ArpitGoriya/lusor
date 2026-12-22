@@ -1,0 +1,158 @@
+---
+title: "CrewAI"
+description: "Connect CrewAI agents to Lusor over Streamable HTTP with MCPServerHTTP, or wrap Lusor /v1 endpoints in a custom BaseTool."
+---
+
+Connect CrewAI agents to Lusor in two self-contained ways using published PyPI packages: attach Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through CrewAI's built-in `MCPServerHTTP` transport, or subclass `crewai.tools.BaseTool` over `httpx` to call `https://api.lusor.ai/v1` directly.
+
+No `crewai-tools-lusor` package or PyPI `lusor` package is published yet. Both setups below run with standard published PyPI packages (`crewai`, `httpx`, and `pydantic`). If you want the source-installed Python client instead, see [Python SDK](/sdks/python).
+
+## Prerequisites
+
+- Python 3.10 to 3.13 (`>=3.10, <3.14`) and `crewai>=1.0.0` (for native `crewai.mcp.MCPServerHTTP`).
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones** (a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud)).
+- A model provider key configured in your runtime environment when you explicitly enable model-driven `Crew.kickoff()` turns.
+
+Install the published packages:
+
+```bash
+pip install "crewai>=1.0.0" httpx pydantic
+```
+
+Load `LUSOR_API_KEY` from your secret manager or an untracked `.env` file before running Python scripts.
+
+## Option 1: Built-in `MCPServerHTTP` (Streamable HTTP)
+
+CrewAI's `Agent(mcps=[...])` connects directly to remote Streamable HTTP MCP servers with `MCPServerHTTP`. Start with a minimal read-only allowlist (`create_static_tool_filter(allowed_tool_names=["lusor_list_phones", "lusor_check_connection"])`) so your agent cannot invoke mutating or paid phone tools. In the snippet below, `Crew.kickoff()` runs only when you explicitly set `RUN_CREW=1` in your environment.
+
+```python crew_mcp.py
+import os
+
+from crewai import Agent, Crew, Task
+from crewai.mcp import MCPServerHTTP
+from crewai.mcp.filters import create_static_tool_filter
+
+api_key = os.environ["LUSOR_API_KEY"].strip()
+if not api_key:
+    raise ValueError("Set LUSOR_API_KEY in your environment.")
+
+lusor_mcp = MCPServerHTTP(
+    url="https://mcp.lusor.ai/mcp",
+    headers={"Authorization": f"Bearer {api_key}"},
+    streamable=True,
+    tool_filter=create_static_tool_filter(
+        allowed_tool_names=["lusor_list_phones", "lusor_check_connection"]
+    ),
+    cache_tools_list=True,
+)
+
+mobile_agent = Agent(
+    role="Mobile App Researcher",
+    goal="Inspect connected phones and read verified mobile app data",
+    backstory="You use Lusor tools to inspect real iPhone and Android phones.",
+    mcps=[lusor_mcp],
+)
+
+task = Task(
+    description="Call lusor_list_phones without opening any app and summarize each phone id and status.",
+    expected_output="A short list of connected phones with id, platform, and status.",
+    agent=mobile_agent,
+)
+
+# Opt in explicitly before running a model-driven crew turn
+if os.environ.get("RUN_CREW") == "1":
+    result = Crew(agents=[mobile_agent], tasks=[task]).kickoff()
+    print(result)
+```
+
+When your crew is ready to read screens or run mobile tasks, expand `allowed_tool_names` only to the exact named tools that role requires (such as `lusor_scrape`, `lusor_interact`, `lusor_agent`, and `lusor_agent_status`) rather than leaving the tool list unfiltered.
+
+Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`. It returns `id` and `status` (`started`, `queued`, `running`, or `executing` while in progress). When finished, `status` is `completed` with `result`, optional `data` (only when `schema` was set and returned), and optional `recording.urls` (only when a recording is available; neither field is always returned). Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
+
+In CrewAI AMP, you can also register `https://mcp.lusor.ai/mcp` with `Authorization: Bearer <your-lusor-api-key>` under **Tools & Integrations**, then **Connections**, then **Add Custom MCP Server**. For per-request user tokens in Python, pass an `httpx.Auth` instance via `MCPServerHTTP(url=..., auth=...)`.
+
+## Option 2: Self-contained `BaseTool` over `httpx`
+
+Subclass `crewai.tools.BaseTool` when you want explicit Pydantic input schemas, `maxCredits` spend caps on REST `POST /v1/agent`, or bounded polling over `https://api.lusor.ai/v1` without exposing MCP tools. In the schema below, `app://settings/general/about` reads Settings on an English-language iPhone; on Android or other languages, substitute an address that matches the phone.
+
+```python lusor_scrape_tool.py
+import json
+import os
+import time
+
+import httpx
+from crewai.tools import BaseTool
+from pydantic import BaseModel, Field
+
+
+class LusorScrapeInput(BaseModel):
+    url: str = Field(
+        ...,
+        description=(
+            "App address (for example app://settings/general/about on an English-language iPhone; "
+            "on Android or other languages, substitute an address that matches the phone)"
+        ),
+    )
+    device: str | None = Field(default=None, description="Phone id when the workspace has multiple phones")
+
+
+class LusorScrapeTool(BaseTool):
+    name: str = "lusor_scrape"
+    description: str = "Read one mobile app screen as Markdown via Lusor /v1/scrape."
+    args_schema: type[BaseModel] = LusorScrapeInput
+
+    def _run(self, url: str, device: str | None = None) -> str:
+        api_key = os.environ["LUSOR_API_KEY"].strip()
+        if not api_key:
+            raise ValueError("Set LUSOR_API_KEY in your environment.")
+        payload: dict[str, object] = {"url": url, "formats": ["markdown"]}
+        if device:
+            payload["device"] = device
+        headers = {"X-Api-Key": api_key}
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/scrape", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(60):
+                status = client.get(f"/v1/scrape/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Scrape {task_id} still processing")
+```
+
+Keep `follow_redirects=False` so `X-Api-Key` is never forwarded across origins, and poll only the matching `GET` route after HTTP `202`. Keep single-page `/v1/scrape` distinct from multi-page `/v1/crawl` (which walks rows and pages with `GET /v1/crawl/{id}` and `GET /v1/crawl/{id}/errors`). The same start-and-poll pattern applies to REST `POST /v1/agent` (which accepts `maxCredits` and returns optional `data` and `recordingUrl`), `POST /v1/search` (video search on eligible workspaces), `POST /v1/crawl`, and `POST /v1/interact` (using 0-based snapshot refs `{"ref": "e0", "seq": 1}`, 0-based selectors, or `{ "x": 540, "y": 240 }` coordinates).
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `401` on MCP or REST requests | Missing, revoked, or malformed `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). Send `Authorization: Bearer` for MCP and `X-Api-Key` for `/v1`. |
+| Crew agent calls an unintended phone action | No tool filter configured on `MCPServerHTTP` | Pass `tool_filter=create_static_tool_filter(allowed_tool_names=[...])` scoped to the tools that role needs. |
+| `400 device_required` | Multiple phones exist in the workspace and `device` was omitted | Call `GET /v1/devices` or `lusor_list_phones` and pass the target phone id. |
+| `lusor_agent` rejects `maxCredits` over MCP | Remote MCP uses `max_duration_seconds`, not `maxCredits` | Pass `max_duration_seconds` over MCP, or use `POST /v1/agent` in a `BaseTool` for `maxCredits`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and read-only checks.
+  </Card>
+  <Card title="Python SDK" icon="code" href="/sdks/python">
+    Install the typed Python client from source when needed.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Drive multi-turn phone sessions with 0-based snapshot refs and selectors.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set REST maxCredits spend caps and review phone safety boundaries.
+  </Card>
+</CardGroup>

@@ -1,0 +1,162 @@
+---
+title: "Mastra"
+description: "Connect Mastra agents to Lusor over Streamable HTTP MCP with @mastra/mcp MCPClient, or wrap @lusor/sdk calls with @mastra/core createTool."
+---
+
+Connect TypeScript Mastra agents to Lusor in two ways: load Lusor's 26 API-key MCP tools from `https://mcp.lusor.ai/mcp` with `@mastra/mcp` `MCPClient`, or define typed `@mastra/core` tools with `createTool` backed by [`@lusor/sdk`](/sdks/typescript).
+
+## Prerequisites
+
+- Node.js 22.13.0 or later (`@mastra/core` 1.x and `@mastra/mcp` 2.x require `node >=22.13.0` and `zod >=4.2.0`).
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones** (a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud)).
+- Your chosen Mastra model router string in `MASTRA_MODEL` (plus its provider API key in your runtime environment) when you explicitly enable model-driven `agent.generate()` turns.
+
+Install the published npm packages:
+
+```bash
+npm install @mastra/core @mastra/mcp @lusor/sdk zod
+```
+
+Load `LUSOR_API_KEY` (and `MASTRA_MODEL` plus your provider key only when running model turns) from your secret manager or server environment.
+
+## Option 1: Streamable HTTP MCP (`@mastra/mcp` `MCPClient`)
+
+Pass `url: new URL("https://mcp.lusor.ai/mcp")` and your Bearer token in `requestInit.headers`. Calling `await mcpClient.listTools()` first verifies authentication at zero model or Lusor credit cost. Filter the returned tools to a minimal read-only allowlist (`lusor_list_phones` and `lusor_check_connection`) before passing them to `Agent`, and gate `agent.generate()` behind an explicit opt-in (`RUN_AGENT_TURN=1` and `MASTRA_MODEL`). Always call `await mcpClient.disconnect()` in a `finally` block.
+
+```ts mastra-mcp.ts
+import { Agent } from "@mastra/core/agent";
+import { MCPClient } from "@mastra/mcp";
+
+const lusorApiKey = process.env.LUSOR_API_KEY?.trim();
+if (!lusorApiKey) {
+  throw new Error("Set LUSOR_API_KEY in your environment.");
+}
+
+const mcpClient = new MCPClient({
+  id: "lusor-mcp-client",
+  servers: {
+    lusor: {
+      url: new URL("https://mcp.lusor.ai/mcp"),
+      requestInit: {
+        headers: {
+          Authorization: `Bearer ${lusorApiKey}`,
+        },
+      },
+    },
+  },
+});
+
+try {
+  // Deterministic check with zero model or Lusor credit spend
+  const mcpTools = await mcpClient.listTools();
+  console.log("Loaded Lusor MCP tools:", Object.keys(mcpTools).length);
+
+  const readOnlyTools = Object.fromEntries(
+    Object.entries(mcpTools).filter(
+      ([name]) =>
+        name.endsWith("lusor_list_phones") || name.endsWith("lusor_check_connection"),
+    ),
+  );
+
+  const model = process.env.MASTRA_MODEL?.trim();
+  if (process.env.RUN_AGENT_TURN === "1" && model) {
+    const agent = new Agent({
+      id: "lusor-mobile-agent",
+      name: "Lusor Mobile Agent",
+      instructions:
+        "Use Lusor MCP tools to inspect phones and report concise, verified answers.",
+      model,
+      tools: readOnlyTools,
+    });
+    const response = await agent.generate(
+      "Call lusor_list_phones without opening any app.",
+    );
+    console.log(response.text);
+  }
+} finally {
+  await mcpClient.disconnect();
+}
+```
+
+### Static `listTools()` vs per-request `listToolsets()`
+
+- Use `await mcpClient.listTools()` when one server-level Lusor workspace serves the agent, filtering to only the exact tools that agent needs.
+- Use `await userMcpClient.listToolsets()` inside a request handler when each caller brings its own workspace key, pass `{ toolsets }` into `agent.generate(prompt, { toolsets })`, and call `await userMcpClient.disconnect()` in `finally`.
+
+Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`. It returns `id` and `status` (`started`, `queued`, `running`, or `executing` while in progress). When finished, `status` is `completed` with `result`, optional `data` (only when `schema` was set and returned), and optional `recording.urls` (only when a recording is available; neither field is always returned). Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
+
+## Option 2: Typed `@mastra/core` `createTool` with `@lusor/sdk`
+
+Wrap specific `@lusor/sdk` methods with `createTool` when you want strict `inputSchema` and `outputSchema` validation, explicit `LUSOR_DEVICE_ID` targeting, or `maxCredits` spend caps on `lusor.agent()`. In the schema below, `app://settings/general/about` reads Settings on an English-language iPhone; on Android or other languages, substitute an address that matches the phone.
+
+```ts lusor-tool.ts
+import Lusor from "@lusor/sdk";
+import { createTool } from "@mastra/core/tools";
+import { z } from "zod";
+
+const lusorApiKey = process.env.LUSOR_API_KEY?.trim();
+if (!lusorApiKey) {
+  throw new Error("Set LUSOR_API_KEY in your environment.");
+}
+
+const lusor = new Lusor({ apiKey: lusorApiKey });
+const deviceId = process.env.LUSOR_DEVICE_ID?.trim();
+
+export const scrapeAppScreenTool = createTool({
+  id: "lusor-sdk-scrape",
+  description: "Read a mobile app screen via @lusor/sdk and return Markdown.",
+  inputSchema: z.object({
+    url: z
+      .string()
+      .min(1)
+      .describe(
+        "App address (for example app://settings/general/about on an English-language iPhone; on Android or other languages, substitute an address that matches the phone)",
+      ),
+    maxScreens: z.number().int().min(1).max(50).optional(),
+  }),
+  outputSchema: z.object({
+    url: z.string(),
+    markdown: z.string().nullable(),
+  }),
+  execute: async (input) => {
+    const doc = await lusor.scrape(input.url, {
+      formats: ["markdown"],
+      ...(deviceId ? { device: deviceId } : {}),
+      ...(typeof input.maxScreens === "number" ? { maxScreens: input.maxScreens } : {}),
+    });
+    return {
+      url: doc.metadata?.url ?? input.url,
+      markdown: doc.markdown ?? null,
+    };
+  },
+});
+```
+
+Attach `scrapeAppScreenTool` alone on an `Agent`, or combine it with filtered read-only MCP tools by passing `tools: { ...readOnlyTools, scrapeAppScreenTool }`. Run `await lusor.devices.list()` before an agent turn for a zero-credit workspace check.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `url` rejected by `MCPClient` | Passed a raw string instead of a `URL` instance | Pass `url: new URL("https://mcp.lusor.ai/mcp")` in `servers.lusor`. |
+| `401` on `listTools()` or `listToolsets()` | Missing or revoked `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai) and send `Authorization: Bearer` in `requestInit.headers`. |
+| Process or server leaks open connections | `mcpClient.disconnect()` was not called | Always call `await mcpClient.disconnect()` inside a `finally` block. |
+| `400 device_required` in `createTool` | Multiple phones exist and `device` was omitted | Read the phone id from `await lusor.devices.list()` and set `LUSOR_DEVICE_ID` in your runtime environment. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="TypeScript SDK" icon="code" href="/sdks/typescript">
+    Review all @lusor/sdk methods, interact sessions, and device management.
+  </Card>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and OAuth permissions.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Extract Markdown, structured JSON, and screenshots from app screens.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set maxCredits spend caps on REST and @lusor/sdk agent runs and review phone safety boundaries.
+  </Card>
+</CardGroup>

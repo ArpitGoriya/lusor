@@ -1,0 +1,121 @@
+---
+title: "Dify"
+description: "Connect Dify agents, chatflows, and workflows to Lusor over Streamable HTTP MCP or Dify HTTP Request nodes."
+---
+
+Connect Dify to Lusor in two ways that work today without a separate marketplace install: register Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through Dify's built-in **Add MCP Server (HTTP)** screen, or call the Lusor REST API (`https://api.lusor.ai/v1`) from Dify **HTTP Request** nodes with a Secret environment variable.
+
+A Dify Marketplace plugin is not published yet. Both paths below use features already built into Dify Cloud and self-hosted Dify.
+
+## Prerequisites
+
+- **Dify Cloud or self-hosted Dify** with built-in HTTP MCP support (Dify 1.6.0 or later for HTTP MCP; Dify 1.9.0 or later for Custom Headers).
+- **A Lusor workspace API key or Lusor account.** Create a workspace key in the [Lusor app](https://app.lusor.ai) under **API keys** to access all 26 API-key MCP tools and `/v1` REST routes, or sign in with OAuth for the 19 sign-in MCP tools. See [Authentication](/authentication).
+- **A connected phone.** Pair your own iPhone or Android phone, or add a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud) under **Phones**.
+
+## Option 1: Built-in Add MCP Server (HTTP)
+
+Dify imports tools from remote Streamable HTTP MCP servers directly into Agent apps, Agent nodes, and Workflow Tool nodes.
+
+### 1. Register the Lusor MCP server
+
+1. Open **Tools**, then **MCP** (or **Integrations**, then **Tools**) in your Dify workspace and click **Add MCP Server (HTTP)**.
+2. Fill in the connection fields:
+   - **Server URL**: `https://mcp.lusor.ai/mcp`
+   - **Name**: `Lusor`
+   - **Server Identifier**: `lusor` (choose a permanent lowercase identifier; Dify apps and exported DSL files reference tools by this identifier, and changing it later breaks existing apps)
+3. Choose an authentication mode:
+   - **Workspace API key (26 tools)**: open **Advanced Options**, then **Custom Headers**, and add header `Authorization` with value `Bearer <your-lusor-api-key>`.
+   - **Sign in with Lusor via OAuth (19 tools)**: leave **Custom Headers** empty and complete Dynamic Client Registration authorization with your Lusor account.
+4. Under **Advanced Options**, increase the request timeout if your workflows run phone scrapes, multi-page crawls, or multi-step agent tasks.
+5. Save the server so Dify imports the `lusor_*` tool definitions.
+
+```text Dify MCP server settings
+Server URL: https://mcp.lusor.ai/mcp
+Name: Lusor
+Server Identifier: lusor
+Advanced Options, Custom Headers:
+  Authorization: Bearer <your-lusor-api-key>
+```
+
+### 2. Run a zero-credit connection check
+
+Attach only `lusor_list_phones` (and `lusor_check_connection` if needed) to a Dify Agent app or Workflow Tool node first and invoke `lusor_list_phones` with `{}`. It returns your workspace phones and online status without opening an app or spending Lusor credits. Add mutating or paid `lusor_*` tools only to the specific nodes that require them.
+
+### 3. Run multi-step phone tasks over MCP
+
+When calling `lusor_agent` over remote MCP from a Dify agent or workflow:
+
+- Pass `phone_id` (from `lusor_list_phones`), `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`.
+- Read `id` and `status` from the response. While the task is in progress, `status` is `started`, `queued`, `running`, or `executing`. When it finishes, `status` is `completed` and the response carries `result` plus optional `data` (only when `schema` was set and returned) and optional `recording.urls` (only when a recording is available; neither field is always returned).
+- If the task is still active, poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
+
+## Option 2: Dify HTTP Request nodes (`/v1` REST API)
+
+Use Dify **HTTP Request** nodes when you want deterministic workflow steps, `maxCredits` spend caps on REST `POST /v1/agent`, or explicit polling loops without exposing MCP tools to an LLM.
+
+### 1. Store your API key as a Secret environment variable
+
+Create a workflow **Environment Variable** of type **Secret** named `LUSOR_API_KEY` holding your `lusor_...` key. Secret variables stay encrypted and are omitted from exported workflow DSL files.
+
+### 2. Start a task, parse `id`, and poll the matching `GET` route
+
+`POST /v1/map` answers immediately from the app index without touching a phone. `POST /v1/scrape` (reads one app screen or page), `POST /v1/crawl` (walks multiple app pages separately from single-page scraping), `POST /v1/search` (video search on eligible workspaces), `POST /v1/agent`, and `POST /v1/interact` return HTTP `202` with a JSON response body containing the task `id`.
+
+1. Add an **HTTP Request** node (`POST https://api.lusor.ai/v1/scrape`). In **Headers**, set `X-Api-Key` and use Dify's UI variable picker (`/`) to select your `LUSOR_API_KEY` Secret environment variable. Set **Body** to JSON (this example reads Settings on an English-language iPhone; on Android or other languages, substitute an address that matches the phone):
+
+```json
+{
+  "url": "app://settings/general/about",
+  "formats": ["markdown"]
+}
+```
+
+Include `"device": "<phone-id>"` when your workspace has more than one phone. For REST `POST /v1/agent`, pass `maxCredits` to bound spend; its completed `GET /v1/agent/{id}` response returns optional `data`, `recordingUrl`, and `creditsUsed`. For `POST /v1/interact`, use 0-based snapshot refs (`{"ref": "e0", "seq": 1}`), 0-based selectors (`{"text": "Settings", "index": 0}`), or raw `{ "x": 540, "y": 240 }` coordinates.
+
+2. Add a Dify **Code** node (or JSON field extraction step) after the `POST` HTTP Request node to parse its `body` string and output `task_id` (an HTTP Request node exposes `body` as raw text, not a top-level `id` variable):
+
+```python parse_task_id.py
+import json
+
+
+def main(body: str) -> dict[str, str]:
+    parsed = json.loads(body)
+    return {"task_id": parsed["id"]}
+```
+
+3. Inside a bounded Dify **Loop** node, add a wait step and an **HTTP Request** `GET` node whose URL starts with `https://api.lusor.ai/v1/scrape/` followed by the extracted `task_id` variable selected from Dify's UI variable picker (`/`). Set the same `X-Api-Key` header via the UI variable picker. Parse the `GET` response `body` to read `status`, and stop the loop once `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human` (for `/v1/agent` and `/v1/interact`). Never loop back to `POST`.
+
+| Start request | Status route | Purpose and key completed fields |
+| --- | --- | --- |
+| `POST /v1/scrape` | `GET /v1/scrape/{id}` | Single-screen or single-page read (`markdown`, `json`, `screenshot`, `metadata`) |
+| `POST /v1/crawl` | `GET /v1/crawl/{id}` | Multi-page app walk (`data`, `completed`, `total`, `creditsUsed`; per-page errors at `GET /v1/crawl/{id}/errors`) |
+| `POST /v1/search` | `GET /v1/search/{id}` | Video search on eligible workspaces (`videos`, `recordingUrl`, `metadata`) |
+| `POST /v1/agent` | `GET /v1/agent/{id}` | Autonomous phone task with optional `maxCredits` cap (`data`, `recordingUrl`, `creditsUsed`, `metadata`) |
+| `POST /v1/interact` | `GET /v1/interact/{id}` | Multi-turn phone session (`status`, `output`, `screen`, `seq`) |
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Tools stop working after editing server settings | The MCP **Server Identifier** changed | Recreate or restore the original Server Identifier and re-bind tools in affected Dify apps. |
+| MCP tool calls fail with `401` | Invalid or missing `Authorization` header | Check **Advanced Options**, then **Custom Headers** for `Authorization: Bearer <your-lusor-api-key>`, or re-authorize OAuth. |
+| `lusor_agent` rejects `maxCredits` | `maxCredits` belongs to REST `POST /v1/agent`, not remote MCP | Pass `max_duration_seconds` to MCP `lusor_agent`, or call REST `POST /v1/agent` from an HTTP Request node. |
+| `400 device_required` | Workspace has multiple phones and `device` was omitted | Read the phone id from `GET /v1/devices` or `lusor_list_phones` and include `device` (REST) or `phone_id` (MCP). |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and 19 OAuth tools.
+  </Card>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Create workspace API keys and review header scoping rules.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Read mobile app screens as Markdown, JSON fields, or screenshots.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Configure REST maxCredits spend caps and phone safety boundaries.
+  </Card>
+</CardGroup>

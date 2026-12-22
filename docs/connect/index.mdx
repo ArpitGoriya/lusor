@@ -38,6 +38,11 @@ You don't need to wait for an app directory listing. Adding Lusor by URL works t
   <Card title="Gumloop" href="/connect/gumloop">Custom MCP server setup for Gumloop agents and workflows</Card>
   <Card title="n8n" href="/connect/n8n">Built-in HTTP Request polling and MCP Client over Streamable HTTP</Card>
   <Card title="Clay" href="/connect/clay">HTTP API enrichment columns with saved header credentials and task ID lookup</Card>
+  <Card title="Dify" href="/connect/dify">Built-in HTTP MCP server setup and HTTP Request nodes with Secret variables</Card>
+  <Card title="CrewAI" href="/connect/crewai">Streamable HTTP MCPServerHTTP with tool filtering or custom httpx BaseTool</Card>
+  <Card title="OpenAI Agents SDK" href="/connect/openai-agents-sdk">MCPServerStreamableHttp client or typed @lusor/sdk Zod function tools</Card>
+  <Card title="Claude Agent SDK" href="/connect/claude-agent-sdk">Remote HTTP MCP in query() with allowedTools or createSdkMcpServer</Card>
+  <Card title="Mastra" href="/connect/mastra">@mastra/mcp MCPClient over HTTP or @mastra/core createTool wrappers</Card>
   <Card title="LangChain" href="/connect/langchain">TypeScript and Python MCPAdapter for LangChain and LangGraph</Card>
   <Card title="Vercel AI SDK" href="/connect/vercel-ai-sdk">@ai-sdk/mcp client or typed @lusor/sdk tools</Card>
   <Card title="Firecrawl + Lusor" href="/connect/firecrawl">Open web scraping paired with signed-in mobile apps</Card>
@@ -80,7 +85,7 @@ The API checks every call, so the app can do no more than an API key can. On a c
 There are two ways to authenticate. Signing in with Lusor gives the 19 tools above; an API key also gives the 7 Lusor Phone and API tools (26 total).
 
 - **Sign in with Lusor (OAuth).** The app shows a Lusor sign-in when you connect. You choose the workspace to connect, and the app never sees a key. This is the default in every interactive AI app and coding agent above (and is also supported locally in Python LangChain with `auth="oauth"`).
-- **API key.** For server-side SDK and framework clients (LangChain, Vercel AI SDK, and Firecrawl + Lusor) and clients that expand environment variables in headers at runtime, send an `Authorization: Bearer` header backed by the `LUSOR_API_KEY` environment variable from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). Keep API keys in a secret manager or runtime environment, never in shell history, repository config, or static plaintext headers. A key is tied to one workspace. See [Authentication](/authentication).
+- **API key.** For server-side SDK and framework clients (Dify, CrewAI, OpenAI Agents SDK, Claude Agent SDK, Mastra, LangChain, Vercel AI SDK, and Firecrawl + Lusor) and clients that expand environment variables in headers at runtime, send an `Authorization: Bearer` header backed by the `LUSOR_API_KEY` environment variable from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). Keep API keys in a secret manager or runtime environment, never in shell history, repository config, or static plaintext headers. A key is tied to one workspace. See [Authentication](/authentication).
 
 With OAuth, requests use the workspace you select at sign-in, and the connection key is bound to it.
 

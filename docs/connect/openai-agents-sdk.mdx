@@ -1,0 +1,172 @@
+---
+title: "OpenAI Agents SDK"
+description: "Connect the OpenAI Agents SDK (@openai/agents) to Lusor over Streamable HTTP MCP or wrap @lusor/sdk calls as typed Zod tools."
+---
+
+Connect TypeScript agents built with `@openai/agents` to Lusor in two ways: connect to `https://mcp.lusor.ai/mcp` with `MCPServerStreamableHttp` and a minimal read-only tool filter, or wrap specific [`@lusor/sdk`](/sdks/typescript) methods with `tool()` and `zod` for fixed server-side permissions.
+
+## Prerequisites
+
+- Node.js 20 or later and `zod` v4 (`^4.0.0`).
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones** (a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud)).
+- `OPENAI_API_KEY` set in your server environment when you explicitly enable model-driven turns with `run()`.
+
+Install the published npm packages:
+
+```bash
+npm install @openai/agents @lusor/sdk zod
+```
+
+Load `LUSOR_API_KEY` (and `OPENAI_API_KEY` only when running model turns) from your secret manager or server environment.
+
+## Option 1: Streamable HTTP MCP (`MCPServerStreamableHttp`)
+
+`MCPServerStreamableHttp` connects directly from your runtime with `Authorization: Bearer` in `requestInit.headers`. Pass `createMCPToolStaticFilter` with a minimal read-only allowlist (`["lusor_list_phones", "lusor_check_connection"]`) so the agent starts with read-only access. The script runs a deterministic `listTools()` and `callTool("lusor_list_phones", {})` check first with zero model or Lusor credit spend, and runs the optional model turn only when you explicitly set `RUN_AGENT_TURN=1` alongside `OPENAI_API_KEY`.
+
+```ts mcp-agent.ts
+import {
+  Agent,
+  MCPServerStreamableHttp,
+  createMCPToolStaticFilter,
+  run,
+} from "@openai/agents";
+
+const lusorApiKey = process.env.LUSOR_API_KEY?.trim();
+if (!lusorApiKey) {
+  throw new Error("Set LUSOR_API_KEY in your environment.");
+}
+
+const lusorMcp = new MCPServerStreamableHttp({
+  name: "lusor",
+  url: "https://mcp.lusor.ai/mcp",
+  cacheToolsList: true,
+  toolFilter: createMCPToolStaticFilter({
+    allowed: ["lusor_list_phones", "lusor_check_connection"],
+  }),
+  requestInit: {
+    headers: {
+      Authorization: `Bearer ${lusorApiKey}`,
+    },
+  },
+});
+
+try {
+  await lusorMcp.connect();
+
+  // Deterministic read-only check with zero model or Lusor credit spend
+  const mcpTools = await lusorMcp.listTools();
+  console.log("Loaded Lusor MCP tools:", mcpTools.length);
+  console.log("Phones:", await lusorMcp.callTool("lusor_list_phones", {}));
+
+  if (process.env.RUN_AGENT_TURN === "1" && process.env.OPENAI_API_KEY?.trim()) {
+    const agent = new Agent({
+      name: "Mobile App Assistant",
+      instructions:
+        "Use Lusor MCP tools to inspect phones and report concise, verified answers.",
+      mcpServers: [lusorMcp],
+    });
+    const result = await run(agent, "List my Lusor phones without opening any app.");
+    console.log(result.finalOutput ?? "");
+  }
+} finally {
+  await lusorMcp.close();
+}
+```
+
+Always call `await lusorMcp.close()` in a `finally` block so the process exits cleanly. Expand `allowed` only to the exact named tools a workflow needs (such as `lusor_scrape`, `lusor_interact`, `lusor_agent`, and `lusor_agent_status`).
+
+Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`. It returns `id` and `status` (`started`, `queued`, `running`, or `executing` while in progress). When finished, `status` is `completed` with `result`, optional `data` (only when `schema` was set and returned), and optional `recording.urls` (only when a recording is available; neither field is always returned). Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
+
+If you prefer hosted Responses API tool calls rather than a runtime-managed client, `@openai/agents` also exports `hostedMcpTool` with `serverUrl: "https://mcp.lusor.ai/mcp"` and `authorization` set to your workspace API key.
+
+## Option 2: Wrap `@lusor/sdk` as typed function tools
+
+Use `tool()` with `zod` and published `@lusor/sdk` when you want a fixed tool subset, explicit `LUSOR_DEVICE_ID` targeting, or `maxCredits` spend caps on `lusor.agent()`. OpenAI Agents SDK strict tool schemas require every field to be required (avoid `.optional()`): mark fields that can be omitted with `.nullable()` so callers pass a value or `null`. In the example below, `app://settings/general/about` reads Settings on an English-language iPhone; on Android or other languages, substitute an address that matches the phone.
+
+```ts sdk-tool.ts
+import Lusor from "@lusor/sdk";
+import { Agent, run, tool } from "@openai/agents";
+import { z } from "zod";
+
+const lusorApiKey = process.env.LUSOR_API_KEY?.trim();
+if (!lusorApiKey) {
+  throw new Error("Set LUSOR_API_KEY in your environment.");
+}
+
+const lusor = new Lusor({ apiKey: lusorApiKey });
+const deviceId = process.env.LUSOR_DEVICE_ID?.trim();
+
+// Deterministic pre-check with zero model or Lusor credit spend
+const phones = await lusor.devices.list();
+console.log("Connected phones:", phones.length);
+
+const scrapeAppScreen = tool({
+  name: "lusor_sdk_scrape",
+  description: "Read a mobile app screen via @lusor/sdk and return Markdown.",
+  parameters: z.object({
+    url: z
+      .string()
+      .min(1)
+      .describe(
+        "App address (for example app://settings/general/about on an English-language iPhone; on Android or other languages, substitute an address that matches the phone)",
+      ),
+    maxScreens: z
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .nullable()
+      .describe("Maximum screens to read, or null for the default."),
+  }),
+  execute: async ({ url, maxScreens }) => {
+    const doc = await lusor.scrape(url, {
+      formats: ["markdown"],
+      ...(deviceId ? { device: deviceId } : {}),
+      ...(typeof maxScreens === "number" ? { maxScreens } : {}),
+    });
+    return doc.markdown ?? JSON.stringify(doc);
+  },
+});
+
+if (process.env.RUN_AGENT_TURN === "1" && process.env.OPENAI_API_KEY?.trim()) {
+  const agent = new Agent({
+    name: "Mobile Reader",
+    instructions: "Read mobile app screens with lusor_sdk_scrape and report verified values.",
+    tools: [scrapeAppScreen],
+  });
+  const result = await run(
+    agent,
+    "Read app://settings/general/about (Settings on an English-language iPhone) and report the software version.",
+  );
+  console.log(result.finalOutput ?? "");
+}
+```
+
+You can also pass both `mcpServers: [lusorMcp]` and `tools: [scrapeAppScreen]` on the same `Agent` instance.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Strict schema error on `tool()` | A Zod field uses `.optional()` instead of required `.nullable()` | Remove `.optional()` and use `.nullable()` so every parameter stays required in OpenAI Agents SDK strict JSON Schema mode. |
+| `401` on `connect()` or `listTools()` | Missing or revoked `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai) and send `Authorization: Bearer <key>`. |
+| Process hangs after script finishes | `lusorMcp.close()` did not run | Wrap `connect()`, `listTools()`, and `run()` in `try { ... } finally { await lusorMcp.close(); }`. |
+| `400 device_required` in `@lusor/sdk` | Multiple phones exist and `device` was omitted | Read the phone id from `await lusor.devices.list()` and set `LUSOR_DEVICE_ID` in your runtime environment. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="TypeScript SDK" icon="code" href="/sdks/typescript">
+    Review all @lusor/sdk methods, interact sessions, and device management.
+  </Card>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and OAuth permissions.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Extract Markdown, structured JSON, and screenshots from app screens.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set maxCredits spend caps on REST and @lusor/sdk agent runs and review phone safety boundaries.
+  </Card>
+</CardGroup>

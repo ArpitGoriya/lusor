@@ -236,11 +236,16 @@
           {
             "group": "Integrations",
             "pages": [
+              "connect/claude-agent-sdk",
               "connect/clay",
+              "connect/crewai",
+              "connect/dify",
               "connect/firecrawl",
               "connect/gumloop",
               "connect/langchain",
+              "connect/mastra",
               "connect/n8n",
+              "connect/openai-agents-sdk",
               "connect/vercel-ai-sdk"
             ]
           }

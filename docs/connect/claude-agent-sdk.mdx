@@ -1,0 +1,173 @@
+---
+title: "Claude Agent SDK"
+description: "Connect the Claude Agent SDK (@anthropic-ai/claude-agent-sdk) to Lusor's remote HTTP MCP server in query(), or wrap @lusor/sdk with createSdkMcpServer."
+---
+
+Connect TypeScript agents built with `@anthropic-ai/claude-agent-sdk` to Lusor in two ways: register Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) in `query()` under `options.mcpServers` with `type: "http"`, or mount an in-process `createSdkMcpServer` backed by [`@lusor/sdk`](/sdks/typescript).
+
+## Prerequisites
+
+- Node.js 20 or later (`@anthropic-ai/claude-agent-sdk` supports Node.js 18.14+ and `zod` v4).
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones** (a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud)).
+- `ANTHROPIC_API_KEY` set in your server environment when you explicitly enable `query()` model runs.
+
+Install the published npm packages:
+
+```bash
+npm install @anthropic-ai/claude-agent-sdk @lusor/sdk zod
+```
+
+Load `LUSOR_API_KEY` (and `ANTHROPIC_API_KEY` only when running model turns) from your secret manager or server environment.
+
+## Option 1: Remote HTTP MCP in `query()`
+
+In TypeScript code, `McpHttpServerConfig` requires `type: "http"` (not `"streamable-http"`). Every tool from a server registered under key `lusor` is named `mcp__lusor__<tool-name>` and must be explicitly allowed in `options.allowedTools` before Claude can call it.
+
+Start with a minimal read-only allowlist (`mcp__lusor__lusor_list_phones` and `mcp__lusor__lusor_check_connection`) so your first query spends zero Lusor credits and cannot act on a phone. Gate `query()` behind an explicit opt-in (`RUN_AGENT_TURN=1`) so you control when model calls run.
+
+```ts claude-mcp.ts
+import { query } from "@anthropic-ai/claude-agent-sdk";
+
+const lusorApiKey = process.env.LUSOR_API_KEY?.trim();
+if (!lusorApiKey) {
+  throw new Error("Set LUSOR_API_KEY in your environment.");
+}
+
+if (process.env.RUN_AGENT_TURN === "1" && process.env.ANTHROPIC_API_KEY?.trim()) {
+  for await (const message of query({
+    prompt:
+      "Use Lusor MCP to call lusor_list_phones without opening any app and summarize the phones.",
+    options: {
+      mcpServers: {
+        lusor: {
+          type: "http",
+          url: "https://mcp.lusor.ai/mcp",
+          headers: {
+            Authorization: `Bearer ${lusorApiKey}`,
+          },
+        },
+      },
+      allowedTools: [
+        "mcp__lusor__lusor_list_phones",
+        "mcp__lusor__lusor_check_connection",
+      ],
+      maxTurns: 5,
+    },
+  })) {
+    if (message.type === "result") {
+      if (message.subtype === "success") {
+        console.log(message.result);
+      } else {
+        throw new Error(`Claude Agent SDK run ended with subtype: ${message.subtype}`);
+      }
+    }
+  }
+}
+```
+
+When your agent is ready to read screens or drive apps, add only the exact named tools that workflow needs (such as `mcp__lusor__lusor_scrape`, `mcp__lusor__lusor_interact`, `mcp__lusor__lusor_agent`, and `mcp__lusor__lusor_agent_status`) to `options.allowedTools` instead of using wildcard approvals. You can inspect live server connectivity at runtime with `mcpServerStatus()` on the query stream.
+
+Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`. It returns `id` and `status` (`started`, `queued`, `running`, or `executing` while in progress). When finished, `status` is `completed` with `result`, optional `data` (only when `schema` was set and returned), and optional `recording.urls` (only when a recording is available; neither field is always returned). Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
+
+## Option 2: In-process `createSdkMcpServer` with `@lusor/sdk`
+
+Use `createSdkMcpServer` and `tool()` to wrap specific `@lusor/sdk` calls in-process when you want fixed Zod schemas, explicit `LUSOR_DEVICE_ID` targeting, or `maxCredits` spend caps on `lusor.agent()`. Running `lusor.devices.list()` first verifies your Lusor API key with zero model or Lusor credit cost, and `query()` runs only when you explicitly set `RUN_AGENT_TURN=1` alongside `ANTHROPIC_API_KEY`. In the example below, `app://settings/general/about` reads Settings on an English-language iPhone; on Android or other languages, substitute an address that matches the phone.
+
+```ts claude-sdk-server.ts
+import { createSdkMcpServer, query, tool } from "@anthropic-ai/claude-agent-sdk";
+import Lusor from "@lusor/sdk";
+import { z } from "zod";
+
+const lusorApiKey = process.env.LUSOR_API_KEY?.trim();
+if (!lusorApiKey) {
+  throw new Error("Set LUSOR_API_KEY in your environment.");
+}
+
+const lusor = new Lusor({ apiKey: lusorApiKey });
+const deviceId = process.env.LUSOR_DEVICE_ID?.trim();
+
+// Deterministic pre-check with zero model or Lusor credit spend
+const phones = await lusor.devices.list();
+console.log("Connected phones:", phones.length);
+
+const lusorSdkServer = createSdkMcpServer({
+  name: "lusor-sdk",
+  version: "1.0.0",
+  tools: [
+    tool(
+      "scrape_app_screen",
+      "Read a mobile app screen via @lusor/sdk and return Markdown.",
+      {
+        url: z
+          .string()
+          .min(1)
+          .describe(
+            "App address (for example app://settings/general/about on an English-language iPhone; on Android or other languages, substitute an address that matches the phone)",
+          ),
+        maxScreens: z.number().int().min(1).max(50).optional(),
+      },
+      async ({ url, maxScreens }) => {
+        const doc = await lusor.scrape(url, {
+          formats: ["markdown"],
+          ...(deviceId ? { device: deviceId } : {}),
+          ...(typeof maxScreens === "number" ? { maxScreens } : {}),
+        });
+        return {
+          content: [{ type: "text", text: doc.markdown ?? JSON.stringify(doc) }],
+        };
+      },
+    ),
+  ],
+});
+
+if (process.env.RUN_AGENT_TURN === "1" && process.env.ANTHROPIC_API_KEY?.trim()) {
+  for await (const message of query({
+    prompt:
+      "Read app://settings/general/about (Settings on an English-language iPhone) and report the software version.",
+    options: {
+      mcpServers: {
+        "lusor-sdk": lusorSdkServer,
+      },
+      allowedTools: ["mcp__lusor-sdk__scrape_app_screen"],
+      maxTurns: 5,
+    },
+  })) {
+    if (message.type === "result") {
+      if (message.subtype === "success") {
+        console.log(message.result);
+      } else {
+        throw new Error(`Claude Agent SDK run ended with subtype: ${message.subtype}`);
+      }
+    }
+  }
+}
+```
+
+You can register both `"lusor"` (remote HTTP MCP) and `"lusor-sdk"` (`createSdkMcpServer`) inside the same `options.mcpServers` object and allow only the exact `mcp__<server>__<tool>` names that turn needs.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Type error on `mcpServers.lusor.type` | Used `"streamable-http"` in code instead of `"http"` | Set `type: "http"` in `options.mcpServers` (`McpHttpServerConfig` declares `"http"` in code). |
+| Claude sees Lusor tools but never invokes them | Tools are missing from `options.allowedTools` | Add the exact tool names that turn needs (for example `"mcp__lusor__lusor_list_phones"` and `"mcp__lusor__lusor_check_connection"`) to `allowedTools`. |
+| `401` connecting to `https://mcp.lusor.ai/mcp` | Missing or invalid `Authorization: Bearer` header | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). |
+| `400 device_required` in `createSdkMcpServer` | Multiple phones exist and `device` was omitted | Read the target id from `await lusor.devices.list()` and set `LUSOR_DEVICE_ID` in your runtime environment. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="TypeScript SDK" icon="code" href="/sdks/typescript">
+    Review all @lusor/sdk methods, interact sessions, and device management.
+  </Card>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and OAuth permissions.
+  </Card>
+  <Card title="Claude" icon="message" href="/connect/claude">
+    Connect Claude Desktop, Claude web, and Claude Code directly over OAuth MCP.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set maxCredits spend caps on REST and @lusor/sdk agent runs and review phone safety boundaries.
+  </Card>
+</CardGroup>
