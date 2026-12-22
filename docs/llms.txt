@@ -241,8 +241,11 @@
 - [Perplexity](https://docs.lusor.ai/connect/perplexity.md): Add Lusor to Perplexity as a custom remote connector.
 - [Pi](https://docs.lusor.ai/connect/pi.md): Connect the Pi coding agent to your real iPhone, Android phone, or Cloud Android Lusor Phone with @lusor/pi-phone-use or Lusor's remote MCP server.
 - [Windsurf](https://docs.lusor.ai/connect/windsurf.md): Add Lusor to Windsurf Cascade as a remote Streamable HTTP MCP server in mcp_config.json.
+- [Clay](https://docs.lusor.ai/connect/clay.md): Call Lusor /v1/scrape and /v1/search from Clay HTTP API enrichment columns with saved header credentials and task ID polling.
 - [Firecrawl + Lusor](https://docs.lusor.ai/connect/firecrawl.md): Pair Firecrawl for open web scraping with Lusor for signed-in mobile apps in one agent workflow.
+- [Gumloop](https://docs.lusor.ai/connect/gumloop.md): Connect Lusor's remote MCP server to Gumloop agents through Add Custom MCP to read and drive real iPhone and Android apps.
 - [LangChain](https://docs.lusor.ai/connect/langchain.md): Load Lusor's MCP tools into a LangChain or LangGraph agent in TypeScript or Python with MCPAdapter.
+- [n8n](https://docs.lusor.ai/connect/n8n.md): Connect n8n to Lusor with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP.
 - [Vercel AI SDK](https://docs.lusor.ai/connect/vercel-ai-sdk.md): Connect the Vercel AI SDK to Lusor's MCP server with @ai-sdk/mcp, or wrap @lusor/sdk calls as typed tools.
 - [Help Center](https://docs.lusor.ai/help/index.md): How to use the Lusor app: set up phones, run your first task, and manage your plan, team and account.
 - [Install the Mac app](https://docs.lusor.ai/help/install-the-mac-app.md): Download Lusor for Mac, sign in, and keep the app up to date.

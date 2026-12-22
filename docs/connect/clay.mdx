@@ -1,0 +1,160 @@
+---
+title: "Clay"
+description: "Call Lusor /v1/scrape and /v1/search from Clay HTTP API enrichment columns with saved header credentials and task ID polling."
+---
+
+Enrich Clay tables with real mobile app data using Clay's built-in **HTTP API** enrichment columns. Because `POST /v1/scrape` and `POST /v1/search` run asynchronous phone tasks, each Clay table uses two HTTP API columns: a `POST` column starts the task and saves its `id`, and a second `GET` column reads the matching status route by that `id`.
+
+## Prerequisites
+
+- **Clay workspace** with access to the **HTTP API** enrichment column.
+- **Lusor workspace API key.** Create a key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**. Keys start with `lusor_` and are shown once. See [Authentication](/authentication).
+- **A connected phone.** Pair your own iPhone or Android phone, or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud) (Cloud Android or Cloud iPhone) under **Phones**. A single-phone workspace uses its only phone when `device` is omitted. If your workspace has more than one phone, read its id from `GET /v1/devices` and include `"device"` in every `POST` request body.
+- **Hosted video availability (for `/v1/search` and `video` scrapes).** `POST /v1/scrape` (`markdown`, `json`, and `screenshot`) is generally available. `POST /v1/search` (short-form video search on `tiktok`, `instagram`, or `youtube`) and hosted `video` scrapes are available only on enabled workspaces (other workspaces receive `400 unsupported_format`). `/v1/search` is mobile video search, not open-ended people or web search.
+
+## 1. Save your API key in an HTTP API (Headers) account
+
+Store your Lusor API key once in Clay's encrypted workspace header account instead of pasting it into a table cell or a column's manual **Headers** box. Credentials placed in manual **Headers** fields are visible in plain text to anyone who can view the column, and keys placed inside table rows risk leaking across exports and formulas.
+
+1. Open your Clay table, click **Add enrichment**, and select **HTTP API**.
+2. Switch to the **Configure** tab.
+3. Open the **Select header account** dropdown and click **+ Add account**.
+4. Under **API Request Headers**, add one pair:
+   - **Key**: `X-Api-Key`
+   - **Value**: your `lusor_...` workspace API key
+5. Name the account (for example `Lusor API Key`) and click **Save**.
+6. Select `Lusor API Key` in **Select header account** on every Lusor `POST` and `GET` column. Rotate or manage the account later under **Settings**, then **Connections**.
+
+## 2. Turn off Auto-run before configuring columns
+
+Accepted `POST /v1/scrape` and `POST /v1/search` starts run real phone work and bill Lusor credits or Lusor Phone minutes once a task runs. Avoid accidental table-wide spending while building:
+
+1. Toggle **Auto-run** off in the table toolbar (it reads **Manual** while off) or under each enrichment column's **Run settings**.
+2. Under **Run settings**, click **Add run condition** and set an **Only run if** formula so the `POST` column runs only when required input columns are non-empty and the `GET` column runs only when the saved task ID column is non-empty.
+3. Click **Test** on **1 row** first with a literal example before wiring dynamic columns or running more rows.
+4. Keep batch sizes aligned with your phones. Each phone runs one task at a time and queues additional `scrape` and `search` tasks per phone for up to 15 minutes (`processing`) before queued tasks expire uncharged with `queue_expired`. Paused phones do not queue and answer `409 device_paused`.
+
+## 3. Column 1: Start the task (`POST`)
+
+Add an **HTTP API** enrichment column, switch to **Configure**, select your saved `Lusor API Key` header account, and turn **Remove empty fields from request** **ON** so blank optional fields (such as optional `device` or `limit`) are omitted instead of sent as empty strings or `null`. Keep required inputs (`url` for scrape; `query` and `app` for search) gated by **Only run if**.
+
+**How to insert dynamic Clay cells:** Do not paste literal `/Column Name` text into the JSON **Body**. Paste a valid literal JSON body first, then highlight a literal value, type `/` inside Clay's editor, and pick the column from Clay's dropdown selector. Keep double quotes around string column pills and leave numeric column pills unquoted.
+
+### Pattern A: Scrape an app screen (`POST /v1/scrape`)
+
+- **Method**: `POST`
+- **Endpoint**: `https://api.lusor.ai/v1/scrape`
+- **Required field**: `url` (an `app://` address, or an `https://` web URL on Android). Optional fields include `formats` (defaults to `["markdown"]`), `maxScreens` (`1` to `50`, default `10`), `freshLaunch`, `read` (`"hybrid"` default or `"screen"`; `"tree"` returns `400 bad_request`), and `device` (required only when your workspace has more than one phone).
+- **Literal test body** (replace the `url` string via Clay's `/` column selector after testing 1 row):
+
+```json
+{
+  "url": "app://settings/general/about",
+  "formats": ["markdown"]
+}
+```
+
+To pull page-checked fields straight off the screen, include a `json` format schema in `formats` (see [Extract fields as JSON](/core/scrape/json)):
+
+```json
+{
+  "url": "app://settings/general/about",
+  "formats": [
+    "markdown",
+    {
+      "type": "json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "price": { "type": "string" }
+        }
+      }
+    }
+  ]
+}
+```
+
+Add `"device"` using Clay's `/` selector on a `Phone ID` column when your workspace has more than one phone. Optional: an `Idempotency-Key` header (up to 256 characters) helps deduplicate accidental duplicate `POST` retries within the retention window, not permanently. Never rely on `Idempotency-Key` to re-run the `POST` column while polling.
+
+An accepted `POST /v1/scrape` responds with HTTP `202` and a task `id` (plus `liveViewUrl` when recording and available; synchronous routes like `POST /v1/map` return HTTP `200`, and refused starts return `4xx`):
+
+```json
+{
+  "id": "3f6c1e0a-...",
+  "liveViewUrl": "https://..."
+}
+```
+
+Map `id` out of the response into a dedicated table column (for example `Scrape Task ID`).
+
+### Pattern B: Search mobile videos (`POST /v1/search`, enabled workspaces)
+
+Use `/v1/search` only on workspaces enabled for hosted video search to search `tiktok`, `instagram`, or `youtube` for short-form videos matching a keyword query.
+
+- **Method**: `POST`
+- **Endpoint**: `https://api.lusor.ai/v1/search`
+- **Required fields**: `query` (`1` to `200` characters) and `app` (`tiktok`, `instagram`, `youtube`, or their package/bundle id). Optional fields include `format` (defaults to `"video"`), `limit` (integer `>= 1`, defaults to `10`; start with `1` when testing), `maxSecondsPerVideo`, `captureCaptions`, `freshLaunch`, `read`, and `device` (required only when your workspace has more than one phone).
+- **Literal test body** (uses `"limit": 1` for a low-cost first row test; replace values using Clay's `/` column selector with quotes around string pills and no quotes around a numeric `limit` pill):
+
+```json
+{
+  "query": "coffee grinder",
+  "app": "tiktok",
+  "format": "video",
+  "limit": 1
+}
+```
+
+An accepted `POST /v1/search` returns HTTP `202` with `{ "id": "..." }` (plus optional `liveViewUrl`). Map `id` into a dedicated column (for example `Search Task ID`).
+
+## 4. Column 2: Look up results by task ID (`GET`)
+
+Add a second **HTTP API** enrichment column using the same saved `Lusor API Key` header account:
+
+- **Method**: `GET`
+- **Endpoint**:
+  - For scrape tasks: type `https://api.lusor.ai/v1/scrape/`, then type `/` in the Endpoint editor and pick your `Scrape Task ID` column from Clay's selector.
+  - For search tasks: type `https://api.lusor.ai/v1/search/`, then type `/` in the Endpoint editor and pick your `Search Task ID` column from Clay's selector.
+- **Run settings, Only run if**: require your saved task ID column to be non-empty.
+
+### Handling `processing`, `completed`, and `failed`
+
+Always map `status` and `error` into visible columns alongside your result columns:
+
+| `status` | What it means | What to do in Clay |
+| --- | --- | --- |
+| `processing` | The task is queued for its phone, running, or writing its result. | Wait a few seconds and re-run **only this GET column** for rows where `status` is `processing`. Never re-run the `POST` column, which starts a new task and can charge again. |
+| `completed` | The result is ready on the first `completed` read. | Map fields to columns: `markdown`, `json.<field>`, `screenshot`, `metadata.url`, `metadata.unverified` (present only when a `json` field was unconfirmed), and `metadata.creditsUsed` for `/v1/scrape/{id}`; or `videos[0].handle` (may be `null` on feeds like TikTok that show only a display name), `videos[0].displayName`, `videos[0].caption`, `videos[0].likes`, `videos[0].comments`, `videos[0].transcript`, `recordingUrl` (fetch with the same `X-Api-Key`), and `warning` for `/v1/search/{id}`. |
+| `failed` or `cancelled` | The task ended without completing. | Inspect `error` (`error.split(":")[0]` is the code, such as `app_not_installed`, `step_failed`, `queue_expired`, or `unsupported_format`) and optional `metadata.creditsUsed`. Fix the input before manually re-running `POST`. |
+
+If `GET /v1/scrape/{id}` or `GET /v1/search/{id}` returns HTTP `503` with `result_unavailable`, the run finished without a current stored result. Re-check the session or start a fresh run intentionally rather than re-running `POST` across the table.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `400 Body parse error` in Clay | Literal `/Column` text pasted instead of a selector pill, unquoted string pill, missing comma, or hidden characters | Start from valid JSON, type `/` in Clay's editor to insert column pills, wrap string pills in quotes, leave numeric pills unquoted, and enable **Remove empty fields from request**. |
+| `401 unauthenticated` or `invalid_api_key` | No header account selected or invalid key | Select your saved `HTTP API (Headers)` account (`X-Api-Key`) on both the `POST` and `GET` columns. |
+| `400 device_required`, `no_device`, or `unknown_device` | Workspace has multiple phones without `device`, has no phone, or received an invalid phone id | Read the target phone id from `GET /v1/devices` and add `"device"` via Clay's `/` selector on a `Phone ID` column. |
+| `409 device_paused` | Target phone is paused and does not queue tasks | Resume the phone in the Lusor app or via `PATCH /v1/devices/{deviceId}` with `{"paused": false}` before running rows. |
+| `400 unsupported_format` on `/v1/search` | Hosted video search is not enabled on this workspace, or `format` is not `video` | Confirm hosted video search is enabled for your workspace and send `"format": "video"` with `app` set to `tiktok`, `instagram`, or `youtube`. |
+| Duplicate runs or extra spend | Auto-run fired while editing, or the `POST` column was re-run during polling | Keep **Auto-run** off while building, add **Only run if** conditions, test on 1 row, and retry only the `GET` status column while `status` is `processing`. |
+| `queue_expired` | Too many rows ran at once on one phone and waited over 15 minutes | Run smaller batches per phone or distribute rows across multiple connected phones. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Create workspace API keys and manage header authentication.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Full options for /v1/scrape, app:// addresses, and status codes.
+  </Card>
+  <Card title="Video Scraping" icon="film" href="/core/video-scraping">
+    Details on hosted video search and local vs cloud video capabilities.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Review spend controls, Vault boundaries, and phone safety limits.
+  </Card>
+</CardGroup>

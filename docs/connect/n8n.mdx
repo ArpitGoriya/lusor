@@ -1,0 +1,144 @@
+---
+title: "n8n"
+description: "Connect n8n to Lusor with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP."
+---
+
+Connect n8n workflows to Lusor in two ways that work today with n8n's built-in nodes: call the Lusor REST API (`https://api.lusor.ai/v1`) with the **HTTP Request** node and a bounded polling loop, or invoke Lusor's 26 remote MCP tools from n8n's **MCP Client** node over HTTP Streamable.
+
+Both methods authenticate with a workspace API key stored in n8n's encrypted credentials store. Keep API keys out of workflow JSON, static header fields, and expression strings.
+
+## Prerequisites
+
+- **n8n Cloud or self-hosted n8n** with the built-in **HTTP Request**, **Wait**, **If**, and **MCP Client** nodes.
+- **Lusor workspace API key.** Create a key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**. Keys start with `lusor_` and are shown once. See [Authentication](/authentication).
+- **A connected phone.** Pair your own iPhone or Android phone, or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud) (Cloud Android or Cloud iPhone) under **Phones**. A single-phone workspace uses its only phone when `device` is omitted. If your workspace has more than one phone, read its id from `GET /v1/devices` or `lusor_list_phones` and include `device` in every task request.
+
+## Option 1: Built-in HTTP Request node
+
+Accepted asynchronous task starts (`POST /v1/scrape`, `POST /v1/search`, `POST /v1/agent`, `POST /v1/crawl`, and `POST /v1/interact`) return HTTP `202` with a task `id` (synchronous routes such as `POST /v1/map` and `POST /v1/interact/{id}/stop` return HTTP `200`, and refused starts return `4xx`). Retain that `id`, wait a bounded interval, and read the matching `GET` status route until `status` leaves its running state.
+
+Each phone runs one task at a time and queues additional `scrape`, `search`, `agent`, `crawl`, and address-start `interact` tasks per phone for up to 15 minutes (`processing`, or `scraping` for crawl) before expiring uncharged with `queue_expired`. Paused phones do not queue and answer `409 device_paused`.
+
+### 1. Save a Header Auth credential
+
+Create one reusable credential in n8n so your key stays encrypted and is never duplicated in node parameters:
+
+1. Open an **HTTP Request** node (or go to **Credentials**, then **Add credential**).
+2. Set **Authentication** to **Generic Credential Type**, then set **Generic Auth Type** to **Header Auth**.
+3. Create a new **Header Auth** credential:
+   - **Name**: `X-Api-Key`
+   - **Value**: your `lusor_...` workspace API key
+4. Save the credential (for example `Lusor API Key`) and select it on both the start (`POST`) and status (`GET`) HTTP Request nodes.
+
+### 2. Start one task (`POST`) once
+
+Run this loop on a single item at a time. If an earlier node emits multiple items, run one item per loop (for example via a sub-workflow per task) so `$('Start Scrape').first().json.id` and the polling node's `$runIndex` track one task.
+
+Add an **HTTP Request** node named `Start Scrape`:
+
+- **Method**: `POST`
+- **URL**: `https://api.lusor.ai/v1/scrape`
+- **Authentication**: **Generic Credential Type**, then **Header Auth**, then `Lusor API Key`
+- **Send Body**: enabled, **Body Content Type**: `JSON`, **Specify Body**: `Using JSON`
+
+```json
+{
+  "url": "app://settings/general/about",
+  "formats": ["markdown"]
+}
+```
+
+Include `"device": "<phone-id>"` when your workspace has more than one phone. Optional: send an `Idempotency-Key` header (up to 256 characters) to help deduplicate accidental duplicate `POST` starts within the retention window. Do not assume permanent idempotency and never rely on `Idempotency-Key` to re-POST while polling.
+
+An accepted `POST /v1/scrape` responds with HTTP `202` and a task `id` (plus `liveViewUrl` when recording and available):
+
+```json
+{
+  "id": "3f6c1e0a-...",
+  "liveViewUrl": "https://..."
+}
+```
+
+### 3. Add a bounded Wait, GET, and dedicated If loop
+
+Each `GET` status response replaces `$json` on the current item, so do not store a loop counter on `$json`. Instead, wire `Start Scrape` into a single-item loop that reads `id` from `Start Scrape` and bounds retries with the dedicated **If** node's zero-based [`$runIndex`](https://docs.n8n.io/code/builtin/n8n-metadata/):
+
+1. **Wait node**: set **Resume** to **After Time Interval**, **Amount** to `5`, and **Unit** to `Seconds`.
+2. **HTTP Request node (`Get Scrape Status`)**:
+   - **Method**: `GET`
+   - **URL** (Expression mode): `{{ "https://api.lusor.ai/v1/scrape/" + $('Start Scrape').first().json.id }}`
+   - **Authentication**: **Generic Credential Type**, then **Header Auth**, then `Lusor API Key`
+   - Use the status path that matches the start endpoint:
+
+| Start request | Matching status route | Running status | Completed output fields |
+| --- | --- | --- | --- |
+| `POST /v1/scrape` | `GET /v1/scrape/{id}` | `processing` | `markdown`, `json`, `screenshot`, `screenshots`, `metadata` |
+| `POST /v1/search` (video search, enabled workspaces) | `GET /v1/search/{id}` | `processing` | `videos`, `recordingUrl`, `warning`, `metadata` |
+| `POST /v1/agent` | `GET /v1/agent/{id}` | `processing` (may pause in `awaiting_human`) | `data`, `recordingUrl`, `creditsUsed`, `metadata` |
+| `POST /v1/crawl` | `GET /v1/crawl/{id}` | `scraping` | `data`, `completed`, `total`, `creditsUsed` |
+| `POST /v1/interact` (with `prompt`, `code`, or `direct`) | `GET /v1/interact/{id}` | `processing` (may pause in `awaiting_human`) | `output`, `data` (with `formats`), `recordingUrl`, `error` |
+
+3. **Dedicated If node (`Should Keep Polling`)**:
+   - Use this **If** node only for this polling loop. In expression mode, check:
+     - `{{ $json.status === 'processing' && $runIndex < 23 }}` for `/v1/scrape/{id}`, `/v1/search/{id}`, `/v1/agent/{id}`, or `/v1/interact/{id}`
+     - `{{ $json.status === 'scraping' && $runIndex < 23 }}` for `/v1/crawl/{id}`
+   - Because `$runIndex` starts at `0`, the **true** branch loops back to **Wait** on runs `0` through `22` and exits on run `23` (at most **24 status calls**, not a hard two-minute wall-clock timeout because request latency and phone queueing add time).
+   - **True branch**: connect back only to the **Wait** node, never to `Start Scrape`.
+   - **False branch**: connect to a **Switch** node on `{{ $json.status }}` to handle `completed`, `failed`, `cancelled`, `awaiting_human` (for `/v1/agent/{id}` and `/v1/interact/{id}`), and poll exhaustion (`processing` or `scraping` still returned on run `23`) separately.
+
+When `status` is `completed`, the first `completed` response carries the full document (`markdown`, `json`, `screenshot`, `videos`, or `data`). When `status` is `failed`, read `error` (split on `:` for the machine code, such as `step_failed`, `app_not_installed`, or `queue_expired`) and route to your alert or error branch without automatically re-running `POST`. On poll exhaustion, keep `$('Start Scrape').first().json.id` for later `GET` inspection and never re-POST to poll.
+
+<Note>
+If `GET /v1/scrape/{id}`, `GET /v1/search/{id}`, or `GET /v1/agent/{id}` returns HTTP `503` with `result_unavailable`, treat it as a terminal read error for that run and inspect logs before starting a new task.
+</Note>
+
+## Option 2: Built-in MCP Client node (HTTP Streamable)
+
+Use n8n's built-in **MCP Client** node (`n8n-nodes-langchain.mcpclient`) to call Lusor tools as workflow steps over **HTTP Streamable**.
+
+1. Add an **MCP Client** node to your workflow.
+2. Set **Server Transport** to **HTTP Streamable**.
+3. Set **MCP Endpoint URL** to:
+
+```text
+https://mcp.lusor.ai/mcp
+```
+
+4. Set **Authentication** to **Bearer Auth** and create a saved **Bearer Auth** credential with **Bearer Token** set to your `lusor_...` workspace API key. n8n sends `Authorization: Bearer <token>`, which exposes all 26 workspace API-key tools.
+5. Set **Tool** to `lusor_list_phones` for a read-only first check.
+6. Keep **Input Mode** on **Manual** with no arguments (or switch to **JSON** and pass `{}`).
+7. Under **Options**, raise **Timeout** (in milliseconds) before calling longer-running tools such as `lusor_scrape` or `lusor_agent`.
+
+### Expected first-check result
+
+Running `lusor_list_phones` with `{}` returns a structured `phones` list (with each phone's id, name, and online status) and a `hint` field. It performs no phone actions, opens no apps, and spends zero Lusor credits.
+
+Remote MCP tool inputs differ from the REST `/v1` JSON schema: for example, `lusor_agent` accepts `phone_id`, `prompt`, `schema`, `wait_seconds`, and `max_duration_seconds` (a runtime cap only, not REST's `maxCredits`), and `lusor_agent_status` checks progress and `awaiting_human` questions. Inspect each selected tool's schema in n8n before wiring parameters.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `401 unauthenticated` or `invalid_api_key` | Missing, revoked, or misnamed credential header | Verify your **Header Auth** credential uses exact header Name `X-Api-Key`, or your **Bearer Auth** credential holds a valid `lusor_...` workspace key. |
+| `400 device_required`, `no_device`, or `unknown_device` | Workspace has multiple phones without `device`, has no phone, or received an invalid phone id | Call `GET /v1/devices` or `lusor_list_phones` first and pass a valid phone id in `"device"`. |
+| `409 device_paused` | Target phone is paused and does not queue tasks | Resume the phone in the Lusor app or via `PATCH /v1/devices/{deviceId}` with `{"paused": false}` before starting tasks. |
+| `400 unsupported_format` on `/v1/search` | Video search is not enabled on this workspace, or `format` is not `video` | Confirm hosted video search is enabled for your workspace and send `"format": "video"` with `app` set to `tiktok`, `instagram`, or `youtube`. |
+| Duplicate runs or extra credit spend | Polling loop re-triggered `Start Scrape` or re-POSTed after poll exhaustion | Connect the **If** true branch only to **Wait**, bound status checks with `$runIndex < 23`, and keep `$('Start Scrape').first().json.id` on exhaustion instead of re-POSTing. |
+| MCP Client fails to connect | Wrong transport or endpoint URL | Set **Server Transport** to **HTTP Streamable**, URL to `https://mcp.lusor.ai/mcp`, and **Authentication** to **Bearer Auth**. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Create workspace API keys and review header and workspace scoping rules.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Read app screens into Markdown, page-checked JSON fields, and screenshots.
+  </Card>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and OAuth vs API-key permissions.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Review phone safety boundaries, human approvals, and REST spend caps.
+  </Card>
+</CardGroup>

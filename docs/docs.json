@@ -236,8 +236,11 @@
           {
             "group": "Integrations",
             "pages": [
+              "connect/clay",
               "connect/firecrawl",
+              "connect/gumloop",
               "connect/langchain",
+              "connect/n8n",
               "connect/vercel-ai-sdk"
             ]
           }
