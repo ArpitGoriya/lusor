@@ -3,15 +3,15 @@ title: "Flowise"
 description: "Connect Flowise Agentflows and Chatflows to Lusor today through Custom MCP over Streamable HTTP at https://mcp.lusor.ai/mcp using {{$vars.lusorApiKey}}, or Agentflow V2 HTTP and Custom Tools."
 ---
 
-Give Flowise Agentflows and Chatflows real iPhone and Android app control today with zero custom node package installs. Connect Flowise's built-in **Custom MCP** tool over **Streamable HTTP** to `https://mcp.lusor.ai/mcp` using a Flowise Variable (`{{$vars.lusorApiKey}}`), or call `https://api.lusor.ai/v1/*` directly from **Agentflow V2 HTTP** nodes and JavaScript **Custom Tools**.
+Give self-hosted Flowise Agentflows and Chatflows real iPhone and Android app control today with zero custom node package installs. Connect Flowise's built-in **Custom MCP** tool over **Streamable HTTP** to `https://mcp.lusor.ai/mcp` using a Flowise Variable (`{{$vars.lusorApiKey}}`), or call `https://api.lusor.ai/v1/*` directly from **Agentflow V2 HTTP** nodes and JavaScript **Custom Tools**.
 
 <Note>
-A standalone Lusor Flowise marketplace node package is not yet published on npm. Connect Flowise Cloud and self-hosted instances today using Flowise's built-in **Custom MCP**, **Agentflow V2 HTTP**, and **Custom Tool** nodes.
+The upstream [FlowiseAI/Flowise repository is archived read-only](https://github.com/FlowiseAI/Flowise/discussions/6727). Self-hosted Flowise instances (such as Flowise 3.1.4 and active community forks) continue to connect directly to Lusor today using Flowise's built-in **Custom MCP**, **Agentflow V2 HTTP**, and **Custom Tool** nodes, with no custom node package install required.
 </Note>
 
 ## Prerequisites
 
-- **Flowise Cloud** or a **self-hosted Flowise** instance (with **Agentflow V2** or **Chatflows**).
+- A **self-hosted Flowise** instance (such as Flowise 3.1.4 or an active community fork, with **Agentflow V2** or **Chatflows**).
 - **Lusor workspace API key.** Create a key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**. Keys start with `lusor_` and are shown once. See [Authentication](/authentication).
 - **A connected phone.** Pair your own iPhone or Android phone, or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud) under **Phones**. A single-phone workspace uses its only phone when `device` is omitted. When your workspace has multiple phones, call `lusor_list_phones` or `GET /v1/devices` and include `phone_id` (MCP) or `device` (REST).
 
@@ -141,7 +141,7 @@ Always keep `redirect: "manual"` so `X-Api-Key` never follows cross-origin redir
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Available Actions is empty in Custom MCP | Missing `lusorApiKey` variable, wrong JSON syntax, or no selected actions | Confirm `lusorApiKey` exists in **Variables**, verify `"Authorization": "Bearer {{$vars.lusorApiKey}}"`, click refresh on **Available Actions**, and check the tools you want enabled. |
-| Cannot find a Lusor node in Flowise Marketplace | A standalone Lusor Flowise node package is not yet published on npm | Use Flowise's built-in **Custom MCP** tool, **Agentflow V2 HTTP** nodes, or a JavaScript **Custom Tool** today. |
+| Cannot find a built-in Lusor node in Flowise | Flowise does not bundle a Lusor node, and upstream FlowiseAI/Flowise is archived read-only | Use Flowise's built-in **Custom MCP** tool, **Agentflow V2 HTTP** nodes, or a JavaScript **Custom Tool** on your self-hosted instance. |
 | `401 unauthenticated` or `invalid_api_key` | Wrong header for REST vs MCP, or revoked key | Use `Authorization: Bearer {{$vars.lusorApiKey}}` in Custom MCP (`https://mcp.lusor.ai/mcp`) and `X-Api-Key: {{$vars.lusorApiKey}}` in HTTP/Custom Tool calls (`https://api.lusor.ai/v1/*`). |
 | `400 device_required` or `unknown_device` | Workspace has multiple phones without `phone_id` / `device` | Call `lusor_list_phones` or `GET /v1/devices` and pass the exact phone id. |
 | `409 device_paused` | Target phone is paused and does not queue tasks | Resume the phone in the Lusor app or via `PATCH /v1/devices/{deviceId}` with `{"paused": false}`. |

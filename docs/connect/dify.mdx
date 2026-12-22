@@ -3,9 +3,7 @@ title: "Dify"
 description: "Connect Dify agents, chatflows, and workflows to Lusor over Streamable HTTP MCP or Dify HTTP Request nodes."
 ---
 
-Connect Dify to Lusor in two ways that work today without a separate marketplace install: register Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through Dify's built-in **Add MCP Server (HTTP)** screen, or call the Lusor REST API (`https://api.lusor.ai/v1`) from Dify **HTTP Request** nodes with a Secret environment variable.
-
-A Dify Marketplace plugin is not published yet. Both paths below use features already built into Dify Cloud and self-hosted Dify.
+Connect Dify to Lusor in three ways: install the [Lusor plugin from the Dify Marketplace](https://marketplace.dify.ai/plugin/lusor-ai/lusor), register Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through Dify's built-in **Add MCP Server (HTTP)** screen, or call the Lusor REST API (`https://api.lusor.ai/v1`) from Dify **HTTP Request** nodes with a Secret environment variable.
 
 ## Prerequisites
 
@@ -13,7 +11,30 @@ A Dify Marketplace plugin is not published yet. Both paths below use features al
 - **A Lusor workspace API key or Lusor account.** Create a workspace key in the [Lusor app](https://app.lusor.ai) under **API keys** to access all 26 API-key MCP tools and `/v1` REST routes, or sign in with OAuth for the 19 sign-in MCP tools. See [Authentication](/authentication).
 - **A connected phone.** Pair your own iPhone or Android phone, or add a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud) under **Phones**.
 
-## Option 1: Built-in Add MCP Server (HTTP)
+## Option 1: Lusor plugin on Dify Marketplace
+
+Install the [Lusor plugin from the Dify Marketplace](https://marketplace.dify.ai/plugin/lusor-ai/lusor) in Dify Cloud or self-hosted Dify to add native Lusor tools to your workflows, chatflows, and agents.
+
+### 1. Install and authorize the plugin
+
+1. Open [Lusor on Dify Marketplace](https://marketplace.dify.ai/plugin/lusor-ai/lusor) and install the plugin into your Dify workspace.
+2. Create a workspace API key in the [Lusor app](https://app.lusor.ai) under **API keys** and enter it in the Lusor plugin provider credentials.
+3. Dify validates the key against `GET /v1/devices` using the `X-Api-Key` header.
+
+### 2. Available plugin tools
+
+| Tool | Endpoint | Purpose |
+| --- | --- | --- |
+| `scrape` | `POST /v1/scrape`, `GET /v1/scrape/{id}` | Read one app screen or web URL as Markdown, structured JSON, screenshot, or video data. |
+| `search` | `POST /v1/search`, `GET /v1/search/{id}` | Search videos inside TikTok, Instagram, or YouTube on eligible workspaces. |
+| `crawl` | `POST /v1/crawl`, `GET /v1/crawl/{id}` | Walk multiple pages inside a mobile app from a starting `app://` address. |
+| `map` | `POST /v1/map` | List known `app://` screen addresses from the Lusor app index without touching a phone. |
+| `interact` | `POST /v1/interact`, `POST /v1/interact/{id}`, `GET /v1/interact/{id}`, `POST /v1/interact/{id}/stop` | Run multi-turn interactions with `prompt`, JavaScript `page.*` `code`, or 0-based `direct` actions (`ref` + `seq`, 0-based `text`/`desc`/`res` selectors, or `x`/`y` coordinates). |
+| `agent` | `POST /v1/agent`, `GET /v1/agent/{id}` | Run an autonomous mobile agent task with optional JSON Schema output. |
+
+Plugin source code lives at [github.com/lusor-ai/lusor/tree/main/integrations/dify](https://github.com/lusor-ai/lusor/tree/main/integrations/dify).
+
+## Option 2: Built-in Add MCP Server (HTTP)
 
 Dify imports tools from remote Streamable HTTP MCP servers directly into Agent apps, Agent nodes, and Workflow Tool nodes.
 
@@ -50,7 +71,7 @@ When calling `lusor_agent` over remote MCP from a Dify agent or workflow:
 - Read `id` and `status` from the response. While the task is in progress, `status` is `started`, `queued`, `running`, or `executing`. When it finishes, `status` is `completed` and the response carries `result` plus optional `data` (only when `schema` was set and returned) and optional `recording.urls` (only when a recording is available; neither field is always returned).
 - If the task is still active, poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
 
-## Option 2: Dify HTTP Request nodes (`/v1` REST API)
+## Option 3: Dify HTTP Request nodes (`/v1` REST API)
 
 Use Dify **HTTP Request** nodes when you want deterministic workflow steps, `maxCredits` spend caps on REST `POST /v1/agent`, or explicit polling loops without exposing MCP tools to an LLM.
 
