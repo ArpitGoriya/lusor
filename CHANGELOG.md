@@ -4,6 +4,12 @@ Full release notes are on [GitHub Releases](https://github.com/lusor-ai/lusor/re
 The SDK keeps its own changelog in [`packages/sdk/CHANGELOG.md`](packages/sdk/CHANGELOG.md),
 with the same versions as [`@lusor/sdk`](https://www.npmjs.com/package/@lusor/sdk) on npm.
 
+## 0.7.5 (2026-12-22)
+
+- **First-run CLI GitHub star nudge (`packages/cli`, `lusor-ai@0.2.5`).** Local `run`, `scrape`, `crawl`, and `interact` runs now print a once-per-user GitHub star nudge to `stderr` after the first successful run. It is suppressed on non-TTY `stderr` and when `CI`, `--json`, `LUSOR_NO_STAR_NUDGE`, or `DO_NOT_TRACK` is set, and persists state at `~/.lusor/star-nudge-shown` (or under `$LUSOR_STATE_DIR` or `$XDG_STATE_HOME`).
+- **Post-first-run GitHub star onboarding updates (`onboarding.md`, `docs/llms.txt`, `challenges/README.md`, `skills-unverified/README.md`).** Updated onboarding, challenge, and skill guides with a post-first-run GitHub star prompt.
+- **Workflow, IDE, and framework integrations (`integrations/`, `examples/`, `docs/connect/`).** Added integration packages for `n8n`, `dify`, `crewai`, `activepieces`, `langflow`, `flowise`, `zed`, `continue`, `roo-code`, and `vscode`, runnable examples under `examples/`, and 31 new `docs/connect/` guides.
+
 ## 0.7.4 (2026-12-21)
 
 - **1-prompt agent onboarding (`README.md`, `onboarding.md`).** Added a copyable 1-prompt setup box to the top of `README.md` and a standalone `onboarding.md` guide covering local Android and iPhone setup (`npx lusor-ai`) and Remote MCP (`https://mcp.lusor.ai/mcp`) for Claude Code, Codex, Cursor, ChatGPT, Hermes, OpenCode, and Pi.

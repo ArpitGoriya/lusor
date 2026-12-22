@@ -15,10 +15,11 @@ Pick Track 2 (`custom-app-eval`) to stand out. Every submission covers a unique 
 
 ## Fork and pull request workflow
 
-1. Fork [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor). You can optionally star or watch the repository to get updates when new challenges are added.
-2. Clone your fork and create a branch for your submission.
-3. Complete either Track 1 or Track 2 using the setup and verification commands below.
-4. Commit only files under `challenges/submissions/` in your own handle directory and open a pull request against `lusor-ai/lusor`.
+1. Star [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor) on GitHub, and follow and like [Lusor on LinkedIn](https://www.linkedin.com/company/lusor).
+2. Fork [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor).
+3. Clone your fork and create a branch for your submission.
+4. Complete either Track 1 or Track 2 using the setup and verification commands below.
+5. Commit only files under `challenges/submissions/` in your own handle directory and open a pull request against `lusor-ai/lusor`.
 
 See [`submissions/README.md`](submissions/README.md) for folder layouts and pull request rules.
 

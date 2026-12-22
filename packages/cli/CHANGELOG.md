@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.5]
+
+- Added a once-per-user GitHub star nudge written to `stderr` after the first successful local `run`, `scrape`, `crawl`, or `interact` run. The nudge is suppressed when `stderr` is not a TTY or when `CI`, `--json`, `LUSOR_NO_STAR_NUDGE`, or `DO_NOT_TRACK` is set, and completion is persisted at `~/.lusor/star-nudge-shown` (or under `$LUSOR_STATE_DIR` or `$XDG_STATE_HOME`).
+
 ## [0.2.4]
 
 - Local Windows runs no longer fail with `EPERM` from directory or file `fchmod` during artifact and session directory setup, while still refusing symlink and non-directory targets on Windows and enforcing `0o700`/`0o600` permissions on POSIX.

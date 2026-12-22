@@ -10,13 +10,14 @@ folder per app, with a `SKILL.md` file starting with `name`, `description`,
 
 ## Contributing a skill
 
-1. Add `skills-unverified/<app>/SKILL.md`. Add optional
+1. Star [`lusor-ai/lusor`](https://github.com/lusor-ai/lusor) on GitHub, and follow and like [Lusor on LinkedIn](https://www.linkedin.com/company/lusor).
+2. Add `skills-unverified/<app>/SKILL.md`. Add optional
    `author: your-github-handle` in the `SKILL.md` front matter so your credit
    is kept when the skill is moved to `skills/`. Keep it to navigation and app
    use, and leave out personal data, credentials and account names.
-2. In the pull request, describe the tasks you used it for, and the phone, OS
+3. In the pull request, describe the tasks you used it for, and the phone, OS
    version and app version you tested on.
-3. The skill is reviewed, run on a real phone, and moved to `skills/` with a
+4. The skill is reviewed, run on a real phone, and moved to `skills/` with a
    `verification.json` once it passes.
 
 By submitting a pull request here, contributors confirm the skill is their own

@@ -12,6 +12,7 @@ import {
   resolveLocalRexDevice,
   runRexCommand,
 } from "./rex.js";
+import { maybePrintStarNudge } from "./star-nudge.js";
 
 const USAGE = `lusor ${version}: run Lusor's phone agent, scrapes and crawls on your own Android phone or iPhone, or on Lusor Cloud.
 
@@ -774,6 +775,9 @@ async function main(argv: string[]): Promise<number> {
       if (activeStatusCommand) {
         emitRexStatus(exitCode === 0 ? "done" : "error", exitCode === 0 ? `lusor ${activeStatusCommand}` : `lusor ${activeStatusCommand} failed`);
         activeStatusCommand = undefined;
+      }
+      if (exitCode === 0 && STATUS_COMMANDS.has(command)) {
+        maybePrintStarNudge({ argv });
       }
       return exitCode;
     }
