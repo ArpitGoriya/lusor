@@ -249,7 +249,7 @@
 - [Gumloop](https://docs.lusor.ai/connect/gumloop.md): Connect Lusor's remote MCP server to Gumloop agents through Add Custom MCP to read and drive real iPhone and Android apps.
 - [LangChain](https://docs.lusor.ai/connect/langchain.md): Load Lusor's MCP tools into a LangChain or LangGraph agent in TypeScript or Python with MCPAdapter.
 - [Mastra](https://docs.lusor.ai/connect/mastra.md): Connect Mastra agents to Lusor over Streamable HTTP MCP with @mastra/mcp MCPClient, or wrap @lusor/sdk calls with @mastra/core createTool.
-- [n8n](https://docs.lusor.ai/connect/n8n.md): Connect n8n to Lusor with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP.
+- [n8n](https://docs.lusor.ai/connect/n8n.md): Install n8n-nodes-lusor on self-hosted n8n, or connect n8n Cloud with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP.
 - [OpenAI Agents SDK](https://docs.lusor.ai/connect/openai-agents-sdk.md): Connect the OpenAI Agents SDK (@openai/agents) to Lusor over Streamable HTTP MCP or wrap @lusor/sdk calls as typed Zod tools.
 - [Vercel AI SDK](https://docs.lusor.ai/connect/vercel-ai-sdk.md): Connect the Vercel AI SDK to Lusor's MCP server with @ai-sdk/mcp, or wrap @lusor/sdk calls as typed tools.
 - [Help Center](https://docs.lusor.ai/help/index.md): How to use the Lusor app: set up phones, run your first task, and manage your plan, team and account.

@@ -22,9 +22,11 @@ Load `LUSOR_API_KEY` (and `ANTHROPIC_API_KEY` only when running model turns) fro
 
 ## Option 1: Remote HTTP MCP in `query()`
 
-In TypeScript code, `McpHttpServerConfig` requires `type: "http"` (not `"streamable-http"`). Every tool from a server registered under key `lusor` is named `mcp__lusor__<tool-name>` and must be explicitly allowed in `options.allowedTools` before Claude can call it.
+In TypeScript code, `McpHttpServerConfig` requires `type: "http"` (not `"streamable-http"`). Every tool from a server registered under key `lusor` is named `mcp__lusor__<tool-name>`.
 
-Start with a minimal read-only allowlist (`mcp__lusor__lusor_list_phones` and `mcp__lusor__lusor_check_connection`) so your first query spends zero Lusor credits and cannot act on a phone. Gate `query()` behind an explicit opt-in (`RUN_AGENT_TURN=1`) so you control when model calls run.
+`options.allowedTools` pre-approves the listed tools so Claude can run them without a permission prompt. It does **not** hide or remove other tools from the `lusor` server or built-in tools. Unlisted tools stay visible and follow `permissionMode`, `disallowedTools`, hooks, settings files, or your `canUseTool` callback.
+
+To deny unlisted calls that require approval instead of prompting, pair `allowedTools` with `permissionMode: "dontAsk"`. Built-in tools that need no approval in `default` mode and allow rules from loaded settings files still apply unless you block them with `disallowedTools`, `settingSources`, or a `PreToolUse` hook, and `allowedTools` does not constrain `bypassPermissions` mode. Start by pre-approving only read-only phone checks (`mcp__lusor__lusor_list_phones` and `mcp__lusor__lusor_check_connection`) alongside `permissionMode: "dontAsk"`, and gate `query()` behind an explicit opt-in (`RUN_AGENT_TURN=1`) so you control when model turns run.
 
 ```ts claude-mcp.ts
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -52,6 +54,7 @@ if (process.env.RUN_AGENT_TURN === "1" && process.env.ANTHROPIC_API_KEY?.trim())
         "mcp__lusor__lusor_list_phones",
         "mcp__lusor__lusor_check_connection",
       ],
+      permissionMode: "dontAsk",
       maxTurns: 5,
     },
   })) {
@@ -66,7 +69,7 @@ if (process.env.RUN_AGENT_TURN === "1" && process.env.ANTHROPIC_API_KEY?.trim())
 }
 ```
 
-When your agent is ready to read screens or drive apps, add only the exact named tools that workflow needs (such as `mcp__lusor__lusor_scrape`, `mcp__lusor__lusor_interact`, `mcp__lusor__lusor_agent`, and `mcp__lusor__lusor_agent_status`) to `options.allowedTools` instead of using wildcard approvals. You can inspect live server connectivity at runtime with `mcpServerStatus()` on the query stream.
+When your agent is ready to read screens or drive apps, pre-approve only the exact named tools that workflow needs (such as `mcp__lusor__lusor_scrape`, `mcp__lusor__lusor_interact`, `mcp__lusor__lusor_agent`, and `mcp__lusor__lusor_agent_status`) in `options.allowedTools` instead of using wildcard approvals. Keep `permissionMode: "dontAsk"` to deny unresolved calls automatically, or switch to a prompting mode such as `permissionMode: "default"` if you want a `canUseTool` callback to decide unresolved calls (`canUseTool` does not run in `permissionMode: "dontAsk"` or for calls already approved by loaded settings rules). To block specific tools regardless of an earlier allow rule, use `disallowedTools` or a denying `PreToolUse` hook. You can inspect live server connectivity at runtime with `mcpServerStatus()` on the query stream.
 
 Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`. It returns `id` and `status` (`started`, `queued`, `running`, or `executing` while in progress). When finished, `status` is `completed` with `result`, optional `data` (only when `schema` was set and returned), and optional `recording.urls` (only when a recording is available; neither field is always returned). Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`. Never call `lusor_agent` again as a poll.
 
@@ -130,6 +133,7 @@ if (process.env.RUN_AGENT_TURN === "1" && process.env.ANTHROPIC_API_KEY?.trim())
         "lusor-sdk": lusorSdkServer,
       },
       allowedTools: ["mcp__lusor-sdk__scrape_app_screen"],
+      permissionMode: "dontAsk",
       maxTurns: 5,
     },
   })) {
@@ -144,14 +148,15 @@ if (process.env.RUN_AGENT_TURN === "1" && process.env.ANTHROPIC_API_KEY?.trim())
 }
 ```
 
-You can register both `"lusor"` (remote HTTP MCP) and `"lusor-sdk"` (`createSdkMcpServer`) inside the same `options.mcpServers` object and allow only the exact `mcp__<server>__<tool>` names that turn needs.
+You can register both `"lusor"` (remote HTTP MCP) and `"lusor-sdk"` (`createSdkMcpServer`) inside the same `options.mcpServers` object. Pre-approve only the exact `mcp__<server>__<tool>` names that turn needs in `options.allowedTools`. Pair that with `permissionMode: "dontAsk"` to deny unresolved calls, or use a prompting mode such as `default` with a `canUseTool` callback (`canUseTool` does not run in `dontAsk` mode or for calls already approved by loaded settings rules), and add `disallowedTools` or a denying `PreToolUse` hook to block specific tools regardless of an earlier allow rule.
 
 ## Common failures and recovery
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Type error on `mcpServers.lusor.type` | Used `"streamable-http"` in code instead of `"http"` | Set `type: "http"` in `options.mcpServers` (`McpHttpServerConfig` declares `"http"` in code). |
-| Claude sees Lusor tools but never invokes them | Tools are missing from `options.allowedTools` | Add the exact tool names that turn needs (for example `"mcp__lusor__lusor_list_phones"` and `"mcp__lusor__lusor_check_connection"`) to `allowedTools`. |
+| Claude sees Lusor tools but calls are denied or skipped | MCP tools require approval and are not pre-approved in `options.allowedTools` or settings rules, or `permissionMode: "dontAsk"` denied an unresolved call before `canUseTool` could run | Pre-approve the exact tool names that turn needs (for example `"mcp__lusor__lusor_list_phones"` and `"mcp__lusor__lusor_check_connection"`) in `options.allowedTools`, or switch to a prompting mode such as `default` and handle unresolved calls in `canUseTool` (`canUseTool` does not run in `dontAsk` mode or for calls already approved by loaded settings rules). |
+| Unlisted tools run even when `allowedTools` is set | `allowedTools` pre-approves listed tools without hiding other tools, does not constrain `bypassPermissions`, and does not block tools that need no approval | Pair `allowedTools` with `permissionMode: "dontAsk"` to deny unlisted calls that need approval, avoid `bypassPermissions`, and add `disallowedTools` or a denying `PreToolUse` hook to block specific tools regardless of an earlier allow rule. |
 | `401` connecting to `https://mcp.lusor.ai/mcp` | Missing or invalid `Authorization: Bearer` header | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). |
 | `400 device_required` in `createSdkMcpServer` | Multiple phones exist and `device` was omitted | Read the target id from `await lusor.devices.list()` and set `LUSOR_DEVICE_ID` in your runtime environment. |
 

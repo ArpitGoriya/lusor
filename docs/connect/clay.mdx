@@ -45,7 +45,7 @@ Add an **HTTP API** enrichment column, switch to **Configure**, select your save
 - **Method**: `POST`
 - **Endpoint**: `https://api.lusor.ai/v1/scrape`
 - **Required field**: `url` (an `app://` address, or an `https://` web URL on Android). Optional fields include `formats` (defaults to `["markdown"]`), `maxScreens` (`1` to `50`, default `10`), `freshLaunch`, `read` (`"hybrid"` default or `"screen"`; `"tree"` returns `400 bad_request`), and `device` (required only when your workspace has more than one phone).
-- **Literal test body** (replace the `url` string via Clay's `/` column selector after testing 1 row):
+- **Literal test body (English-language iPhone example):** `app://settings/general/about` opens Settings on an English-language iPhone. Literal `app://` paths match the visible screen titles on that phone's platform and language, so on Android or another language substitute your phone's visible path (for example `app://settings/about-phone` where Android Settings shows "About phone"). Replace the `url` string via Clay's `/` column selector after testing 1 row:
 
 ```json
 {
@@ -54,7 +54,7 @@ Add an **HTTP API** enrichment column, switch to **Configure**, select your save
 }
 ```
 
-To pull page-checked fields straight off the screen, include a `json` format schema in `formats` (see [Extract fields as JSON](/core/scrape/json)):
+To pull page-checked fields straight off the screen, include a `json` format schema in `formats` (see [Extract fields as JSON](/core/scrape/json)). As above, `app://settings/general/about` is an English-language iPhone path, so substitute your phone's visible path on Android or another language:
 
 ```json
 {

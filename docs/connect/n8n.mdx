@@ -1,19 +1,77 @@
 ---
 title: "n8n"
-description: "Connect n8n to Lusor with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP."
+description: "Install n8n-nodes-lusor on self-hosted n8n, or connect n8n Cloud with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP."
 ---
 
-Connect n8n workflows to Lusor in two ways that work today with n8n's built-in nodes: call the Lusor REST API (`https://api.lusor.ai/v1`) with the **HTTP Request** node and a bounded polling loop, or invoke Lusor's 26 remote MCP tools from n8n's **MCP Client** node over HTTP Streamable.
+Connect n8n workflows and AI Agents to Lusor in three ways:
 
-Both methods authenticate with a workspace API key stored in n8n's encrypted credentials store. Keep API keys out of workflow JSON, static header fields, and expression strings.
+- **Self-hosted n8n**: install the official [`n8n-nodes-lusor`](https://www.npmjs.com/package/n8n-nodes-lusor) community node from npm (zero runtime dependencies, SLSA v1 provenance, built-in polling, and `usableAsTool: true` for n8n AI Agent nodes).
+- **n8n Cloud and zero-install setups**: call the Lusor REST API (`https://api.lusor.ai/v1`) with n8n's built-in **HTTP Request** node and a bounded polling loop, or invoke Lusor's 26 remote MCP tools from n8n's built-in **MCP Client** node over HTTP Streamable.
+
+All three methods authenticate with a workspace API key stored in n8n's encrypted credentials store. Keep API keys out of workflow JSON, static header fields, and expression strings.
 
 ## Prerequisites
 
-- **n8n Cloud or self-hosted n8n** with the built-in **HTTP Request**, **Wait**, **If**, and **MCP Client** nodes.
+- **Self-hosted n8n** (for `n8n-nodes-lusor` or built-in nodes) or **n8n Cloud** (for the built-in **HTTP Request**, **Wait**, **If**, and **MCP Client** nodes).
 - **Lusor workspace API key.** Create a key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**. Keys start with `lusor_` and are shown once. See [Authentication](/authentication).
-- **A connected phone.** Pair your own iPhone or Android phone, or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud) (Cloud Android or Cloud iPhone) under **Phones**. A single-phone workspace uses its only phone when `device` is omitted. If your workspace has more than one phone, read its id from `GET /v1/devices` or `lusor_list_phones` and include `device` in every task request.
+- **A connected phone.** Pair your own iPhone or Android phone, or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud) (Cloud Android or Cloud iPhone) under **Phones**. A single-phone workspace uses its only phone when `device` is omitted. If your workspace has more than one phone, read its id from `GET /v1/devices`, the Lusor node's **Device: List** operation, or `lusor_list_phones`, and include `device` in every task request.
 
-## Option 1: Built-in HTTP Request node
+## Option 1: Community node (`n8n-nodes-lusor`, self-hosted n8n)
+
+<Note>
+`n8n-nodes-lusor` (`0.1.0` on npm) is published as a community node for **self-hosted n8n** and is not yet listed as a Verified Community Node in n8n Cloud. On **n8n Cloud** or zero-install setups, use [Option 2 (HTTP Request)](#option-2-built-in-http-request-node-n8n-cloud-and-zero-install) or [Option 3 (MCP Client)](#option-3-built-in-mcp-client-node-http-streamable).
+</Note>
+
+### 1. Install `n8n-nodes-lusor`
+
+1. In your self-hosted n8n instance, open **Settings**, then **Community Nodes**, then **Install**.
+2. Enter the npm package name:
+
+```text
+n8n-nodes-lusor
+```
+
+3. Acknowledge the community node notice and select **Install**.
+
+`n8n-nodes-lusor` ships with zero runtime dependencies and uses n8n's authenticated HTTP helper.
+
+### 2. Create a Lusor API credential
+
+1. In n8n, open **Credentials**, select **Add credential**, and choose **Lusor API** (`lusorApi`).
+2. Fill in the credential fields:
+   - **API Key**: your `lusor_...` workspace API key from [app.lusor.ai](https://app.lusor.ai) under **Settings**, then **API Keys**. Requests send this key in the `X-Api-Key` header.
+   - **Base URL**: defaults to `https://api.lusor.ai`. Must use HTTPS, or loopback HTTP (`http://127.0.0.1` or `http://localhost`) for local testing.
+3. Save the credential. n8n tests it against `GET /v1/me`.
+
+### 3. Resources and AI Agent tool mode
+
+The Lusor node exposes seven resources with built-in **Wait for Completion** polling on async operations (disable **Wait for Completion** to return the accepted task `id` immediately):
+
+| Resource | Operations | Notes |
+| --- | --- | --- |
+| **Scrape** | Scrape Page, Get Status | Open `app://` paths (for example `app://settings/general/about` on an English-language iPhone), `app://clipboard`, `app://notifications`, or Android HTTPS URLs and return Markdown, JSON Schema fields, screenshots, or video. |
+| **Search** | Search Videos, Get Status | Search TikTok, Instagram, or YouTube inside the real mobile app on enabled workspaces and return video summaries, captions, and transcripts. |
+| **Crawl** | Crawl App, Get Status, Get Errors | Walk multiple screens with depth limits, path include/exclude filters, and `continueFrom` resume handles. |
+| **Map** | Map App Screens | List known `app://` screen addresses synchronously without touching a phone. |
+| **Interact** | Start Turn, Continue Turn, Get State, Stop | Run `prompt`, `code`, or `direct` turns using 0-based addressing only: snapshot refs (`e0..eN` with optional `seq`), 0-based declarative selectors (`text`, `desc`, or `res` with optional `index`), visual descriptions in `code` mode (`page.getByDescription`), and `{ x, y }` coordinates. Legacy 1-based bare `index` is not supported. |
+| **Agent** | Run, Get Status, Stop | Run autonomous tasks on a real iPhone or Android phone with optional JSON Schema output and `maxCredits` spend caps. |
+| **Device** | List, Get | List workspace phones or fetch one phone by device ID. |
+
+Because the node sets `usableAsTool: true`, you can attach Lusor directly to an n8n **AI Agent** node: open the **AI Agent** node, select **Add Tool**, choose **Lusor**, and attach one or more operations (for example **Scrape**, **Interact**, and **Agent**).
+
+### 4. Starter workflow templates
+
+Five importable JSON workflow templates are available at [`github.com/lusor-ai/lusor/tree/main/integrations/n8n/templates`](https://github.com/lusor-ai/lusor/tree/main/integrations/n8n/templates):
+
+1. `01-tiktok-instagram-research-to-sheets.json`: Search TikTok and Instagram videos and append normalized rows to Google Sheets.
+2. `02-mobile-app-price-monitor-to-slack.json`: Scrape a mobile product screen on an hourly schedule with JSON Schema extraction and alert Slack on price drops.
+3. `03-firecrawl-lusor-mobile-enrichment.json`: Combine a Firecrawl web scrape with a Lusor mobile app scrape and screenshot.
+4. `04-ai-agent-with-lusor-phone-tools.json`: Wire an n8n AI Agent with Lusor Scrape, Agent, and Interact tools.
+5. `05-multi-screen-app-crawl-to-webhook.json`: Map known app screens, crawl multiple pages, compile a Markdown digest, and send it to a webhook.
+
+Download a template file, open **Import from File** in your self-hosted n8n workflow menu, and assign your saved **Lusor API** credential.
+
+## Option 2: Built-in HTTP Request node (n8n Cloud and zero-install)
 
 Accepted asynchronous task starts (`POST /v1/scrape`, `POST /v1/search`, `POST /v1/agent`, `POST /v1/crawl`, and `POST /v1/interact`) return HTTP `202` with a task `id` (synchronous routes such as `POST /v1/map` and `POST /v1/interact/{id}/stop` return HTTP `200`, and refused starts return `4xx`). Retain that `id`, wait a bounded interval, and read the matching `GET` status route until `status` leaves its running state.
 
@@ -40,6 +98,8 @@ Add an **HTTP Request** node named `Start Scrape`:
 - **URL**: `https://api.lusor.ai/v1/scrape`
 - **Authentication**: **Generic Credential Type**, then **Header Auth**, then `Lusor API Key`
 - **Send Body**: enabled, **Body Content Type**: `JSON`, **Specify Body**: `Using JSON`
+
+The sample path `app://settings/general/about` below opens Settings on an English-language iPhone. Literal `app://` paths match the visible screen titles on that phone's platform and language, so on Android or another language substitute your phone's visible path (for example `app://settings/about-phone` where Android Settings shows "About phone").
 
 ```json
 {
@@ -92,7 +152,7 @@ When `status` is `completed`, the first `completed` response carries the full do
 If `GET /v1/scrape/{id}`, `GET /v1/search/{id}`, or `GET /v1/agent/{id}` returns HTTP `503` with `result_unavailable`, treat it as a terminal read error for that run and inspect logs before starting a new task.
 </Note>
 
-## Option 2: Built-in MCP Client node (HTTP Streamable)
+## Option 3: Built-in MCP Client node (HTTP Streamable)
 
 Use n8n's built-in **MCP Client** node (`n8n-nodes-langchain.mcpclient`) to call Lusor tools as workflow steps over **HTTP Streamable**.
 
@@ -119,7 +179,9 @@ Remote MCP tool inputs differ from the REST `/v1` JSON schema: for example, `lus
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `401 unauthenticated` or `invalid_api_key` | Missing, revoked, or misnamed credential header | Verify your **Header Auth** credential uses exact header Name `X-Api-Key`, or your **Bearer Auth** credential holds a valid `lusor_...` workspace key. |
+| Cannot install `n8n-nodes-lusor` on n8n Cloud | `n8n-nodes-lusor` is published on npm for self-hosted n8n and is not yet a Verified Community Node in n8n Cloud | Use Option 2 (built-in **HTTP Request**) or Option 3 (built-in **MCP Client**) on n8n Cloud, or install `n8n-nodes-lusor` on self-hosted n8n. |
+| **Lusor API** credential test fails (`GET /v1/me`) | Invalid or revoked API key, or a non-HTTPS Base URL outside loopback | Verify your `lusor_...` key under **Settings**, then **API Keys**, and keep **Base URL** at `https://api.lusor.ai` (or `http://127.0.0.1` / `http://localhost` for local testing). |
+| `401 unauthenticated` or `invalid_api_key` | Missing, revoked, or misnamed credential header | Verify your **Lusor API** or **Header Auth** credential uses `X-Api-Key`, or your **Bearer Auth** credential holds a valid `lusor_...` workspace key. |
 | `400 device_required`, `no_device`, or `unknown_device` | Workspace has multiple phones without `device`, has no phone, or received an invalid phone id | Call `GET /v1/devices` or `lusor_list_phones` first and pass a valid phone id in `"device"`. |
 | `409 device_paused` | Target phone is paused and does not queue tasks | Resume the phone in the Lusor app or via `PATCH /v1/devices/{deviceId}` with `{"paused": false}` before starting tasks. |
 | `400 unsupported_format` on `/v1/search` | Video search is not enabled on this workspace, or `format` is not `video` | Confirm hosted video search is enabled for your workspace and send `"format": "video"` with `app` set to `tiktok`, `instagram`, or `youtube`. |
