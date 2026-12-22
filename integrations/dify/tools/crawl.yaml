@@ -1,0 +1,123 @@
+identity:
+  name: crawl
+  author: lusor-ai
+  label:
+    en_US: Crawl App Pages
+description:
+  human:
+    en_US: Walk multiple pages inside a mobile app starting from an app:// address and return extracted pages.
+  llm: Crawl multiple pages of a mobile app starting from an app:// address and return all discovered pages.
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: Starting App Address
+    human_description:
+      en_US: App address to start crawling from (such as app://settings).
+    llm_description: Starting app:// address for the crawl.
+    form: llm
+  - name: limit
+    type: number
+    required: false
+    label:
+      en_US: Page Limit
+    human_description:
+      en_US: Maximum number of pages to read.
+    llm_description: Maximum number of pages to crawl.
+    form: form
+  - name: max_discovery_depth
+    type: number
+    required: false
+    label:
+      en_US: Max Discovery Depth
+    human_description:
+      en_US: Maximum navigation depth below the starting address.
+    llm_description: Maximum navigation depth to crawl.
+    form: form
+  - name: include_paths
+    type: string
+    required: false
+    label:
+      en_US: Include Paths
+    human_description:
+      en_US: Comma-separated path patterns or JSON array of patterns to include.
+    llm_description: Optional path patterns to include in the crawl.
+    form: form
+  - name: exclude_paths
+    type: string
+    required: false
+    label:
+      en_US: Exclude Paths
+    human_description:
+      en_US: Comma-separated path patterns or JSON array of patterns to exclude.
+    llm_description: Optional path patterns to exclude from the crawl.
+    form: form
+  - name: halt_on_interruption
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Halt on Interruption
+    human_description:
+      en_US: Stop the crawl if a popup or prompt blocks the app instead of backing out.
+    llm_description: Whether to stop if an interruption appears over the app.
+    form: form
+  - name: fresh_launch
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Fresh Launch
+    human_description:
+      en_US: Stop and cold-launch the app before starting the crawl.
+    llm_description: Whether to cold-launch the app before crawling.
+    form: form
+  - name: read
+    type: select
+    required: false
+    label:
+      en_US: Read Mode
+    human_description:
+      en_US: Screen reading mode. Leave empty for the Lusor default (hybrid).
+    llm_description: Optional screen reading mode (hybrid or screen).
+    form: form
+    options:
+      - value: hybrid
+        label:
+          en_US: Hybrid (Default)
+      - value: screen
+        label:
+          en_US: Screen
+  - name: device
+    type: string
+    required: false
+    label:
+      en_US: Device ID
+    human_description:
+      en_US: Optional Lusor device ID.
+    llm_description: Optional Lusor device ID.
+    form: form
+  - name: wait
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Wait for Completion
+    human_description:
+      en_US: Poll GET /v1/crawl/{id} until the crawl finishes.
+    llm_description: Whether to wait for the crawl task to finish before returning.
+    form: form
+  - name: timeout_seconds
+    type: number
+    required: false
+    default: 180
+    label:
+      en_US: Timeout (Seconds)
+    human_description:
+      en_US: Maximum seconds to poll for completion (1 to 240).
+    llm_description: Maximum seconds to poll for completion.
+    form: form
+extra:
+  python:
+    source: tools/crawl.py

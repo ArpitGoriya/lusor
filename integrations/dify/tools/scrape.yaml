@@ -1,0 +1,114 @@
+identity:
+  name: scrape
+  author: lusor-ai
+  label:
+    en_US: Scrape App Screen
+description:
+  human:
+    en_US: Open an app address (app://...) or web URL on a real phone and extract Markdown, structured JSON, screenshots, or video data.
+  llm: Read one screen or page of a mobile app (app://settings/general/about) or web URL on a real phone and return Markdown, structured JSON, or screenshots.
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: Address or URL
+    human_description:
+      en_US: App address (such as app://settings/general/about) or web URL to open on the phone.
+    llm_description: App address (app://<app>/<path>) or web URL to scrape on the phone.
+    form: llm
+  - name: formats
+    type: string
+    required: false
+    default: markdown
+    label:
+      en_US: Formats
+    human_description:
+      en_US: Comma-separated formats (markdown, screenshot, video) or a JSON array of format strings/objects.
+    llm_description: Output formats to request, such as markdown or markdown,screenshot.
+    form: form
+  - name: schema_json
+    type: string
+    required: false
+    label:
+      en_US: Extraction JSON Schema
+    human_description:
+      en_US: Optional JSON Schema object for structured JSON extraction from the screen.
+    llm_description: Optional JSON Schema string to extract structured fields from the screen.
+    form: form
+  - name: app
+    type: string
+    required: false
+    label:
+      en_US: Target App
+    human_description:
+      en_US: Optional app name or package ID to open a web URL in (such as firefox or amazon).
+    llm_description: Optional app name or package ID used to open a web URL.
+    form: form
+  - name: device
+    type: string
+    required: false
+    label:
+      en_US: Device ID
+    human_description:
+      en_US: Optional Lusor device ID. Omit to use the default connected phone in the workspace.
+    llm_description: Optional Lusor device ID.
+    form: form
+  - name: read
+    type: select
+    required: false
+    label:
+      en_US: Read Mode
+    human_description:
+      en_US: Screen reading mode. Leave empty for the Lusor default (hybrid).
+    llm_description: Optional screen reading mode (hybrid or screen).
+    form: form
+    options:
+      - value: hybrid
+        label:
+          en_US: Hybrid (Default)
+      - value: screen
+        label:
+          en_US: Screen
+  - name: max_screens
+    type: number
+    required: false
+    label:
+      en_US: Max Screens
+    human_description:
+      en_US: Maximum number of screens to scroll and read (1 to 50).
+    llm_description: Maximum number of screens to scroll and read (1 to 50).
+    form: form
+  - name: fresh_launch
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Fresh Launch
+    human_description:
+      en_US: Stop and cold-launch the app before opening the address.
+    llm_description: Whether to stop and cold-launch the app before scraping.
+    form: form
+  - name: wait
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Wait for Completion
+    human_description:
+      en_US: Poll GET /v1/scrape/{id} until the scrape finishes. Disable to return the task ID immediately.
+    llm_description: Whether to wait for the scrape task to finish before returning.
+    form: form
+  - name: timeout_seconds
+    type: number
+    required: false
+    default: 120
+    label:
+      en_US: Timeout (Seconds)
+    human_description:
+      en_US: Maximum seconds to poll for completion (1 to 240).
+    llm_description: Maximum seconds to poll for completion.
+    form: form
+extra:
+  python:
+    source: tools/scrape.py

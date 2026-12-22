@@ -1,0 +1,69 @@
+{
+  "name": "n8n-nodes-lusor",
+  "version": "0.1.0",
+  "description": "n8n community node for Lusor mobile app data and real iPhone and Android automation",
+  "keywords": [
+    "n8n-community-node-package",
+    "lusor",
+    "mobile",
+    "iphone",
+    "ios",
+    "android",
+    "app-data",
+    "scrape",
+    "crawl",
+    "ai-agent"
+  ],
+  "license": "MIT",
+  "homepage": "https://lusor.ai",
+  "author": {
+    "name": "Lusor",
+    "email": "support@lusor.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lusor-ai/lusor.git",
+    "directory": "integrations/n8n"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run typecheck && npm run build && npm run lint && npm test"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "LICENSE",
+    "README.md"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/LusorApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Lusor/Lusor.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "^1.6.5",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.29.0",
+    "n8n-workflow": "^3.6.2",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.15"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

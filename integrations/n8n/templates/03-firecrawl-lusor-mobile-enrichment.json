@@ -1,0 +1,198 @@
+{
+  "name": "Firecrawl Web and Lusor Mobile Enrichment",
+  "nodes": [
+    {
+      "id": "sticky-setup-enrich",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 120],
+      "parameters": {
+        "content": "## Firecrawl Web and Lusor Mobile Enrichment\n\n1. Create a **Header Auth** credential for Firecrawl (`Authorization: Bearer YOUR_FIRECRAWL_KEY`).\n2. Create a **Lusor API** credential (`X-Api-Key` and `https://api.lusor.ai`).\n3. Set `webUrl` and `mobileUrl` in **Set Target Listing**.\n4. Run the workflow to scrape the desktop web listing with Firecrawl and enrich it with real mobile app content and screenshots from Lusor.",
+        "width": 450,
+        "height": 220
+      }
+    },
+    {
+      "id": "trigger-manual-enrich",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 420],
+      "parameters": {}
+    },
+    {
+      "id": "set-target-listing",
+      "name": "Set Target Listing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 420],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-web-url",
+              "name": "webUrl",
+              "value": "https://example.com/product",
+              "type": "string"
+            },
+            {
+              "id": "assign-mobile-url",
+              "name": "mobileUrl",
+              "value": "app://settings/general/about",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "http-firecrawl-scrape",
+      "name": "Scrape Web Page with Firecrawl",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 320],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "firecrawl-header-placeholder",
+          "name": "Firecrawl API Key"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v1/scrape",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.webUrl, formats: ['markdown'] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "lusor-scrape-mobile",
+      "name": "Scrape Mobile App Screen with Lusor",
+      "type": "n8n-nodes-lusor.lusor",
+      "typeVersion": 1,
+      "position": [680, 520],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "scrape",
+        "operation": "scrape",
+        "url": "={{ $json.mobileUrl }}",
+        "formats": ["markdown", "screenshot"],
+        "waitForCompletion": true,
+        "additionalFields": {
+          "maxScreens": 3,
+          "pollIntervalSeconds": 2,
+          "timeoutSeconds": 300
+        }
+      }
+    },
+    {
+      "id": "merge-web-mobile",
+      "name": "Combine Web and Mobile Data",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [940, 420],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      }
+    },
+    {
+      "id": "code-format-enriched",
+      "name": "Format Enriched Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 420],
+      "parameters": {
+        "jsCode": "const web = $('Scrape Web Page with Firecrawl').first()?.json ?? {};\nconst mobile = $('Scrape Mobile App Screen with Lusor').first()?.json ?? {};\nreturn [\n  {\n    json: {\n      webMarkdown: web.data?.markdown ?? web.markdown ?? '',\n      webMetadata: web.data?.metadata ?? {},\n      mobileMarkdown: mobile.markdown ?? '',\n      mobileScreenshot: mobile.screenshot ?? '',\n      mobileMetadata: mobile.metadata ?? {},\n    },\n  },\n];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Target Listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Listing": {
+      "main": [
+        [
+          {
+            "node": "Scrape Web Page with Firecrawl",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Mobile App Screen with Lusor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Web Page with Firecrawl": {
+      "main": [
+        [
+          {
+            "node": "Combine Web and Mobile Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Mobile App Screen with Lusor": {
+      "main": [
+        [
+          {
+            "node": "Combine Web and Mobile Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine Web and Mobile Data": {
+      "main": [
+        [
+          {
+            "node": "Format Enriched Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Lusor"
+    },
+    {
+      "name": "Enrichment"
+    }
+  ]
+}

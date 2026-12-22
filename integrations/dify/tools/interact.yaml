@@ -1,0 +1,158 @@
+identity:
+  name: interact
+  author: lusor-ai
+  label:
+    en_US: Interact with Phone Screen
+description:
+  human:
+    en_US: Start, continue, check, or stop an interactive mobile turn using natural language prompts, JavaScript page.* code, or 0-based direct actions.
+  llm: Run multi-turn phone interactions using prompt, JavaScript page.* code (including page.snapshot, page.getByRef, page.getByText, page.getByLabel, page.getByTestId, page.getByDescription), or 0-based direct actions (refs e0..eN with seq, 0-based selectors, or x/y coordinates).
+parameters:
+  - name: operation
+    type: select
+    required: false
+    default: start
+    label:
+      en_US: Operation
+    human_description:
+      en_US: Action lifecycle step. Use start for a new session, continue for the next turn, status to poll, or stop to end the session.
+    llm_description: Operation to perform (start, continue, status, or stop).
+    form: llm
+    options:
+      - value: start
+        label:
+          en_US: Start Turn
+      - value: continue
+        label:
+          en_US: Continue Session
+      - value: status
+        label:
+          en_US: Check Status
+      - value: stop
+        label:
+          en_US: Stop Session
+  - name: task_id
+    type: string
+    required: false
+    label:
+      en_US: Task ID
+    human_description:
+      en_US: Existing interact task ID. Required for continue, status, and stop.
+    llm_description: Existing interact task ID for continue, status, or stop operations.
+    form: llm
+  - name: url
+    type: string
+    required: false
+    label:
+      en_US: Address or URL
+    human_description:
+      en_US: App address (app://settings) or web URL to open when starting a session. Optional when direct_json is sent.
+    llm_description: App address or web URL to open on start.
+    form: llm
+  - name: prompt
+    type: string
+    required: false
+    label:
+      en_US: Prompt
+    human_description:
+      en_US: Natural-language instruction for the turn. Send at most one of prompt, code, or direct_json.
+    llm_description: Natural-language instruction for the phone screen. Mutually exclusive with code and direct_json.
+    form: llm
+  - name: code
+    type: string
+    required: false
+    label:
+      en_US: JavaScript Code
+    human_description:
+      en_US: JavaScript using page.snapshot(), page.getByRef(), page.getByText(), page.getByLabel(), page.getByTestId(), or page.getByDescription().
+    llm_description: JavaScript code with access to page.*. Mutually exclusive with prompt and direct_json.
+    form: llm
+  - name: direct_json
+    type: string
+    required: false
+    label:
+      en_US: Direct Actions JSON
+    human_description:
+      en_US: JSON object or array of 1 to 100 direct actions using 0-based refs ({type:"tap", ref:"e0", seq:1}), 0-based selectors ({type:"tap", text:"Search", index:0}), or coordinates ({type:"tap", x:100, y:200}).
+    llm_description: JSON string of direct phone action(s) using 0-based refs, 0-based selectors, or coordinates. Mutually exclusive with prompt and code.
+    form: llm
+  - name: formats
+    type: string
+    required: false
+    label:
+      en_US: End-of-Turn Formats
+    human_description:
+      en_US: Optional comma-separated formats (markdown, screenshot, video) or JSON array to read the screen the turn ends on.
+    llm_description: Optional scrape formats to read the screen at the end of the turn.
+    form: form
+  - name: read
+    type: select
+    required: false
+    label:
+      en_US: Read Mode
+    human_description:
+      en_US: Screen reading mode (hybrid, tree, or screen).
+    llm_description: Optional screen reading mode (hybrid, tree, or screen).
+    form: form
+    options:
+      - value: hybrid
+        label:
+          en_US: Hybrid (Default)
+      - value: tree
+        label:
+          en_US: Tree
+      - value: screen
+        label:
+          en_US: Screen
+  - name: device
+    type: string
+    required: false
+    label:
+      en_US: Device ID
+    human_description:
+      en_US: Optional Lusor device ID (start only).
+    llm_description: Optional Lusor device ID for start.
+    form: form
+  - name: fresh_launch
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Fresh Launch
+    human_description:
+      en_US: Stop and cold-launch the app when starting from an app:// address.
+    llm_description: Whether to cold-launch the app on start.
+    form: form
+  - name: halt_on_interruption
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Halt on Interruption
+    human_description:
+      en_US: Fail the turn instead of dismissing a blocking popup or prompt.
+    llm_description: Whether to halt if a popup or prompt blocks the app.
+    form: form
+  - name: wait
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Wait for Completion
+    human_description:
+      en_US: Poll GET /v1/interact/{id} until the turn completes.
+    llm_description: Whether to wait for the interact turn to complete.
+    form: form
+  - name: timeout_seconds
+    type: number
+    required: false
+    default: 120
+    label:
+      en_US: Timeout (Seconds)
+    human_description:
+      en_US: Maximum seconds to poll for completion (1 to 240).
+    llm_description: Maximum seconds to poll for completion.
+    form: form
+extra:
+  python:
+    source: tools/interact.py

@@ -1,0 +1,244 @@
+{
+  "name": "TikTok and Instagram Research to Google Sheets",
+  "nodes": [
+    {
+      "id": "sticky-setup-research",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 120],
+      "parameters": {
+        "content": "## TikTok and Instagram Research to Google Sheets\n\n1. Create a **Lusor API** credential with your workspace API key (`X-Api-Key`) and base URL `https://api.lusor.ai`.\n2. Edit **Set Research Queries** with the search topic and maximum videos per app.\n3. Connect your **Google Sheets** credential and replace `REPLACE_WITH_GOOGLE_SHEET_ID` with your spreadsheet ID (or swap this node for a Notion database node).\n4. Run the workflow to collect captions, transcripts, and recording links from real TikTok and Instagram mobile apps.",
+        "width": 440,
+        "height": 230
+      }
+    },
+    {
+      "id": "trigger-manual-research",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 420],
+      "parameters": {}
+    },
+    {
+      "id": "set-research-queries",
+      "name": "Set Research Queries",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 420],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-query",
+              "name": "query",
+              "value": "matcha latte recipe",
+              "type": "string"
+            },
+            {
+              "id": "assign-limit",
+              "name": "limit",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "lusor-search-tiktok",
+      "name": "Search TikTok Videos",
+      "type": "n8n-nodes-lusor.lusor",
+      "typeVersion": 1,
+      "position": [660, 320],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "search",
+        "operation": "search",
+        "query": "={{ $json.query }}",
+        "searchApp": "tiktok",
+        "searchLimit": "={{ $json.limit }}",
+        "waitForCompletion": true,
+        "additionalFields": {
+          "captureCaptions": true,
+          "maxSecondsPerVideo": 60,
+          "pollIntervalSeconds": 3,
+          "timeoutSeconds": 600
+        }
+      }
+    },
+    {
+      "id": "lusor-search-instagram",
+      "name": "Search Instagram Reels",
+      "type": "n8n-nodes-lusor.lusor",
+      "typeVersion": 1,
+      "position": [660, 520],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "search",
+        "operation": "search",
+        "query": "={{ $json.query }}",
+        "searchApp": "instagram",
+        "searchLimit": "={{ $json.limit }}",
+        "waitForCompletion": true,
+        "additionalFields": {
+          "captureCaptions": true,
+          "maxSecondsPerVideo": 60,
+          "pollIntervalSeconds": 3,
+          "timeoutSeconds": 600
+        }
+      }
+    },
+    {
+      "id": "merge-video-results",
+      "name": "Merge Video Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [920, 420],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "code-normalize-videos",
+      "name": "Normalize Video Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 420],
+      "parameters": {
+        "jsCode": "const rows = [];\nfor (const item of $input.all()) {\n  const task = item.json;\n  const videos = Array.isArray(task.videos) ? task.videos : [];\n  for (const video of videos) {\n    rows.push({\n      json: {\n        taskId: task.id ?? '',\n        sourceUrl: task.metadata?.sourceURL ?? '',\n        author: video.author ?? video.handle ?? '',\n        caption: video.caption ?? '',\n        transcript: video.transcript ?? '',\n        summary: video.summary ?? '',\n        recordingUrl: task.recordingUrl ?? '',\n      },\n    });\n  }\n}\nreturn rows;"
+      }
+    },
+    {
+      "id": "sheets-append-research",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1380, 420],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-placeholder",
+          "name": "Google Sheets Account"
+        }
+      },
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Research",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Research Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Research Queries": {
+      "main": [
+        [
+          {
+            "node": "Search TikTok Videos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search Instagram Reels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search TikTok Videos": {
+      "main": [
+        [
+          {
+            "node": "Merge Video Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Instagram Reels": {
+      "main": [
+        [
+          {
+            "node": "Merge Video Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Video Results": {
+      "main": [
+        [
+          {
+            "node": "Normalize Video Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Video Rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Lusor"
+    },
+    {
+      "name": "Social Research"
+    }
+  ]
+}

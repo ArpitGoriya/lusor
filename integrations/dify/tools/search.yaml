@@ -1,0 +1,117 @@
+identity:
+  name: search
+  author: lusor-ai
+  label:
+    en_US: Search App Videos
+description:
+  human:
+    en_US: Search videos inside TikTok, Instagram, or YouTube on a real phone and extract structured video data.
+  llm: Search videos inside TikTok, Instagram, or YouTube on a real phone and return watched video metadata, captions, transcripts, or extracted answers.
+parameters:
+  - name: query
+    type: string
+    required: true
+    label:
+      en_US: Search Query
+    human_description:
+      en_US: Keywords to search inside the app.
+    llm_description: Search query to run inside the mobile app.
+    form: llm
+  - name: app
+    type: select
+    required: true
+    label:
+      en_US: App
+    human_description:
+      en_US: Mobile app to search (tiktok, instagram, or youtube).
+    llm_description: Mobile app to search (tiktok, instagram, or youtube).
+    form: llm
+    options:
+      - value: tiktok
+        label:
+          en_US: TikTok
+      - value: instagram
+        label:
+          en_US: Instagram
+      - value: youtube
+        label:
+          en_US: YouTube
+  - name: limit
+    type: number
+    required: false
+    default: 10
+    label:
+      en_US: Video Limit
+    human_description:
+      en_US: Number of videos to watch (minimum 1, default 10).
+    llm_description: Maximum number of matching videos to watch.
+    form: form
+  - name: video_prompt
+    type: string
+    required: false
+    label:
+      en_US: Video Question Prompt
+    human_description:
+      en_US: Optional question asked about each watched video.
+    llm_description: Optional question to answer for each watched video.
+    form: llm
+  - name: schema_json
+    type: string
+    required: false
+    label:
+      en_US: Extraction JSON Schema
+    human_description:
+      en_US: Optional JSON Schema object for structured fields extracted from each video.
+    llm_description: Optional JSON Schema string for fields to extract from each video.
+    form: form
+  - name: max_seconds_per_video
+    type: number
+    required: false
+    label:
+      en_US: Max Seconds per Video
+    human_description:
+      en_US: Maximum seconds to watch each video (1 to 600).
+    llm_description: Maximum seconds to watch each video.
+    form: form
+  - name: capture_captions
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Capture Full Captions
+    human_description:
+      en_US: Expand full captions under each video where supported.
+    llm_description: Whether to expand full captions under each video.
+    form: form
+  - name: device
+    type: string
+    required: false
+    label:
+      en_US: Device ID
+    human_description:
+      en_US: Optional Lusor device ID.
+    llm_description: Optional Lusor device ID.
+    form: form
+  - name: wait
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Wait for Completion
+    human_description:
+      en_US: Poll GET /v1/search/{id} until the search finishes.
+    llm_description: Whether to wait for the search task to finish before returning.
+    form: form
+  - name: timeout_seconds
+    type: number
+    required: false
+    default: 120
+    label:
+      en_US: Timeout (Seconds)
+    human_description:
+      en_US: Maximum seconds to poll for completion (1 to 240).
+    llm_description: Maximum seconds to poll for completion.
+    form: form
+extra:
+  python:
+    source: tools/search.py

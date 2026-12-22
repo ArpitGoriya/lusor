@@ -1,0 +1,43 @@
+identity:
+  author: lusor-ai
+  name: lusor
+  label:
+    en_US: Lusor
+  description:
+    en_US: Extract mobile app data and run tasks on real iPhone and Android phones through the Lusor API.
+  icon: icon.svg
+  tags:
+    - utilities
+    - search
+    - productivity
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Lusor API Key
+    placeholder:
+      en_US: Enter your Lusor API key
+    help:
+      en_US: Create an API key in the Lusor dashboard under API keys. Sent as the X-Api-Key header.
+    url: https://app.lusor.ai
+  api_base_url:
+    type: text-input
+    required: false
+    default: https://api.lusor.ai
+    label:
+      en_US: Lusor API Base URL
+    placeholder:
+      en_US: https://api.lusor.ai
+    help:
+      en_US: Optional API base URL. Must use HTTPS, or HTTP on loopback (localhost, 127.0.0.1, ::1) for local testing.
+tools:
+  - tools/scrape.yaml
+  - tools/search.yaml
+  - tools/crawl.yaml
+  - tools/map.yaml
+  - tools/interact.yaml
+  - tools/agent.yaml
+extra:
+  python:
+    source: provider/lusor.py

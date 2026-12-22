@@ -1,0 +1,88 @@
+identity:
+  name: agent
+  author: lusor-ai
+  label:
+    en_US: Run Mobile Agent
+description:
+  human:
+    en_US: Run an autonomous mobile agent task on a real iPhone or Android phone and return the result or structured JSON output.
+  llm: Run an autonomous natural-language task on a real iPhone or Android phone and return the answer, optional structured JSON data, credits used, and recording link.
+parameters:
+  - name: prompt
+    type: string
+    required: true
+    label:
+      en_US: Task Prompt
+    human_description:
+      en_US: Plain-English instructions for what the mobile agent should do on the phone.
+    llm_description: Natural-language task for the mobile agent to perform on the phone.
+    form: llm
+  - name: schema_json
+    type: string
+    required: false
+    label:
+      en_US: Output JSON Schema
+    human_description:
+      en_US: Optional JSON Schema object for structured output in the returned data field.
+    llm_description: Optional JSON Schema string constraining the structured answer.
+    form: form
+  - name: device
+    type: string
+    required: false
+    label:
+      en_US: Device ID
+    human_description:
+      en_US: Optional Lusor device ID. Omit to use the default connected phone in the workspace.
+    llm_description: Optional Lusor device ID.
+    form: form
+  - name: max_credits
+    type: number
+    required: false
+    label:
+      en_US: Max Credits
+    human_description:
+      en_US: Optional credit cap for this agent run.
+    llm_description: Optional maximum credits the agent run may consume.
+    form: form
+  - name: read
+    type: select
+    required: false
+    label:
+      en_US: Read Mode
+    human_description:
+      en_US: Screen reading mode (hybrid, tree, or screen).
+    llm_description: Optional screen reading mode (hybrid, tree, or screen).
+    form: form
+    options:
+      - value: hybrid
+        label:
+          en_US: Hybrid (Default)
+      - value: tree
+        label:
+          en_US: Tree
+      - value: screen
+        label:
+          en_US: Screen
+  - name: wait
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Wait for Completion
+    human_description:
+      en_US: Poll GET /v1/agent/{id} until the agent task finishes.
+    llm_description: Whether to wait for the agent task to finish before returning.
+    form: form
+  - name: timeout_seconds
+    type: number
+    required: false
+    default: 180
+    label:
+      en_US: Timeout (Seconds)
+    human_description:
+      en_US: Maximum seconds to poll for completion (1 to 240).
+    llm_description: Maximum seconds to poll for completion.
+    form: form
+extra:
+  python:
+    source: tools/agent.py

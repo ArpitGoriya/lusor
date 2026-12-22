@@ -1,0 +1,50 @@
+identity:
+  name: map
+  author: lusor-ai
+  label:
+    en_US: Map App Screens
+description:
+  human:
+    en_US: List known screens and app:// addresses for a mobile app without touching a phone.
+  llm: List known app:// screen addresses for a mobile app from the Lusor app index.
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: App Address
+    human_description:
+      en_US: App address to list screens for (such as app://settings or app://settings/general).
+    llm_description: App address (app://<app> or app://<app>/<path>) to list known screens for.
+    form: llm
+  - name: search
+    type: string
+    required: false
+    label:
+      en_US: Search Filter
+    human_description:
+      en_US: Optional words to filter matching screen names and addresses.
+    llm_description: Optional search keywords to filter screen links.
+    form: llm
+  - name: limit
+    type: number
+    required: false
+    default: 100
+    label:
+      en_US: Link Limit
+    human_description:
+      en_US: Maximum number of links to return (1 to 5000).
+    llm_description: Maximum number of links to return.
+    form: form
+  - name: device
+    type: string
+    required: false
+    label:
+      en_US: Device ID
+    human_description:
+      en_US: Optional Lusor device ID whose platform map should be read.
+    llm_description: Optional Lusor device ID to pick the platform.
+    form: form
+extra:
+  python:
+    source: tools/map.py

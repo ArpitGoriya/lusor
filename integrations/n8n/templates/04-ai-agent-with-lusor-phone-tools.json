@@ -1,0 +1,236 @@
+{
+  "name": "AI Agent with Lusor Real Phone Tools",
+  "nodes": [
+    {
+      "id": "sticky-setup-agent",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [140, 100],
+      "parameters": {
+        "content": "## AI Agent with Lusor Real Phone Tools\n\n1. Attach your **Lusor API** credential to the Lusor nodes and tools (`X-Api-Key` and `https://api.lusor.ai`).\n2. Attach your **OpenAI API** credential to **OpenAI Chat Model**.\n3. Open the chat window and ask the agent to inspect a phone screen, read app content, or run a mobile task.\n4. Because `n8n-nodes-lusor` sets `usableAsTool: true`, the AI Agent calls Lusor directly as native tools.",
+        "width": 480,
+        "height": 230
+      }
+    },
+    {
+      "id": "trigger-chat-agent",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [160, 420],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "lusor-list-devices",
+      "name": "Lusor List Devices Tool",
+      "type": "n8n-nodes-lusor.lusorTool",
+      "typeVersion": 1,
+      "position": [340, 680],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "device",
+        "operation": "list",
+        "options": {}
+      }
+    },
+    {
+      "id": "langchain-ai-agent",
+      "name": "Phone Automation AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [680, 420],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Chat Trigger').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a mobile automation assistant powered by Lusor. Use Lusor Scrape Tool to read known app screens, Lusor Interact State Tool to inspect 0-based snapshot refs (e0..eN), and Lusor Agent Task Tool for multi-step phone tasks."
+        }
+      }
+    },
+    {
+      "id": "langchain-openai-model",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [520, 680],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-api-placeholder",
+          "name": "OpenAI Account"
+        }
+      },
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "lusor-tool-scrape",
+      "name": "Lusor Scrape Tool",
+      "type": "n8n-nodes-lusor.lusorTool",
+      "typeVersion": 1,
+      "position": [700, 680],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "scrape",
+        "operation": "scrape",
+        "url": "={{ $fromAI('url', 'Mobile app address such as app://settings/general/about or an HTTPS URL', 'string') }}",
+        "formats": ["markdown"],
+        "waitForCompletion": true,
+        "additionalFields": {
+          "maxScreens": 3,
+          "pollIntervalSeconds": 2,
+          "timeoutSeconds": 300
+        }
+      }
+    },
+    {
+      "id": "lusor-tool-agent",
+      "name": "Lusor Agent Task Tool",
+      "type": "n8n-nodes-lusor.lusorTool",
+      "typeVersion": 1,
+      "position": [880, 680],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "agent",
+        "operation": "run",
+        "agentPrompt": "={{ $fromAI('prompt', 'Plain-language task to run on the real phone', 'string') }}",
+        "waitForCompletion": true,
+        "additionalFields": {
+          "pollIntervalSeconds": 2,
+          "timeoutSeconds": 600
+        }
+      }
+    },
+    {
+      "id": "lusor-tool-interact-state",
+      "name": "Lusor Interact State Tool",
+      "type": "n8n-nodes-lusor.lusorTool",
+      "typeVersion": 1,
+      "position": [1060, 680],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "interact",
+        "operation": "start",
+        "turnMode": "direct",
+        "directInputMode": "builder",
+        "directActionType": "state",
+        "interactWaitForCompletion": true,
+        "additionalFields": {
+          "pollIntervalSeconds": 2,
+          "timeoutSeconds": 120
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Phone Automation AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lusor List Devices Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Phone Automation AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Phone Automation AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lusor Scrape Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Phone Automation AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lusor Agent Task Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Phone Automation AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lusor Interact State Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Phone Automation AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Lusor"
+    },
+    {
+      "name": "AI Agent"
+    }
+  ]
+}

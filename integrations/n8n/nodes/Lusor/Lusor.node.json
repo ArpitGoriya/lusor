@@ -1,0 +1,22 @@
+{
+  "node": "n8n-nodes-lusor.lusor",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Data & Storage", "Development", "AI"],
+  "subcategories": {
+    "AI": ["Tools", "Root Nodes"]
+  },
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://docs.lusor.ai/api-reference/introduction"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://docs.lusor.ai"
+      }
+    ]
+  },
+  "alias": ["mobile", "phone", "iphone", "ios", "android", "scrape", "crawl", "app"]
+}

@@ -1,0 +1,32 @@
+version: 0.1.0
+type: plugin
+author: lusor-ai
+name: lusor
+description:
+  en_US: Control real iPhone and Android apps and extract mobile app data with Lusor.
+icon: icon.svg
+label:
+  en_US: Lusor
+created_at: "2026-12-22T00:00:00Z"
+privacy: PRIVACY.md
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/lusor.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+tags:
+  - utilities
+  - search
+  - productivity

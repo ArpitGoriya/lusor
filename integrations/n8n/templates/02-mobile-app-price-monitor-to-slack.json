@@ -1,0 +1,153 @@
+{
+  "name": "Mobile App Price Monitor to Slack",
+  "nodes": [
+    {
+      "id": "sticky-setup-price",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 120],
+      "parameters": {
+        "content": "## Mobile App Price Monitor to Slack\n\n1. Attach your **Lusor API** credential (`X-Api-Key` and `https://api.lusor.ai`).\n2. Update **Scrape Mobile Product Screen** with the product URL or `app://` path you want to track.\n3. Adjust the price threshold in **Check Price Threshold** (default alerts below `50`).\n4. Connect your **Slack** credential and set your target channel in **Send Slack Price Alert**.",
+        "width": 440,
+        "height": 220
+      }
+    },
+    {
+      "id": "trigger-schedule-price",
+      "name": "Hourly Price Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 400],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lusor-scrape-price",
+      "name": "Scrape Mobile Product Screen",
+      "type": "n8n-nodes-lusor.lusor",
+      "typeVersion": 1,
+      "position": [440, 400],
+      "credentials": {
+        "lusorApi": {
+          "id": "lusor-api-placeholder",
+          "name": "Lusor API"
+        }
+      },
+      "parameters": {
+        "resource": "scrape",
+        "operation": "scrape",
+        "url": "https://www.amazon.com/dp/B0EXAMPLE01",
+        "formats": ["markdown", "json"],
+        "jsonSchema": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"price\":{\"type\":\"number\"},\"currency\":{\"type\":\"string\"},\"inStock\":{\"type\":\"boolean\"}}}",
+        "jsonPrompt": "Extract the product title, current numeric price, currency code, and stock availability.",
+        "waitForCompletion": true,
+        "additionalFields": {
+          "app": "amazon",
+          "maxScreens": 2,
+          "pollIntervalSeconds": 2,
+          "timeoutSeconds": 300
+        }
+      }
+    },
+    {
+      "id": "if-price-drop",
+      "name": "Check Price Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [700, 400],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.json.price }}",
+              "operation": "smaller",
+              "value2": 50
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "slack-price-alert",
+      "name": "Send Slack Price Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [960, 380],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-api-placeholder",
+          "name": "Slack Account"
+        }
+      },
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ 'Mobile price alert: ' + $json.json.title + ' is now ' + $json.json.currency + ' ' + $json.json.price + ' (In stock: ' + $json.json.inStock + ')' }}",
+        "otherOptions": {}
+      }
+    }
+  ],
+  "connections": {
+    "Hourly Price Check": {
+      "main": [
+        [
+          {
+            "node": "Scrape Mobile Product Screen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Mobile Product Screen": {
+      "main": [
+        [
+          {
+            "node": "Check Price Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Price Threshold": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Price Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Lusor"
+    },
+    {
+      "name": "Price Monitoring"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+name: Publish n8n-nodes-lusor
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'n8n-nodes-lusor@*'
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish n8n-nodes-lusor to npm with provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: integrations/n8n
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Ensure npm >= 11.5.1 for Trusted Publishing
+        run: |
+          node -e '
+            const [maj, min, pat] = require("node:child_process")
+              .execFileSync("npm", ["--version"], { encoding: "utf8" })
+              .trim()
+              .split(".")
+              .map(Number);
+            const ok = maj > 11 || (maj === 11 && (min > 5 || (min === 5 && pat >= 1)));
+            process.exit(ok ? 0 : 1);
+          ' || npm install -g npm@11
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck, build, lint, and test
+        run: npm run check
+
+      - name: Verify package tarball
+        run: npm pack --dry-run
+
+      - name: Publish with npm provenance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NPM_TOKEN:-}" ]; then
+            NPMRC="$(mktemp "${RUNNER_TEMP:-/tmp}/npmrc.XXXXXX")"
+            chmod 600 "$NPMRC"
+            trap 'rm -f "$NPMRC"' EXIT
+            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$NPMRC"
+            NPM_CONFIG_USERCONFIG="$NPMRC" npm publish --provenance --access public
+          else
+            npm publish --provenance --access public
+          fi
