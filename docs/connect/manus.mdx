@@ -1,0 +1,133 @@
+---
+title: "Manus"
+description: "Connect Lusor's remote Streamable HTTP MCP server to Manus through Custom MCP Servers to read and drive real iPhone and Android apps."
+---
+
+Connect Lusor to Manus as a custom remote MCP server over Streamable HTTP at `https://mcp.lusor.ai/mcp` so Manus tasks can read mobile app screens and control real iPhones, Android phones, or Lusor Cloud Phones.
+
+```
+https://mcp.lusor.ai/mcp
+```
+
+Manus does not currently list Lusor as a built-in connector in its catalog. Add Lusor manually through Manus's Custom MCP server flow today; manual Custom MCP setup is separate from native catalog acceptance.
+
+## Prerequisites
+
+- **Manus account.** Access to **Connectors** (**Create**) or **Settings > Integrations > Custom MCP Servers** in Manus.
+- **Lusor account.** Sign up free at [app.lusor.ai](https://app.lusor.ai) (Free includes monthly credits for use with your own phone, with overages off by default). Create a workspace API key under **API keys** if you want the 26-tool API-key setup, or use OAuth sign-in for the 19-tool set.
+- **A connected phone (optional for your first check).** You can test connectivity and call `lusor_list_phones` and `lusor_check_connection` with zero phones paired and zero Lusor credits charged (Manus task credits are billed separately by Manus). When ready to open apps, pair your own Android 12 or later phone with [Lusor Launcher](/help/connect-your-android), pair an iOS 27 iPhone over Wi-Fi with the [Lusor iPhone app](/help/install-the-iphone-app), pair an iOS 17 to 26 iPhone through [Lusor for Mac](/help/connect-your-iphone), or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud).
+
+## Add Lusor as a Custom MCP server in Manus
+
+Follow Manus's [Connectors](https://manus.im/docs/integrations/connectors.md) and [Custom MCP Servers](https://manus.im/docs/integrations/custom-mcp.md) setup:
+
+<Steps>
+  <Step title="Open Custom MCP setup in Manus">
+    In Manus, open **Connectors** and select **Create** to add an MCP server by URL, or navigate to **Settings > Integrations > Custom MCP Servers** and select **Add Server** (some Manus builds show **Settings > Connectors > Add Custom MCP**).
+  </Step>
+  <Step title="Enter Lusor server details">
+    Fill in the Streamable HTTP server fields:
+
+    | Field | Value |
+    | --- | --- |
+    | Server name | `Lusor` |
+    | Server URL | `https://mcp.lusor.ai/mcp` |
+    | Transport | Streamable HTTP |
+
+    ```text
+    https://mcp.lusor.ai/mcp
+    ```
+  </Step>
+  <Step title="Configure authentication">
+    Choose one authentication mode for your Lusor workspace:
+
+    - **Bearer token / API key (26 tools):** Enter your workspace key from **API keys** in [app.lusor.ai](https://app.lusor.ai) as a Bearer token (`Authorization: Bearer <your-lusor-api-key>`). An API key exposes 26 tools: those 19 plus 7 more for Cloud Phone lifecycle, catalog app installs, and `/v1` API calls.
+    - **OAuth sign-in (19 tools):** Where Manus prompts for OAuth sign-in on `https://mcp.lusor.ai/mcp`, authorize in your browser and select your Lusor workspace. OAuth sign-in exposes 19 phone and app-data tools with no static key stored in Manus.
+
+    ```text Header format (store the key in Manus connector credentials, never in prompts or URLs)
+    Authorization: Bearer <your-lusor-api-key>
+    ```
+  </Step>
+  <Step title="Test and save the connection">
+    Run Manus's connection check and confirm the connector card. Manus verifies communication with `https://mcp.lusor.ai/mcp` and loads the available `lusor_*` tools into your workspace integrations.
+  </Step>
+  <Step title="Verify with a zero-credit read-only check">
+    Start a Manus task and run a read-only check before opening any app:
+
+    ```text Connection check prompt
+    Using the Lusor MCP server, call lusor_list_phones and lusor_check_connection without opening any app, and return each phone's id, platform, online state, and status.
+    ```
+
+    **Expected result.** Manus discovers Lusor's tools and returns your workspace phones, or an empty list with pairing steps if no phone is paired yet, at zero Lusor credit cost.
+  </Step>
+</Steps>
+
+## Run a screen read or bounded mobile task
+
+Once an online, idle phone is ready, test a single-screen read before launching longer multi-step runs:
+
+```text Single-screen read prompt
+Using Lusor, call lusor_scrape on app://settings/general/about (an English-language iPhone Settings path; substitute the visible path on Android or other languages) with formats ["markdown"] on phone_id "<your-phone-id>".
+```
+
+For multi-step tasks, use `lusor_agent` with an explicit `phone_id` and `max_duration_seconds`:
+
+```text Bounded Manus task recipe
+1. Call lusor_list_phones first. Use only an explicit online and idle phone_id. Do not buy or add a phone.
+2. Call lusor_agent once with phone_id, prompt, optional JSON schema, and max_duration_seconds set to 120 (runtime cap only, not a credit cap; paid runs use Lusor credits).
+3. Poll lusor_agent_status with the returned task id and wait_seconds 50 while the run is active. Never call lusor_agent again for the same task.
+4. If status is awaiting_human, stop and ask the user to enter passwords or verification codes inside the Lusor app, never in Manus chat or lusor_agent_reply.
+```
+
+## Tool access and safety
+
+- **Manual Custom MCP vs built-in connectors.** Adding `https://mcp.lusor.ai/mcp` as a Custom MCP server gives Manus full access to Lusor's remote MCP tools without waiting for a built-in Manus connector listing.
+- **Exact tool split.** OAuth sign-in exposes 19 tools. A workspace API key exposes 26 tools, adding `lusor_add_phone`, `lusor_remove_phone`, `lusor_wipe_phone`, `lusor_install_app`, `lusor_list_app_installs`, `lusor_api_ref`, and `lusor_api_call`.
+- **Runtime caps and confirmations.** Remote MCP `lusor_agent` accepts `max_duration_seconds` to bound runtime, not `maxCredits`. Buying or removing a Cloud Phone returns a price preview first and changes nothing until confirmed with `confirm_preview_id`. Wiping a phone requires its exact name.
+- **Credential and secret hygiene.** Keep your Lusor API key only in Manus connector credentials, never in URLs or task prompts. Lusor never enters phone passcodes or Face ID prompts, and passwords or one-time codes requested during a task belong only in the Lusor app.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Lusor does not appear in Manus Connectors search | Lusor is not in Manus's built-in connector catalog yet | Open **Connectors > Create** or **Settings > Integrations > Custom MCP Servers > Add Server** and add `https://mcp.lusor.ai/mcp` as a Custom MCP server. |
+| Connection check fails or returns `401 Unauthorized` | URL typo, expired OAuth token, or invalid Bearer header | Confirm the URL is exact (`https://mcp.lusor.ai/mcp`). Re-authenticate OAuth, or create a fresh workspace key in `app.lusor.ai` under **API keys** and store it as `Authorization: Bearer <token>`. |
+| Manus does not call Lusor tools in a task | Custom connector is disabled or the prompt does not mention Lusor | Confirm the Lusor custom server is enabled in **Connectors** and name `Lusor` or `lusor_list_phones` in your task prompt. |
+| Task times out on a long phone flow | Synchronous tool wait hit Manus's per-call timeout | Start `lusor_agent` with a bounded `max_duration_seconds`, capture the returned task `id`, and poll `lusor_agent_status` with `wait_seconds: 50` instead of restarting the task. |
+
+## FAQ
+
+### Is Lusor a built-in Manus connector?
+
+Not yet. Manus does not currently list Lusor in its native connector catalog. Connect Lusor today as a Custom MCP server over Streamable HTTP using `https://mcp.lusor.ai/mcp`.
+
+### How many tools does Lusor expose to Manus?
+
+OAuth sign-in exposes 19 tools covering phone control, screenshots, screen state, `scrape`, `search`, `map`, `crawl`, `interact`, `agent`, and phone status checks. Authenticating with a workspace API key (`Authorization: Bearer <key>`) exposes 26 tools, adding 7 tools for Cloud Phone management, catalog app installs, and `/v1` API access.
+
+### Does remote MCP `lusor_agent` accept `maxCredits`?
+
+No. Remote MCP `lusor_agent` accepts `max_duration_seconds` to cap runtime only. Credit caps (`maxCredits`) are available on direct REST `POST /v1/agent` and SDK calls.
+
+### Which phones can Manus control through Lusor?
+
+Any phone connected to your Lusor workspace: your own Android 12 or later phone paired with [Lusor Launcher](/help/connect-your-android), your own iOS 27 iPhone paired over Wi-Fi with the [Lusor iPhone app](/help/install-the-iphone-app), an iOS 17 to 26 iPhone paired through [Lusor for Mac](/help/connect-your-iphone), or a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 19 OAuth tools, all 26 API-key tools, and workspace boundaries.
+  </Card>
+  <Card title="Agent" icon="robot" href="/core/agent">
+    Pass prompts, JSON schemas, and run options to Lusor Agent.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Run multi-turn prompt, code, or direct actions on an open app screen.
+  </Card>
+  <Card title="Safety & Human Approvals" icon="shield-check" href="/core/safety-and-human-approvals">
+    Review workspace controls, Vault secrets, and live-view takeover.
+  </Card>
+</CardGroup>
+
+Last updated: 2026-12-22

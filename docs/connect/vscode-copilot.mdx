@@ -1,0 +1,94 @@
+---
+title: "VS Code Copilot"
+description: "Add Lusor to GitHub Copilot in VS Code using .vscode/mcp.json or user profile mcp.json."
+---
+
+VS Code Copilot connects to remote Streamable HTTP MCP servers configured under the top-level `servers` key in `.vscode/mcp.json` (workspace) or your VS Code user profile `mcp.json`. This format is distinct from [GitHub Copilot CLI](/connect/copilot-cli), which reads `mcpServers` in `~/.copilot/mcp-config.json` or `.mcp.json`.
+
+## Prerequisites
+
+- Visual Studio Code with GitHub Copilot Chat enabled.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+- On enterprise plans, confirm `https://mcp.lusor.ai/mcp` is allowed by your organization's MCP policy.
+
+## Add Lusor in VS Code with OAuth
+
+<Steps>
+  <Step title="Open user or workspace mcp.json">
+    Open the Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows and Linux) and run **MCP: Open User Configuration** for every workspace, or create `.vscode/mcp.json` in one workspace. Add `lusor` under `servers` with `"type": "http"`:
+
+    ```json .vscode/mcp.json
+    {
+      "servers": {
+        "lusor": {
+          "type": "http",
+          "url": "https://mcp.lusor.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    VS Code tries Streamable HTTP first and handles MCP OAuth automatically via Client ID Metadata Documents or Dynamic Client Registration.
+  </Step>
+  <Step title="Start the server and sign in">
+    Select the **Start** CodeLens above `lusor` in `mcp.json` (or open Copilot Chat in **Agent** mode). VS Code opens your browser to sign in to Lusor and pick your workspace. OAuth sign-in exposes 19 tools.
+  </Step>
+  <Step title="Try a zero-credit read-only check">
+    In Copilot Chat (**Agent** mode), ask: *"List my Lusor phones and check connection status."*
+
+    Expected result: Copilot calls `lusor_list_phones` and `lusor_check_connection` at zero credit cost without opening an app.
+  </Step>
+  <Step title="Try a read-only screen read">
+    Ask Copilot to scrape a screen such as `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages). For multi-step agent runs, remote MCP `lusor_agent` accepts `max_duration_seconds` (not `maxCredits`) and returns a task `id` you follow with `lusor_agent_status`.
+  </Step>
+</Steps>
+
+## Use an API key with VS Code input prompts
+
+Never commit plaintext tokens to `.vscode/mcp.json`. If you need all 26 API-key tools (the 19 sign-in tools plus 7 Lusor Phone management and `/v1` API tools) in VS Code, use a password `promptString` input in your user profile `mcp.json` so VS Code stores the key in SecretStorage:
+
+```json mcp.json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "lusor-api-key",
+      "description": "Lusor API key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "lusor": {
+      "type": "http",
+      "url": "https://mcp.lusor.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:lusor-api-key}"
+      }
+    }
+  }
+}
+```
+
+<Note>
+VS Code forwards configured MCP servers to the Copilot Agent Host except servers that rely on interactive `${input:...}` variables. Prefer browser OAuth above when you want automatic Agent Host forwarding, or use portable `.mcp.json` / `~/.copilot/mcp-config.json` per the [GitHub Copilot CLI guide](/connect/copilot-cli).
+</Note>
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Copilot follows tested mobile app flows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Copilot can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in VS Code's integrated terminal against local Android phones (over Wi-Fi `adb connect` and Wireless Debugging, USB `adb`, or Android Emulators), local iPhones (through a Mac with Xcode running WebDriverAgent via `--wda-url`, USB `iproxy`, or iOS Simulators), or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Server is ignored in `.vscode/mcp.json` | Used `"mcpServers"` instead of `"servers"` | Rename the top-level key to `"servers"` in `.vscode/mcp.json` or user `mcp.json`. |
+| Tools do not show in Copilot Chat | Copilot Chat is in Ask or Edit mode instead of Agent mode, or server is stopped | Switch Copilot Chat to **Agent** mode and click **Start** in `mcp.json` or the **MCP SERVERS - INSTALLED** view. |
+| Server missing in Agent Host | `${input:...}` interactive headers are not forwarded to the Agent Host | Remove `inputs` and `headers` to use browser OAuth, or configure portable `.mcp.json` with `${LUSOR_API_KEY}`. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

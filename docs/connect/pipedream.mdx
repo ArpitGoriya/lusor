@@ -1,0 +1,172 @@
+---
+title: "Pipedream"
+description: "Pipedream Workflows went offline December 4, 2026 and was deprecated December 17, 2026. Migration reference for moving Lusor @lusor/sdk and REST steps to n8n, Make, Activepieces, or direct @lusor/sdk."
+---
+
+<Warning>
+Pipedream Workflows went offline on **December 4, 2026** and was officially deprecated on **December 17, 2026**, with Workflows data scheduled for deletion on **April 30, 2027**. Pipedream Connect is not a drop-in replacement for Pipedream Workflows. Do not build new Lusor automations on Pipedream Workflows; use an active workflow platform or direct `@lusor/sdk` code below.
+</Warning>
+
+This page is a migration reference for teams moving existing Pipedream Workflows that called Lusor off Pipedream before **April 30, 2027**.
+
+## Active alternatives for Lusor automations
+
+Pick an active workflow runner or call `@lusor/sdk` directly:
+
+- **[n8n](/connect/n8n):** Run built-in HTTP Request start/Wait/poll loops, connect the built-in MCP Client node to `https://mcp.lusor.ai/mcp`, or install the `n8n-nodes-lusor` community node on self-hosted n8n.
+- **[Make](/connect/make):** Connect Make's built-in **MCP Client** to `https://mcp.lusor.ai/mcp`, or call `/v1` routes with **HTTP > Make a request**, **Tools > Sleep**, and deduplicated `GET` status reads.
+- **[Activepieces](/connect/activepieces):** Use built-in **HTTP**, **Delay**, TypeScript **Code**, and **MCP Client** pieces on Activepieces Cloud or self-hosted deployments.
+- **[`@lusor/sdk`](/sdks/typescript):** Run the same TypeScript or Node.js `@lusor/sdk` code directly in your own service, cron job, or worker without a hosted workflow wrapper.
+
+## Migrating existing Lusor workflows off Pipedream
+
+If your team previously ran Lusor inside Pipedream Workflows, export your step logic before **April 30, 2027** and move credentials and polling loops to one of the active platforms above.
+
+### 1. Move `LUSOR_API_KEY` out of Pipedream Environment Variables
+
+1. Keep your `lusor_...` workspace key from the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys** (or rotate it during migration). See [Authentication](/authentication).
+2. Store the key in your new runner's secret store (n8n Credentials, Make HTTP API key keychain, Activepieces Connections, or runtime environment variables) instead of hardcoding it in source.
+3. For workspaces with multiple phones, read phone IDs from `GET /v1/devices` (or `lusor.devices.list()`) and pass `device` explicitly on every task request.
+
+### 2. Port Node.js `@lusor/sdk` steps to standalone Node.js or Bun scripts
+
+Code that previously imported `@lusor/sdk` inside a Pipedream `defineComponent` step ports directly to a standalone Node.js or Bun script by removing the `defineComponent` wrapper. For an Activepieces TypeScript **Code** step, see the [Activepieces guide](/connect/activepieces) for the exported `code(inputs)` entry point with a mapped key input and returned result.
+
+#### Read-only connection check (`lusor.devices.list`)
+
+Confirm your migrated key and phone IDs at zero Lusor credit cost before running app tasks:
+
+```typescript
+import { Lusor } from "@lusor/sdk";
+
+const lusor = new Lusor({ apiKey: process.env.LUSOR_API_KEY });
+const devices = await lusor.devices.list();
+console.log(devices.map((d) => ({ id: d.id, name: d.name, platform: d.platform, status: d.status })));
+```
+
+#### Scrape a screen or run an agent task
+
+The example path `app://settings/general/about` below opens Settings on an English-language iPhone. Literal `app://` paths match visible screen titles on that phone's platform and language, so substitute the visible path on Android or other languages (for example `app://settings/about-phone` where Android Settings shows "About phone").
+
+```typescript
+import { Lusor } from "@lusor/sdk";
+
+const lusor = new Lusor({ apiKey: process.env.LUSOR_API_KEY });
+const doc = await lusor.scrape("app://settings/general/about", {
+  formats: ["markdown"],
+});
+console.log({
+  status: doc.status,
+  markdown: doc.markdown,
+  metadata: doc.metadata,
+});
+```
+
+To run an autonomous agent task with a spend cap, call `lusor.agent({ prompt, maxCredits })` (or `POST https://api.lusor.ai/v1/agent` with `maxCredits`).
+
+### 3. Replace `$.flow.delay` and `pd.flow.delay` polling loops
+
+Existing Pipedream workflows that called `POST`, paused with `$.flow.delay` (Node.js) or `pd.flow.delay` (Python), and read `GET` in a later step map directly to Wait/Sleep/Delay steps in n8n, Make, or Activepieces:
+
+- **Start once (`POST`):** Keep `POST` outside any retry or polling loop so you never start duplicate phone tasks. Always keep `redirect: "manual"` (Node.js) or `allow_redirects=False` (Python) so `X-Api-Key` never follows redirects across origins.
+- **Replace `$.flow.delay`:** Use **Wait** in n8n, **Tools > Sleep** in Make, or **Delay > Delay For** in Activepieces between the `POST` start and `GET` status read.
+- **Replace legacy `$.send.http()`:** If an exported workflow used `$.send.http()`, replace it with `@lusor/sdk`, standard `fetch`, Python `requests`/`httpx`, or your target platform's synchronous HTTP step so you receive the HTTP `202` task `id`.
+- **Poll `GET` by task ID:** Check the matching status route below until `status` leaves `processing` (`scraping` for crawl). Treat HTTP `503` `result_unavailable` on `/v1/scrape/{id}`, `/v1/search/{id}`, or `/v1/agent/{id}` as a terminal read error instead of re-POSTing.
+
+Standalone Node.js or Bun REST example (for an Activepieces TypeScript **Code** step, use the exported `code(inputs)` entry point with a mapped key input and returned result in the [Activepieces guide](/connect/activepieces)):
+
+```typescript
+const startRes = await fetch("https://api.lusor.ai/v1/scrape", {
+  method: "POST",
+  headers: {
+    "X-Api-Key": process.env.LUSOR_API_KEY ?? "",
+    "Content-Type": "application/json",
+  },
+  redirect: "manual",
+  body: JSON.stringify({
+    // English-language iPhone Settings path; substitute visible path on Android or other languages
+    url: "app://settings/general/about",
+    formats: ["markdown"],
+  }),
+});
+if (!startRes.ok) {
+  throw new Error(`Lusor start failed: HTTP ${startRes.status}`);
+}
+const { id } = (await startRes.json()) as { id: string };
+
+// After a wait step in your target runner, poll GET by task id without re-POSTing:
+const pollRes = await fetch(`https://api.lusor.ai/v1/scrape/${encodeURIComponent(id)}`, {
+  method: "GET",
+  headers: { "X-Api-Key": process.env.LUSOR_API_KEY ?? "" },
+  redirect: "manual",
+});
+if (pollRes.status === 503) {
+  console.log({ id, status: "result_unavailable" });
+} else {
+  console.log(await pollRes.json());
+}
+```
+
+Use the matching status route for each endpoint:
+
+| Start request | Matching status route | Running status | Completed output fields |
+| --- | --- | --- | --- |
+| `POST /v1/scrape` | `GET /v1/scrape/{id}` | `processing` | `markdown`, `json`, `screenshot`, `screenshots`, `metadata` |
+| `POST /v1/search` (enabled workspaces) | `GET /v1/search/{id}` | `processing` | `videos`, `recordingUrl`, `warning`, `metadata` |
+| `POST /v1/agent` | `GET /v1/agent/{id}` | `processing` (may pause in `awaiting_human`) | `data`, `recordingUrl`, `creditsUsed`, `metadata` |
+| `POST /v1/crawl` | `GET /v1/crawl/{id}` | `scraping` | `data`, `completed`, `total`, `creditsUsed` |
+| `POST /v1/interact` | `GET /v1/interact/{id}` | `processing` (may pause in `awaiting_human`) | `output`, `data` (with `formats`), `recordingUrl`, `error` |
+
+For `POST /v1/interact` `direct` actions, use 0-based addressing only: snapshot refs (`{"type": "tap", "ref": "e0", "seq": 1}`), 0-based selectors (`{"type": "tap", "text": "Search", "index": 0}`), or `{ x, y }` coordinates. Legacy 1-based bare `index` targeting is not supported.
+
+### 4. Port Python steps
+
+Python steps that used `requests` with `os.environ["LUSOR_API_KEY"]` port directly to standalone Python workers or framework tools:
+
+```python
+import os
+import requests
+
+
+def map_settings():
+    headers = {
+        "X-Api-Key": os.environ["LUSOR_API_KEY"],
+        "Content-Type": "application/json",
+    }
+    res = requests.post(
+        "https://api.lusor.ai/v1/map",
+        headers=headers,
+        json={"url": "app://settings"},
+        allow_redirects=False,
+        timeout=30,
+    )
+    res.raise_for_status()
+    return res.json()
+```
+
+## Common migration issues
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Existing Pipedream workflow no longer executes | Pipedream Workflows went offline December 4, 2026 and was deprecated December 17, 2026 | Export your steps before April 30, 2027 and move to [n8n](/connect/n8n), [Make](/connect/make), [Activepieces](/connect/activepieces), or standalone [`@lusor/sdk`](/sdks/typescript). Do not expect Pipedream Connect to replace Workflows. |
+| `401 unauthenticated` or `invalid_api_key` after moving | `LUSOR_API_KEY` was not re-created in the target runner's secret store | Store your active `lusor_...` key in the new runner's credentials store and verify `X-Api-Key` header placement. |
+| `400 device_required` or `unknown_device` | Workspace has multiple phones without `device` | Read your phone IDs via `GET /v1/devices` or `lusor.devices.list()` and include `device`. |
+| `409 device_paused` | Target phone is paused and does not queue tasks | Resume the phone in the Lusor app or via `PATCH /v1/devices/{deviceId}` with `{"paused": false}`. |
+| `400 unsupported_format` on `/v1/search` | Hosted video search is not enabled on this workspace | Confirm hosted video search is enabled and send `"format": "video"` with `app` set to `tiktok`, `instagram`, or `youtube`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="n8n" icon="diagram-project" href="/connect/n8n">
+    Run Lusor in n8n via HTTP Request polling, MCP Client, or n8n-nodes-lusor.
+  </Card>
+  <Card title="Make" icon="gears" href="/connect/make">
+    Run Lusor in Make via MCP Client or HTTP > Make a request with Tools > Sleep.
+  </Card>
+  <Card title="Activepieces" icon="puzzle-piece" href="/connect/activepieces">
+    Run Lusor in Activepieces Cloud or self-hosted flows with HTTP, Delay, Code, and MCP Client.
+  </Card>
+  <Card title="TypeScript SDK" icon="code" href="/sdks/typescript">
+    Call @lusor/sdk directly from Node.js, Bun, or TypeScript.
+  </Card>
+</CardGroup>

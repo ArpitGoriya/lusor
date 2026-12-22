@@ -1,0 +1,22 @@
+[project]
+name = "lusor-agno-example"
+version = "0.1.0"
+description = "Agno example with LusorTools Toolkit and MCPTools over Streamable HTTP."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "agno>=1.5.0",
+    "httpx>=0.27.0,<1.0.0",
+    "mcp>=1.9.0",
+    "openai>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["."]

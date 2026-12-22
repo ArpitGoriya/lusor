@@ -1,0 +1,20 @@
+[project]
+name = "lusor-pydantic-ai-example"
+version = "0.1.0"
+description = "PydanticAI example connecting to Lusor MCP over Streamable HTTP alongside direct Lusor REST tools."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27.0,<1.0.0",
+    "pydantic-ai-slim[openai,mcp]>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["."]

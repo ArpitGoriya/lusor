@@ -1,0 +1,92 @@
+---
+title: "Goose"
+description: "Add Lusor to Goose Desktop or Goose CLI over Streamable HTTP via goose configure, config.yaml, or Goose CLI server.json import from the Official MCP Registry (ai.lusor/lusor)."
+---
+
+Goose connects directly to Lusor's Streamable HTTP endpoint in Goose Desktop, `goose configure`, `goose session`, and `config.yaml`. Lusor is also published externally in the Official MCP Registry as `ai.lusor/lusor` (version `1.0.2`). Goose Desktop does not index or directly install from that registry via built-in discovery; use direct Streamable HTTP URL setup in Goose Desktop, or import the external registry `server.json` definition through Goose CLI.
+
+## Prerequisites
+
+- Goose Desktop or Goose CLI (`goose`) installed.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor to Goose with OAuth
+
+Goose's Streamable HTTP extensions obtain an OAuth client automatically via Client ID Metadata Documents or Dynamic Client Registration, both supported by `https://mcp.lusor.ai/mcp`.
+
+<Steps>
+  <Step title="Add Lusor in Goose Desktop or Goose CLI">
+    **Goose Desktop (direct Streamable HTTP URL):** Open **Extensions**, add a **Remote Extension (Streamable HTTP)** named `lusor` with endpoint `https://mcp.lusor.ai/mcp`, set timeout to `300`, and leave custom headers empty to use OAuth.
+
+    **Goose CLI:** Run `goose configure`, choose **Add Extension**, then **Remote Extension (Streamable HTTP)**, name it `lusor`, enter `https://mcp.lusor.ai/mcp` as the endpoint URI, set timeout to `300`, and choose **No** for custom headers. Or start a one-off session:
+
+    ```bash
+    goose session --with-streamable-http-extension "https://mcp.lusor.ai/mcp"
+    ```
+
+    **External Official MCP Registry listing (`ai.lusor/lusor`, `1.0.2`):** Lusor maintains an active listing in the external Official MCP Registry at `ai.lusor/lusor` (`1.0.2`). Goose does not browse or one-click install from that external registry in Goose Desktop; use the direct Streamable HTTP URL setup above in Goose Desktop, or import the registry `server.json` entry with Goose CLI where `server.json` import is supported.
+  </Step>
+  <Step title="Or edit config.yaml directly">
+    Edit `~/.config/goose/config.yaml` on macOS and Linux (`%APPDATA%\Block\goose\config\config.yaml` on Windows). Goose uses `type: streamable_http` (not `streamable-http`) and `uri` (not `url`):
+
+    ```yaml ~/.config/goose/config.yaml
+    extensions:
+      lusor:
+        type: streamable_http
+        name: lusor
+        display_name: Lusor
+        enabled: true
+        uri: "https://mcp.lusor.ai/mcp"
+        timeout: 300
+    ```
+  </Step>
+  <Step title="Sign in and run a zero-credit check">
+    Complete the browser OAuth sign-in when Goose connects (OAuth sign-in exposes 19 tools). In a Goose session, ask: *"List my Lusor phones and check connection status."*
+
+    Expected result: Goose calls `lusor_list_phones` and `lusor_check_connection` at zero credit cost without opening an app.
+  </Step>
+  <Step title="Try a read-only screen read">
+    Ask Goose to read a screen such as `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages). For multi-step agent runs, remote MCP `lusor_agent` accepts `max_duration_seconds` (not `maxCredits`) and returns a task `id` you follow with `lusor_agent_status`.
+  </Step>
+</Steps>
+
+## Use an API key with env_keys
+
+For all 26 API-key tools (the 19 sign-in tools plus 7 Lusor Phone management and `/v1` API tools) without placing a plaintext key in `config.yaml`, declare `LUSOR_API_KEY` under `env_keys` so Goose resolves it from your environment or secret store and substitutes `${LUSOR_API_KEY}` in `headers`:
+
+```yaml ~/.config/goose/config.yaml
+extensions:
+  lusor:
+    type: streamable_http
+    name: lusor
+    display_name: Lusor
+    enabled: true
+    uri: "https://mcp.lusor.ai/mcp"
+    headers:
+      Authorization: "Bearer ${LUSOR_API_KEY}"
+    env_keys:
+      - LUSOR_API_KEY
+    timeout: 300
+```
+
+Create a workspace key on the **API keys** page in [app.lusor.ai](https://app.lusor.ai).
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Goose follows tested mobile workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+With its built-in Developer extension enabled, Goose can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) against local Android phones (over Wi-Fi `adb connect` and Wireless Debugging, USB `adb`, or Android Emulators), local iPhones (through a Mac with Xcode running WebDriverAgent via `--wda-url`, USB `iproxy`, or iOS Simulators), or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Extension is skipped on startup | Config used legacy `type: sse` or `url` instead of `uri` | Change to `type: streamable_http` and `uri: "https://mcp.lusor.ai/mcp"` in `config.yaml`. |
+| `401 Unauthorized` with `headers` | `LUSOR_API_KEY` is missing from Goose's secret store and environment | Add `LUSOR_API_KEY` via `goose configure` or export it in your shell, or remove `headers` and `env_keys` to use browser OAuth. |
+| One-off `--with-streamable-http-extension` cannot read custom headers | Per-run CLI URL flag does not attach header secrets | Use OAuth sign-in, or configure `lusor` in `config.yaml` with `headers` and `env_keys`. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

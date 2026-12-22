@@ -1,0 +1,126 @@
+---
+title: "Langflow"
+description: "Connect Langflow agents and flows to Lusor today through the built-in MCP Tools component (HTTP/SSE) at https://mcp.lusor.ai/mcp or the API Request component."
+---
+
+Give Langflow Agents and visual flows real iPhone and Android app control today with zero custom package installs. Use Langflow's built-in **MCP Tools** component over Streamable HTTP (listed as **HTTP/SSE** in Langflow) to expose all 26 Lusor workspace API-key tools, or call `https://api.lusor.ai/v1/*` directly from Langflow's built-in **API Request** component or custom Python components.
+
+<Note>
+Dedicated Lusor Langflow components are not yet published on PyPI. Connect Langflow Cloud, Desktop, or self-hosted instances today using Langflow's built-in **MCP Tools** and **API Request** components.
+</Note>
+
+## Prerequisites
+
+- **Langflow Cloud**, **Langflow Desktop**, or a **self-hosted Langflow** instance (Langflow 1.7 or newer disables redirects by default on **API Request**).
+- **Lusor workspace API key.** Create a key in the [Lusor app](https://app.lusor.ai) under **Settings**, then **API Keys**. Keys start with `lusor_` and are shown once. See [Authentication](/authentication).
+- **A connected phone.** Pair your own iPhone or Android phone, or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud) under **Phones**. A single-phone workspace uses its only phone when `device` is omitted. When your workspace has multiple phones, call `lusor_list_phones` or `GET /v1/devices` and pass `phone_id` (MCP) or `device` (REST).
+
+## Option 1: Built-in MCP Tools component (Streamable HTTP)
+
+Langflow's **MCP Tools** component connects to remote Streamable HTTP MCP servers and resolves Credential Global Variables at runtime so your API key stays out of exported flow JSON.
+
+### 1. Create a Credential Global Variable with the `Bearer ` prefix
+
+Langflow inserts a Global Variable's raw value into the `Authorization` header verbatim without prepending `Bearer ` automatically.
+
+1. Open your profile menu, select **Settings**, then **Global Variables**, and click **Add New**.
+2. Set **Variable Name** to `LUSOR_BEARER_TOKEN`.
+3. Set **Type** to **Credential**.
+4. Set **Value** to the full header value including the literal `Bearer ` prefix and space:
+
+```text
+Bearer lusor_...
+```
+
+5. Save the Global Variable.
+
+### 2. Register `https://mcp.lusor.ai/mcp` under MCP Servers
+
+1. Open **Settings**, then **MCP Servers** (or the **MCP** section in the flow editor sidebar) and click **Add MCP Server**.
+2. Select **HTTP/SSE** mode (Langflow uses **HTTP/SSE** for Streamable HTTP endpoints).
+3. Fill in the server fields:
+   - **Name**: `lusor`
+   - **URL**: `https://mcp.lusor.ai/mcp`
+   - **Headers**: key `Authorization`, value `LUSOR_BEARER_TOKEN` (the exact Global Variable name)
+4. Click **Add Server** (or **Create Server**). Langflow connects with your API key and reports **26 tools** (OAuth connections on remote MCP expose **19 tools**).
+
+### 3. Wire `MCP Tools` in Tool Mode to an Agent and verify
+
+1. Drag the **MCP Tools** component (or the registered `lusor` server) onto your canvas and choose `lusor` as the MCP server.
+2. Enable **Tool Mode** in the component header menu.
+3. Leave **Tool** blank to expose all 26 tools to the Agent, or pick one specific tool (such as `lusor_list_phones` or `lusor_scrape`).
+4. Connect the **Toolset** output port to your **Agent** component's **Tools** input port.
+5. Open **Playground** and start with a zero-credit read-only check:
+
+```text
+Call lusor_list_phones and lusor_check_connection without opening any app.
+```
+
+Once your phone shows `ready`, test a read such as `lusor_scrape` on `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages, such as `app://settings/about-phone`).
+
+<Note>
+Langflow's default MCP tool execution timeout is 180 seconds (`LANGFLOW_MCP_TOOL_EXECUTION_TIMEOUT` on self-hosted instances). Remote MCP `lusor_agent` accepts `max_duration_seconds` to cap runtime only, not REST's `maxCredits`. To enforce a `maxCredits` spend cap, use Option 2 (`POST /v1/agent`). Cloud Phone purchases (`lusor_add_phone`) and removals (`lusor_remove_phone`) require preview confirmation, and wipes (`lusor_wipe_phone`) require typing the exact phone name.
+</Note>
+
+## Option 2: Built-in API Request component or custom Python
+
+Use Langflow's built-in **API Request** component when you want deterministic HTTP calls, REST `maxCredits` spend caps on `/v1/agent`, or 0-based `/v1/interact` direct turns.
+
+### 1. Save a separate raw API key Global Variable
+
+Because REST `/v1` routes authenticate with `X-Api-Key` (no `Bearer ` prefix), create a second Credential Global Variable named `LUSOR_API_KEY` holding your raw `lusor_...` key.
+
+### 2. Configure `API Request` (`Follow Redirects: false`)
+
+1. Add an **API Request** component in **URL** mode.
+2. Keep **Follow Redirects** set to `false` (Langflow's default SSRF protection since 1.7, which also prevents `X-Api-Key` from following redirects across origins).
+3. Set **URL** to `https://api.lusor.ai/v1/scrape` (or `GET https://api.lusor.ai/v1/devices` / `POST https://api.lusor.ai/v1/map` for synchronous HTTP `200` calls).
+4. Set **Method** to `POST` and **Headers** to `{"X-Api-Key": "<LUSOR_API_KEY>", "Content-Type": "application/json"}`.
+5. Set **Body** (using an English-language iPhone Settings path below; substitute the visible path on Android or other languages):
+
+```json
+{
+  "url": "app://settings/general/about",
+  "formats": ["markdown"]
+}
+```
+
+Accepted async starts return HTTP `202` with `{ "id": "..." }`. Poll the matching `GET` status route by `id` inside a custom Python component (with `follow_redirects=False` in `httpx`) until `status` leaves `processing` (`scraping` for crawl), and never re-POST while polling:
+
+| Start request | Matching status route | Running status | Completed output fields |
+| --- | --- | --- | --- |
+| `POST /v1/scrape` | `GET /v1/scrape/{id}` | `processing` | `markdown`, `json`, `screenshot`, `screenshots`, `metadata` |
+| `POST /v1/search` (enabled workspaces) | `GET /v1/search/{id}` | `processing` | `videos`, `recordingUrl`, `warning`, `metadata` |
+| `POST /v1/agent` | `GET /v1/agent/{id}` | `processing` (may pause in `awaiting_human`) | `data`, `recordingUrl`, `creditsUsed`, `metadata` |
+| `POST /v1/crawl` | `GET /v1/crawl/{id}` | `scraping` | `data`, `completed`, `total`, `creditsUsed` |
+| `POST /v1/interact` | `GET /v1/interact/{id}` | `processing` (may pause in `awaiting_human`) | `output`, `data` (with `formats`), `recordingUrl`, `error` |
+
+For `POST /v1/interact` `direct` actions, use 0-based addressing only: snapshot refs (`{"type": "tap", "ref": "e0", "seq": 1}`), 0-based selectors (`{"type": "tap", "text": "Search", "index": 0}`), or `{ x, y }` coordinates. Legacy 1-based bare `index` targeting is not supported. If `GET /v1/scrape/{id}`, `GET /v1/search/{id}`, or `GET /v1/agent/{id}` returns HTTP `503` `result_unavailable`, treat it as a terminal read error and inspect the task before starting another run.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `401` when connecting Langflow MCP Server | `LUSOR_BEARER_TOKEN` omits the literal `Bearer ` prefix, or the header value does not match the Global Variable name | Store `Bearer lusor_...` (with the space) in `LUSOR_BEARER_TOKEN` and enter `LUSOR_BEARER_TOKEN` as the value for header key `Authorization`. |
+| Cannot install a Lusor package from PyPI | Dedicated Lusor Langflow components are not yet published on PyPI | Use Langflow's built-in **MCP Tools** component (`https://mcp.lusor.ai/mcp`) or **API Request** component today. |
+| Agent does not call Lusor tools | **Tool Mode** is off or **Toolset** is not wired to the Agent's **Tools** port | Toggle **Tool Mode** on in the **MCP Tools** header menu and connect **Toolset** to **Tools**. |
+| `400 device_required` or `unknown_device` | Workspace has multiple phones without `phone_id` / `device` | Call `lusor_list_phones` or `GET /v1/devices` and pass the exact phone id. |
+| `409 device_paused` | Target phone is paused and does not queue tasks | Resume the phone in the Lusor app or via `PATCH /v1/devices/{deviceId}` with `{"paused": false}`. |
+| `400 unsupported_format` on `/v1/search` | Hosted video search is not enabled on this workspace | Confirm hosted video search is enabled and send `"format": "video"` with `app` set to `tiktok`, `instagram`, or `youtube`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 19 OAuth tools and 26 API-key tools on the Lusor MCP server.
+  </Card>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Create workspace API keys and review header and workspace scoping rules.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/core/scrape">
+    Read app screens into Markdown, page-checked JSON fields, and screenshots.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Review phone safety boundaries, human approvals, and REST spend caps.
+  </Card>
+</CardGroup>

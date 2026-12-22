@@ -1,0 +1,40 @@
+id: lusor
+name: Lusor
+description: Control real iPhone and Android apps and read mobile app data through Lusor's remote Streamable HTTP MCP server.
+author: Lusor, Inc.
+authorUrl: https://lusor.ai
+url: https://github.com/lusor-ai/lusor
+tags:
+  - mobile
+  - ios
+  - android
+  - mcp
+  - automation
+  - testing
+prerequisites:
+  - A Lusor account at https://app.lusor.ai with a connected iPhone, Android phone, or Lusor Cloud Phone
+content:
+  - name: OAuth (19 tools)
+    prerequisites:
+      - Complete Lusor OAuth sign-in in your browser when connecting to https://mcp.lusor.ai/mcp
+    content: |
+      {
+        "type": "streamable-http",
+        "url": "https://mcp.lusor.ai/mcp"
+      }
+  - name: API Key (26 tools)
+    prerequisites:
+      - Create an API key in https://app.lusor.ai under API keys
+    parameters:
+      - name: Lusor API Key
+        key: lusor_api_key
+        placeholder: Enter your Lusor API key from https://app.lusor.ai
+        optional: false
+    content: |
+      {
+        "type": "streamable-http",
+        "url": "https://mcp.lusor.ai/mcp",
+        "headers": {
+          "Authorization": "Bearer {{lusor_api_key}}"
+        }
+      }

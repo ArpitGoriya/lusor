@@ -1,0 +1,266 @@
+{
+  "name": "lusor",
+  "displayName": "Lusor",
+  "description": "Drive real iPhone and Android apps from your editor with an interactive Live View panel, Devices sidebar, and automatic Lusor MCP registration.",
+  "version": "0.1.0",
+  "publisher": "lusor",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "homepage": "https://lusor.ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lusor-ai/lusor.git",
+    "directory": "integrations/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/lusor-ai/lusor/issues"
+  },
+  "engines": {
+    "vscode": "^1.96.0",
+    "node": ">=20.15"
+  },
+  "categories": [
+    "Other",
+    "Testing",
+    "Visualization"
+  ],
+  "keywords": [
+    "lusor",
+    "mcp",
+    "mobile",
+    "iphone",
+    "android"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lusor",
+          "title": "Lusor",
+          "icon": "media/lusor-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "lusor": [
+        {
+          "id": "lusor.devices",
+          "name": "Devices",
+          "contextualTitle": "Lusor Devices"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "lusor.devices",
+        "when": "!lusor.hasApiKey",
+        "contents": "Connect your Lusor workspace to view and control Cloud iPhones, Cloud Androids, and your own paired phones.\nLusor MCP (`https://mcp.lusor.ai/mcp`) auto-registers for supported editors using OAuth or your saved API key.\n[Set API Key](command:lusor.setApiKey)\n[Copy MCP Config](command:lusor.copyMcpConfig)\n[Open Lusor Dashboard](command:lusor.openDashboard)"
+      },
+      {
+        "view": "lusor.devices",
+        "when": "lusor.hasApiKey && lusor.noDevices",
+        "contents": "No phones found in this workspace yet. Pair your own iPhone or Android or add a Cloud Phone in the Lusor dashboard.\n[Open Lusor Dashboard](command:lusor.openDashboard)\n[Refresh Devices](command:lusor.refreshDevices)"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "lusor.mcp",
+        "label": "Lusor Mobile MCP"
+      }
+    ],
+    "commands": [
+      {
+        "command": "lusor.setApiKey",
+        "title": "Set API Key",
+        "category": "Lusor",
+        "icon": "$(key)"
+      },
+      {
+        "command": "lusor.clearApiKey",
+        "title": "Clear API Key",
+        "category": "Lusor",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "lusor.refreshDevices",
+        "title": "Refresh Devices",
+        "category": "Lusor",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "lusor.openLiveView",
+        "title": "Open Live View",
+        "category": "Lusor",
+        "icon": "$(device-mobile)"
+      },
+      {
+        "command": "lusor.resumeDevice",
+        "title": "Start / Resume Cloud Phone",
+        "category": "Lusor",
+        "icon": "$(play)"
+      },
+      {
+        "command": "lusor.pauseDevice",
+        "title": "Pause Cloud Phone",
+        "category": "Lusor",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "lusor.restartDevice",
+        "title": "Restart Phone",
+        "category": "Lusor",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "lusor.copyDeviceId",
+        "title": "Copy Device ID",
+        "category": "Lusor",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "lusor.copyInstalledAppRef",
+        "title": "Copy Installed App Ref",
+        "category": "Lusor",
+        "icon": "$(package)"
+      },
+      {
+        "command": "lusor.openDashboard",
+        "title": "Open Lusor Dashboard",
+        "category": "Lusor",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "lusor.copyMcpConfig",
+        "title": "Copy MCP Configuration",
+        "category": "Lusor",
+        "icon": "$(plug)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "lusor.refreshDevices",
+          "when": "view == lusor.devices",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lusor.setApiKey",
+          "when": "view == lusor.devices",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lusor.openDashboard",
+          "when": "view == lusor.devices",
+          "group": "navigation@3"
+        },
+        {
+          "command": "lusor.copyMcpConfig",
+          "when": "view == lusor.devices",
+          "group": "1_config@1"
+        },
+        {
+          "command": "lusor.clearApiKey",
+          "when": "view == lusor.devices && lusor.hasApiKey",
+          "group": "2_auth@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "lusor.openLiveView",
+          "when": "view == lusor.devices && viewItem =~ /^device:/",
+          "group": "inline@1"
+        },
+        {
+          "command": "lusor.resumeDevice",
+          "when": "view == lusor.devices && viewItem =~ /:resumable/",
+          "group": "inline@2"
+        },
+        {
+          "command": "lusor.pauseDevice",
+          "when": "view == lusor.devices && viewItem =~ /:pausable/",
+          "group": "inline@2"
+        },
+        {
+          "command": "lusor.openLiveView",
+          "when": "view == lusor.devices && viewItem =~ /^device:/",
+          "group": "1_view@1"
+        },
+        {
+          "command": "lusor.resumeDevice",
+          "when": "view == lusor.devices && viewItem =~ /:resumable/",
+          "group": "2_power@1"
+        },
+        {
+          "command": "lusor.pauseDevice",
+          "when": "view == lusor.devices && viewItem =~ /:pausable/",
+          "group": "2_power@2"
+        },
+        {
+          "command": "lusor.restartDevice",
+          "when": "view == lusor.devices && viewItem =~ /^device:/",
+          "group": "2_power@3"
+        },
+        {
+          "command": "lusor.copyDeviceId",
+          "when": "view == lusor.devices && viewItem =~ /^device:/",
+          "group": "3_copy@1"
+        },
+        {
+          "command": "lusor.copyInstalledAppRef",
+          "when": "view == lusor.devices && viewItem =~ /^device:/",
+          "group": "3_copy@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Lusor",
+      "properties": {
+        "lusor.apiBaseUrl": {
+          "type": "string",
+          "scope": "application",
+          "default": "https://api.lusor.ai",
+          "description": "Base URL of the Lusor API. Must use HTTPS, or loopback HTTP for local development."
+        },
+        "lusor.mcpUrl": {
+          "type": "string",
+          "scope": "application",
+          "default": "https://mcp.lusor.ai/mcp",
+          "description": "URL of the Lusor Streamable HTTP MCP server. Must use HTTPS, or loopback HTTP for local development."
+        },
+        "lusor.webBaseUrl": {
+          "type": "string",
+          "scope": "application",
+          "default": "https://app.lusor.ai",
+          "description": "Base URL of the Lusor web app used for ticketed Live View embeds and dashboard links. Must use HTTPS, or loopback HTTP for local development."
+        },
+        "lusor.defaultWorkspaceId": {
+          "type": "string",
+          "default": "",
+          "description": "Optional default Lusor workspace ID. Leave empty to resolve automatically from the API key's workspace."
+        },
+        "lusor.autoRegisterMcp": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically register Lusor Mobile MCP with supported editors."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "package": "vsce package --no-dependencies",
+    "check": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.96.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.3"
+  }
+}

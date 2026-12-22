@@ -1,0 +1,223 @@
+---
+title: "Google ADK"
+description: "Connect Google Agent Development Kit (ADK) agents to Lusor over Streamable HTTP with McpToolset and StreamableHTTPConnectionParams, or register Python function tools."
+---
+
+Connect Google Agent Development Kit (ADK) agents to Lusor in two ways using published PyPI packages: attach Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through `McpToolset` with `StreamableHTTPConnectionParams`, or register plain dict-returning Python functions over `httpx` calling `https://api.lusor.ai/v1`.
+
+## Prerequisites
+
+- Python 3.10 or later and `google-adk>=1.0.0`, `mcp>=1.9.0,<2.0.0`, and `httpx`.
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones**: a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud).
+- `GOOGLE_API_KEY`, or Vertex AI environment variables (`GOOGLE_GENAI_USE_VERTEXAI=TRUE` with `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION`), configured in your runtime environment when you explicitly enable model-driven `Runner.run_async()` turns.
+
+Install the published packages:
+
+```bash
+pip install "google-adk>=1.0.0" "mcp>=1.9.0,<2.0.0" httpx
+```
+
+Load `LUSOR_API_KEY` (and either `GOOGLE_API_KEY` or `GOOGLE_GENAI_USE_VERTEXAI=TRUE` with `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` when running ADK model turns) from your secret manager or an untracked `.env` file.
+
+## Option 1: Built-in `McpToolset` over Streamable HTTP
+
+`McpToolset` with `StreamableHTTPConnectionParams` connects directly to `https://mcp.lusor.ai/mcp` using `Authorization: Bearer <key>`, exposing 26 API-key tools (OAuth sign-in in interactive clients exposes 19 tools). Pass `tool_filter=["lusor_list_phones", "lusor_check_connection"]` so your agent starts read-only, run `await mcp_toolset.get_tools()` to confirm discovery at zero Lusor credits, and always call `await mcp_toolset.close()` in `finally`.
+
+```python adk_mcp_agent.py
+from __future__ import annotations
+
+import asyncio
+import os
+
+from google.adk.agents import Agent
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+from google.genai import types
+
+
+async def main() -> None:
+    api_key = os.environ["LUSOR_API_KEY"].strip()
+    if not api_key:
+        raise ValueError("Set LUSOR_API_KEY in your environment.")
+
+    mcp_toolset = McpToolset(
+        connection_params=StreamableHTTPConnectionParams(
+            url="https://mcp.lusor.ai/mcp",
+            headers={"Authorization": f"Bearer {api_key}"},
+        ),
+        tool_filter=["lusor_list_phones", "lusor_check_connection"],
+    )
+
+    try:
+        # Deterministic zero-credit discovery check before any model call
+        tools = await mcp_toolset.get_tools()
+        print("Loaded scoped Lusor MCP tools:", [tool.name for tool in tools])
+
+        has_api_key = bool(os.environ.get("GOOGLE_API_KEY", "").strip())
+        has_vertex_ai = (
+            os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").strip().lower() in {"true", "1"}
+            and bool(os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip())
+            and bool(os.environ.get("GOOGLE_CLOUD_LOCATION", "").strip())
+        )
+        if os.environ.get("RUN_ADK") == "1" and (has_api_key or has_vertex_ai):
+            agent = Agent(
+                model=os.environ.get("ADK_MODEL", "gemini-2.5-flash"),
+                name="lusor_mobile_agent",
+                instruction=(
+                    "You control real iPhone and Android phones through Lusor MCP tools. "
+                    "Report concise, verified answers."
+                ),
+                tools=[mcp_toolset],
+            )
+            session_service = InMemorySessionService()
+            session = await session_service.create_session(app_name="lusor_adk", user_id="demo")
+            runner = Runner(agent=agent, app_name="lusor_adk", session_service=session_service)
+            content = types.Content(
+                role="user",
+                parts=[types.Part(text="Call lusor_list_phones without opening any app.")],
+            )
+            async for event in runner.run_async(
+                user_id="demo",
+                session_id=session.id,
+                new_message=content,
+            ):
+                if event.is_final_response() and event.content and event.content.parts:
+                    for part in event.content.parts:
+                        if getattr(part, "text", None):
+                            print(part.text)
+    finally:
+        await mcp_toolset.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+When your agent is ready for screen reads or actions, expand `tool_filter` only to exact named tools such as `lusor_scrape`, `lusor_interact`, `lusor_agent`, and `lusor_agent_status`.
+
+Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds` (not `maxCredits`). Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`, and never call `lusor_agent` again as a poll. Cloud Phone purchase and removal tools return a preview confirmation first, and `lusor_wipe_phone` requires the phone's exact name.
+
+## Option 2: Direct Python function tools over `httpx`
+
+Google ADK wraps plain Python functions returning dicts directly when passed to `Agent(tools=[...])`. Use direct REST function tools when you want REST `maxCredits` spend caps on `POST /v1/agent`, default device pinning, or bounded polling without exposing MCP tools.
+
+```python adk_lusor_tools.py
+from __future__ import annotations
+
+import os
+import time
+from typing import Any
+
+import httpx
+
+
+def build_adk_lusor_tools(api_key: str, default_device: str | None = None):
+    headers = {"X-Api-Key": api_key}
+    pinned = default_device.strip() if default_device and default_device.strip() else None
+
+    def lusor_list_devices() -> dict[str, Any]:
+        """List connected phones in the Lusor workspace."""
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=30.0,
+            follow_redirects=False,
+        ) as client:
+            response = client.get("/v1/devices")
+            response.raise_for_status()
+            return response.json()
+
+    def lusor_scrape(url: str, device: str | None = None) -> dict[str, Any]:
+        """Read one app screen as Markdown via POST /v1/scrape and bounded GET polling.
+
+        For example, app://settings/general/about is an English-language iPhone Settings path;
+        on Android or other languages, substitute an address that matches the phone.
+        """
+        payload: dict[str, Any] = {"url": url.strip(), "formats": ["markdown"]}
+        chosen = device.strip() if device and device.strip() else pinned
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/scrape", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(60):
+                status = client.get(f"/v1/scrape/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return body
+                time.sleep(2)
+            raise TimeoutError(f"Scrape {task_id} still processing")
+
+    def lusor_agent(prompt: str, max_credits: int | None = None, device: str | None = None) -> dict[str, Any]:
+        """Run an autonomous natural-language task on a phone via POST /v1/agent."""
+        payload: dict[str, Any] = {"prompt": prompt.strip()}
+        if max_credits is not None:
+            payload["maxCredits"] = max_credits
+        chosen = device.strip() if device and device.strip() else pinned
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/agent", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(120):
+                status = client.get(f"/v1/agent/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return body
+                time.sleep(2)
+            raise TimeoutError(f"Agent task {task_id} still processing")
+
+    return [lusor_list_devices, lusor_scrape, lusor_agent]
+
+
+if __name__ == "__main__":
+    key = os.environ["LUSOR_API_KEY"].strip()
+    tools = build_adk_lusor_tools(key, default_device=os.environ.get("LUSOR_DEVICE_ID"))
+    print("Registered ADK tools:", [fn.__name__ for fn in tools])
+    print("Devices:", tools[0]())
+```
+
+Keep `follow_redirects=False` so `X-Api-Key` is never leaked across redirects, pass optional `device` when a workspace has multiple phones, and poll only the matching `GET` route after HTTP `202`. On `POST /v1/interact`, use 0-based snapshot refs (`{"ref": "e0", "seq": 1}`), 0-based selectors, or `{"x": 540, "y": 240}` coordinates; legacy 1-based bare `index` targeting is rejected.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Process hangs after `runner.run_async()` | `await mcp_toolset.close()` was skipped | Wrap `get_tools()` and `runner.run_async()` in `try ... finally: await mcp_toolset.close()`. |
+| `401` on MCP or REST requests | Missing, revoked, or malformed `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). Send `Authorization: Bearer` for MCP and `X-Api-Key` for `/v1`. |
+| `400 device_required` | Multiple phones exist in the workspace and `device` was omitted | Call `lusor_list_phones` or `GET /v1/devices` and pass the target phone id. |
+| `lusor_agent` rejects `maxCredits` over MCP | Remote MCP uses `max_duration_seconds`, not `maxCredits` | Pass `max_duration_seconds` over MCP, or use REST `POST /v1/agent` inside a Python function tool for `maxCredits`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and read-only checks.
+  </Card>
+  <Card title="Python SDK" icon="code" href="/sdks/python">
+    Install the typed Python client from source when needed.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Drive multi-turn phone sessions with 0-based snapshot refs and selectors.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set REST maxCredits spend caps and review phone safety boundaries.
+  </Card>
+</CardGroup>

@@ -1,0 +1,23 @@
+[project]
+name = "lusor-langgraph-example"
+version = "0.1.0"
+description = "LangGraph StateGraph ReAct example with Lusor @tool wrappers and langchain-mcp-adapters Streamable HTTP."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27.0,<1.0.0",
+    "langchain-core>=0.3.0",
+    "langchain-mcp-adapters>=0.1.0",
+    "langchain-openai>=0.3.0",
+    "langgraph>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["."]

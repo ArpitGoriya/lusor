@@ -1,0 +1,205 @@
+---
+title: "PydanticAI"
+description: "Connect PydanticAI agents to Lusor over Streamable HTTP MCP with MCPToolset (v2) or MCPServerStreamableHTTP (v1), or wrap Lusor /v1 endpoints as typed Python tools."
+---
+
+Connect PydanticAI agents to Lusor in two self-contained ways using published PyPI packages: attach Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through `pydantic_ai.mcp.MCPToolset` (PydanticAI v2) or `MCPServerStreamableHTTP` (PydanticAI v1), or pass typed Python functions over `httpx` directly into `Agent(tools=[...])` to call `https://api.lusor.ai/v1`.
+
+## Prerequisites
+
+- Python 3.11 or later for current PydanticAI v2 (Python 3.10 resolves only through v2.54) and `pydantic-ai-slim[mcp,google]>=2.0.0` (or `>=1.0.0,<2.0.0` for PydanticAI v1), plus `httpx`. Install `pydantic-ai-slim[mcp]` alone for an MCP-only setup, or include `[google]` (or your chosen model provider extra) to run Gemini turns with `RUN_AGENT=1`.
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones**: a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud).
+- A model provider API key configured in your runtime environment when you explicitly enable model-driven `agent.run()` turns.
+
+Install the published packages (`[mcp]` alone works for an MCP-only setup; `[google]` adds Gemini for `RUN_AGENT=1`):
+
+```bash
+pip install "pydantic-ai-slim[mcp,google]>=2.0.0" httpx
+```
+
+Load `LUSOR_API_KEY` (and your model provider key when running agent turns) from your secret manager or an untracked `.env` file.
+
+## Option 1: Streamable HTTP MCP (`MCPToolset` / `MCPServerStreamableHTTP`)
+
+Authenticating `https://mcp.lusor.ai/mcp` with `Authorization: Bearer <key>` exposes 26 workspace API-key tools (OAuth sign-in in interactive clients exposes 19 tools). PydanticAI 2.0 replaced `MCPServerStreamableHTTP` with `MCPToolset` and `load_mcp_toolsets()`, both inheriting `AbstractToolset.filtered()`.
+
+Start with a minimal read-only allowlist (`lusor_list_phones` and `lusor_check_connection`) so your agent cannot invoke mutating or paid phone tools on first run. Gate `agent.run()` behind `RUN_AGENT=1` so model execution stays opt-in.
+
+```python pydantic_ai_mcp.py
+from __future__ import annotations
+
+import asyncio
+import os
+
+from pydantic_ai import Agent
+import pydantic_ai.mcp as pydantic_mcp
+
+READ_ONLY_TOOLS = {"lusor_list_phones", "lusor_check_connection"}
+
+
+def create_lusor_mcp_toolset(api_key: str):
+    headers = {"Authorization": f"Bearer {api_key}"}
+    if hasattr(pydantic_mcp, "MCPToolset"):
+        toolset = pydantic_mcp.MCPToolset("https://mcp.lusor.ai/mcp", headers=headers)
+    else:
+        toolset = pydantic_mcp.MCPServerStreamableHTTP(
+            url="https://mcp.lusor.ai/mcp",
+            headers=headers,
+        )
+    return toolset.filtered(lambda _ctx, tool_def: tool_def.name in READ_ONLY_TOOLS)
+
+
+async def main() -> None:
+    api_key = os.environ["LUSOR_API_KEY"].strip()
+    if not api_key:
+        raise ValueError("Set LUSOR_API_KEY in your environment.")
+
+    toolset = create_lusor_mcp_toolset(api_key)
+
+    # Opt in explicitly before constructing a model provider or running a turn
+    if os.environ.get("RUN_AGENT") == "1":
+        model = os.environ.get("PYDANTIC_AI_MODEL", "google:gemini-2.5-flash")
+        agent = Agent(
+            model,
+            instructions=(
+                "You control real iPhone and Android phones through Lusor MCP tools. "
+                "Report concise, verified answers."
+            ),
+            toolsets=[toolset],
+        )
+        async with agent:
+            result = await agent.run("Call lusor_list_phones without opening any app.")
+            print(result.output)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+Always enter `async with agent:` so PydanticAI opens and closes the MCP Streamable HTTP session cleanly. Expand `READ_ONLY_TOOLS` only to the exact named tools that role requires (such as `lusor_scrape`, `lusor_interact`, `lusor_agent`, and `lusor_agent_status`).
+
+Over remote MCP, `lusor_agent` accepts `phone_id`, `prompt`, optional `schema`, optional `wait_seconds` (up to `50`), and optional `max_duration_seconds`. Remote MCP `lusor_agent` does not accept `maxCredits`. Poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` until `status` is terminal (`completed`, `failed`, or `cancelled`) or `awaiting_human`, and never call `lusor_agent` again as a poll. Cloud Phone purchase and removal tools return a preview confirmation before changing anything, and `lusor_wipe_phone` requires the phone's exact name.
+
+## Option 2: Typed Python REST tools over `httpx`
+
+Pass plain typed Python functions into `Agent(tools=[...])` when you want explicit argument schemas, REST `maxCredits` spend caps on `POST /v1/agent`, default device selection, or bounded GET polling without exposing MCP tools.
+
+```python lusor_rest_tools.py
+from __future__ import annotations
+
+import json
+import os
+import time
+from typing import Any
+
+import httpx
+
+
+def build_lusor_tools(api_key: str, default_device: str | None = None):
+    headers = {"X-Api-Key": api_key}
+    pinned = default_device.strip() if default_device and default_device.strip() else None
+
+    def lusor_list_devices() -> str:
+        """List connected phones in the Lusor workspace."""
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=30.0,
+            follow_redirects=False,
+        ) as client:
+            response = client.get("/v1/devices")
+            response.raise_for_status()
+            return json.dumps(response.json())
+
+    def lusor_scrape(url: str, device: str | None = None) -> str:
+        """Read one app screen as Markdown via POST /v1/scrape and bounded GET polling.
+
+        For example, app://settings/general/about is an English-language iPhone Settings path;
+        on Android or other languages, substitute an address that matches the phone.
+        """
+        payload: dict[str, Any] = {"url": url.strip(), "formats": ["markdown"]}
+        chosen = device.strip() if device and device.strip() else pinned
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/scrape", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(60):
+                status = client.get(f"/v1/scrape/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Scrape {task_id} still processing")
+
+    def lusor_agent(prompt: str, max_credits: int | None = None, device: str | None = None) -> str:
+        """Run an autonomous natural-language task on a phone via POST /v1/agent."""
+        payload: dict[str, Any] = {"prompt": prompt.strip()}
+        if max_credits is not None:
+            payload["maxCredits"] = max_credits
+        chosen = device.strip() if device and device.strip() else pinned
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/agent", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(120):
+                status = client.get(f"/v1/agent/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Agent task {task_id} still processing")
+
+    return [lusor_list_devices, lusor_scrape, lusor_agent]
+
+
+if __name__ == "__main__":
+    key = os.environ["LUSOR_API_KEY"].strip()
+    tools = build_lusor_tools(key, default_device=os.environ.get("LUSOR_DEVICE_ID"))
+    print("Registered REST tools:", [fn.__name__ for fn in tools])
+    print("Devices:", tools[0]())
+```
+
+Keep `follow_redirects=False` so `X-Api-Key` is never leaked across redirects, and poll only the matching `GET` route after HTTP `202`. Pass optional `device` whenever a workspace has multiple phones. On `POST /v1/interact`, use 0-based snapshot refs (`{"ref": "e0", "seq": 1}`), 0-based selectors (`text`, `desc`, `res` with optional `index`), or `{"x": 540, "y": 240}` coordinates; legacy 1-based bare `index` targeting is rejected.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `ImportError` for `MCPServerStreamableHTTP` | Running PydanticAI v2 (`>=2.0.0`), which replaced it with `MCPToolset` | Import `MCPToolset` from `pydantic_ai.mcp`, or branch with `hasattr(pydantic_mcp, "MCPToolset")` as shown above. |
+| `401` on MCP or REST requests | Missing, revoked, or malformed `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). Use `Authorization: Bearer` for MCP and `X-Api-Key` for `/v1`. |
+| `400 device_required` | Multiple phones exist in the workspace and `device` was omitted | Call `lusor_list_phones` or `GET /v1/devices` and pass the target phone id. |
+| `lusor_agent` rejects `maxCredits` over MCP | Remote MCP uses `max_duration_seconds`, not `maxCredits` | Pass `max_duration_seconds` over MCP, or call REST `POST /v1/agent` in a Python tool for `maxCredits`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and read-only checks.
+  </Card>
+  <Card title="Python SDK" icon="code" href="/sdks/python">
+    Install the typed Python client from source when needed.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Drive multi-turn phone sessions with 0-based snapshot refs and selectors.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set REST maxCredits spend caps and review phone safety boundaries.
+  </Card>
+</CardGroup>

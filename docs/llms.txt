@@ -224,34 +224,57 @@
 - [Docs for AI agents](https://docs.lusor.ai/connect/for-agents.md): Point a coding agent or AI app at the Lusor docs and API spec in a form it can read.
 - [Connect an AI app](https://docs.lusor.ai/connect/index.md): Give Claude, ChatGPT, Cursor, Codex, Grok, Perplexity and other AI apps your phones through the Lusor MCP server.
 - [Best mobile automation MCP servers in 2026](https://docs.lusor.ai/connect/compare-mobile-mcp.md): Honest comparison of mobile automation MCP servers in 2026: Lusor MCP, Callstack agent-device, Mobile Next mobile-mcp, Mobilerun, and Appium appium-mcp.
+- [Amp](https://docs.lusor.ai/connect/amp.md): Add Lusor to Amp with amp mcp add, amp.mcpServers in settings.json, or amp mcp remote add for orbs.
 - [Claude](https://docs.lusor.ai/connect/claude.md): Connect Claude and Claude Code to your real iPhone, Android, or cloud Lusor Phone through Lusor's remote MCP server.
 - [ChatGPT](https://docs.lusor.ai/connect/chatgpt.md): Connect ChatGPT to your real iPhone, Android phone, or Cloud Android Lusor Phone from the app directory or as a custom MCP server.
 - [Cline](https://docs.lusor.ai/connect/cline.md): Add Lusor to the Cline IDE extension or Cline CLI as a Streamable HTTP MCP server.
 - [Codex](https://docs.lusor.ai/connect/codex.md): Connect the Codex CLI to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server.
+- [Continue](https://docs.lusor.ai/connect/continue.md): Add Lusor to Continue in .continue/mcpServers/lusor.yaml or config.yaml over Streamable HTTP.
 - [GitHub Copilot CLI](https://docs.lusor.ai/connect/copilot-cli.md): Add Lusor to GitHub Copilot CLI as a remote HTTP MCP server with copilot mcp add or ~/.copilot/mcp-config.json.
 - [Cursor](https://docs.lusor.ai/connect/cursor.md): Connect Cursor to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server.
 - [Factory Droid](https://docs.lusor.ai/connect/droid.md): Add Lusor to Factory Droid as a plugin or a remote MCP server.
 - [Gemini CLI](https://docs.lusor.ai/connect/gemini-cli.md): Add Lusor to Gemini CLI as a remote Streamable HTTP MCP server with gemini mcp add or settings.json.
+- [Goose](https://docs.lusor.ai/connect/goose.md): Add Lusor to Goose Desktop or Goose CLI over Streamable HTTP via goose configure, config.yaml, or Goose CLI server.json import from the Official MCP Registry (ai.lusor/lusor).
 - [Grok](https://docs.lusor.ai/connect/grok.md): Connect Grok on the web, Grok Business, or Grok Build to your real iPhone, Android phone, Cloud iPhone (iOS 27), or Cloud Android Lusor Phone through Lusor's remote MCP server, or run npx lusor-ai inside Grok Build Cloud Agent VMs.
 - [Herdr](https://docs.lusor.ai/connect/herdr.md): See and drive local Android phones, iPhones, emulators, simulators and Lusor Cloud Phones inside Herdr.
 - [Hermes](https://docs.lusor.ai/connect/hermes.md): Connect Hermes Agent to your real iPhone, Android phone, or Cloud Android Lusor Phone through Lusor's remote MCP server.
 - [Kiro](https://docs.lusor.ai/connect/kiro.md): Add Lusor to Kiro IDE and Kiro CLI as a remote MCP server in ~/.kiro/settings/mcp.json or with kiro-cli.
+- [Lindy](https://docs.lusor.ai/connect/lindy.md): Connect Lusor's remote Streamable HTTP MCP server to Lindy through Integrations to read and drive real iPhone and Android apps.
+- [Manus](https://docs.lusor.ai/connect/manus.md): Connect Lusor's remote Streamable HTTP MCP server to Manus through Custom MCP Servers to read and drive real iPhone and Android apps.
 - [OpenClaw](https://docs.lusor.ai/connect/openclaw.md): Add Lusor to OpenClaw as a remote Streamable HTTP MCP server with OAuth sign-in, ClawHub packages, or lusor.ai/skill.md.
 - [OpenCode](https://docs.lusor.ai/connect/opencode.md): Add Lusor to OpenCode as a remote MCP server.
+- [OpenHands](https://docs.lusor.ai/connect/openhands.md): Add Lusor to OpenHands CLI (~/.openhands/mcp.json) or Agent Canvas over Streamable HTTP (SHTTP).
 - [Perplexity](https://docs.lusor.ai/connect/perplexity.md): Add Lusor to Perplexity as a custom remote connector.
 - [Pi](https://docs.lusor.ai/connect/pi.md): Connect the Pi coding agent to your real iPhone, Android phone, or Cloud Android Lusor Phone with @lusor/pi-phone-use or Lusor's remote MCP server.
+- [Relevance AI](https://docs.lusor.ai/connect/relevance-ai.md): Connect Lusor's remote Streamable HTTP MCP server to Relevance AI Agents through Add MCP or call the Lusor REST API from an API Tool step.
+- [Roo Code](https://docs.lusor.ai/connect/roo-code.md): Manually configure Lusor over Streamable HTTP in mcp_settings.json or .roo/mcp.json for existing compatible Roo Code installations (upstream repo archived; Marketplace removed).
+- [VS Code Copilot](https://docs.lusor.ai/connect/vscode-copilot.md): Add Lusor to GitHub Copilot in VS Code using .vscode/mcp.json or user profile mcp.json.
 - [Windsurf](https://docs.lusor.ai/connect/windsurf.md): Add Lusor to Windsurf Cascade as a remote Streamable HTTP MCP server in mcp_config.json.
+- [Zed](https://docs.lusor.ai/connect/zed.md): Add Lusor to Zed as a remote context server under context_servers in settings.json with built-in MCP OAuth.
+- [Activepieces](https://docs.lusor.ai/connect/activepieces.md): Connect Activepieces Cloud or self-hosted flows to Lusor today using the built-in HTTP, Delay, Code and MCP Client pieces.
+- [Agno](https://docs.lusor.ai/connect/agno.md): Connect Agno agents to Lusor over streamable-http with MCPTools, or subclass agno.tools.Toolkit to wrap Lusor /v1 REST endpoints.
+- [AWS Strands](https://docs.lusor.ai/connect/aws-strands.md): Connect AWS Strands Agents to Lusor over Streamable HTTP with MCPClient and tool_filters, or wrap Lusor /v1 endpoints with @tool.
 - [Claude Agent SDK](https://docs.lusor.ai/connect/claude-agent-sdk.md): Connect the Claude Agent SDK (@anthropic-ai/claude-agent-sdk) to Lusor's remote HTTP MCP server in query(), or wrap @lusor/sdk with createSdkMcpServer.
 - [Clay](https://docs.lusor.ai/connect/clay.md): Call Lusor /v1/scrape and /v1/search from Clay HTTP API enrichment columns with saved header credentials and task ID polling.
 - [CrewAI](https://docs.lusor.ai/connect/crewai.md): Connect CrewAI agents to Lusor over Streamable HTTP with MCPServerHTTP, or wrap Lusor /v1 endpoints in a custom BaseTool.
 - [Dify](https://docs.lusor.ai/connect/dify.md): Connect Dify agents, chatflows, and workflows to Lusor over Streamable HTTP MCP or Dify HTTP Request nodes.
 - [Firecrawl + Lusor](https://docs.lusor.ai/connect/firecrawl.md): Pair Firecrawl for open web scraping with Lusor for signed-in mobile apps in one agent workflow.
+- [Flowise](https://docs.lusor.ai/connect/flowise.md): Connect Flowise Agentflows and Chatflows to Lusor today through Custom MCP over Streamable HTTP at https://mcp.lusor.ai/mcp using {{$vars.lusorApiKey}}, or Agentflow V2 HTTP and Custom Tools.
+- [Google ADK](https://docs.lusor.ai/connect/google-adk.md): Connect Google Agent Development Kit (ADK) agents to Lusor over Streamable HTTP with McpToolset and StreamableHTTPConnectionParams, or register Python function tools.
 - [Gumloop](https://docs.lusor.ai/connect/gumloop.md): Connect Lusor's remote MCP server to Gumloop agents through Add Custom MCP to read and drive real iPhone and Android apps.
 - [LangChain](https://docs.lusor.ai/connect/langchain.md): Load Lusor's MCP tools into a LangChain or LangGraph agent in TypeScript or Python with MCPAdapter.
+- [Langflow](https://docs.lusor.ai/connect/langflow.md): Connect Langflow agents and flows to Lusor today through the built-in MCP Tools component (HTTP/SSE) at https://mcp.lusor.ai/mcp or the API Request component.
+- [LangGraph](https://docs.lusor.ai/connect/langgraph.md): Wire Lusor MCP tools and @tool REST nodes into explicit LangGraph StateGraph, ToolNode and checkpointed workflows.
+- [LlamaIndex](https://docs.lusor.ai/connect/llamaindex.md): Connect LlamaIndex FunctionAgent to Lusor over Streamable HTTP with BasicMCPClient and McpToolSpec, or wrap Lusor /v1 endpoints in a BaseToolSpec.
+- [Make](https://docs.lusor.ai/connect/make.md): Connect Make scenarios to Lusor using Make's built-in MCP Client at https://mcp.lusor.ai/mcp or HTTP > Make a request with X-Api-Key, Tools > Sleep and GET polling.
 - [Mastra](https://docs.lusor.ai/connect/mastra.md): Connect Mastra agents to Lusor over Streamable HTTP MCP with @mastra/mcp MCPClient, or wrap @lusor/sdk calls with @mastra/core createTool.
+- [Microsoft Agent Framework](https://docs.lusor.ai/connect/microsoft-agent-framework.md): Connect Microsoft Agent Framework (and AutoGen apps migrating to it) to Lusor over Streamable HTTP via MCPStreamableHTTPTool or McpWorkbench.
 - [n8n](https://docs.lusor.ai/connect/n8n.md): Install n8n-nodes-lusor on self-hosted n8n, or connect n8n Cloud with the built-in HTTP Request node for /v1 tasks or the MCP Client node over Streamable HTTP.
 - [OpenAI Agents SDK](https://docs.lusor.ai/connect/openai-agents-sdk.md): Connect the OpenAI Agents SDK (@openai/agents) to Lusor over Streamable HTTP MCP or wrap @lusor/sdk calls as typed Zod tools.
+- [Pipedream](https://docs.lusor.ai/connect/pipedream.md): Pipedream Workflows went offline December 4, 2026 and was deprecated December 17, 2026. Migration reference for moving Lusor @lusor/sdk and REST steps to n8n, Make, Activepieces, or direct @lusor/sdk.
+- [PydanticAI](https://docs.lusor.ai/connect/pydantic-ai.md): Connect PydanticAI agents to Lusor over Streamable HTTP MCP with MCPToolset (v2) or MCPServerStreamableHTTP (v1), or wrap Lusor /v1 endpoints as typed Python tools.
 - [Vercel AI SDK](https://docs.lusor.ai/connect/vercel-ai-sdk.md): Connect the Vercel AI SDK to Lusor's MCP server with @ai-sdk/mcp, or wrap @lusor/sdk calls as typed tools.
+- [Zapier](https://docs.lusor.ai/connect/zapier.md): Connect Zapier to Lusor within Zapier's 30-second step timeout using API by Zapier, Webhooks + Delay by Zapier, extended-runtime Code steps, or MCP Client (Beta).
 - [Help Center](https://docs.lusor.ai/help/index.md): How to use the Lusor app: set up phones, run your first task, and manage your plan, team and account.
 - [Install the Mac app](https://docs.lusor.ai/help/install-the-mac-app.md): Download Lusor for Mac, sign in, and keep the app up to date.
 - [Your first task](https://docs.lusor.ai/help/your-first-task.md): Create an agent, give it a phone, and send it a task in the Lusor app.

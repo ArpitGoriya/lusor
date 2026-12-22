@@ -9,16 +9,22 @@ label:
   en_US: Lusor
 created_at: "2026-12-22T00:00:00Z"
 privacy: PRIVACY.md
+repo: https://github.com/lusor-ai/lusor/tree/main/integrations/dify
+contact: support@lusor.ai
 resource:
   memory: 268435456
   permission:
     tool:
       enabled: true
+    network:
+      domains:
+        - api.lusor.ai
 plugins:
   tools:
     - provider/lusor.yaml
 meta:
   version: 0.0.1
+  minimum_dify_version: "1.0.0"
   arch:
     - amd64
     - arm64

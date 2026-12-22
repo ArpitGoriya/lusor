@@ -1,0 +1,14 @@
+name: Lusor MCP Server
+version: 0.1.0
+schema: v1
+metadata:
+  description: Control real iPhone and Android apps and read mobile app data through Lusor's Streamable HTTP MCP server.
+  author: Lusor, Inc.
+  license: MIT
+  tags: mobile, ios, android, mcp, automation
+  sourceCodeUrl: https://github.com/lusor-ai/lusor
+mcpServers:
+  - name: Lusor
+    type: streamable-http
+    url: https://mcp.lusor.ai/mcp
+    apiKey: ${{ secrets.LUSOR_API_KEY }}

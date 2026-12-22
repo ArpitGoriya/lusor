@@ -1,0 +1,67 @@
+---
+title: "Continue"
+description: "Add Lusor to Continue in .continue/mcpServers/lusor.yaml or config.yaml over Streamable HTTP."
+---
+
+Continue connects to remote Streamable HTTP MCP servers in **Agent** mode from YAML blocks in `.continue/mcpServers/` or `~/.continue/config.yaml`. Use Continue secrets in `requestOptions.headers` so no plaintext API key enters your repository.
+
+## Prerequisites
+
+- [Continue](https://continue.dev) installed in VS Code or JetBrains.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+- A workspace API key from **API keys** in [app.lusor.ai](https://app.lusor.ai), saved as `LUSOR_API_KEY` in Continue secrets or your local environment.
+
+## Add Lusor to Continue
+
+<Steps>
+  <Step title="Create .continue/mcpServers/lusor.yaml">
+    Create a `.continue/mcpServers` directory (plural) at your workspace root and add `lusor.yaml` with the required `name`, `version`, and `schema: v1` metadata fields, or add the `mcpServers` item under `~/.continue/config.yaml`:
+
+    ```yaml .continue/mcpServers/lusor.yaml
+    name: Lusor MCP
+    version: 0.0.1
+    schema: v1
+    mcpServers:
+      - name: Lusor
+        type: streamable-http
+        url: https://mcp.lusor.ai/mcp
+        requestOptions:
+          headers:
+            Authorization: Bearer ${{ secrets.LUSOR_API_KEY }}
+    ```
+
+    Authenticating with an API key exposes 26 tools: the 19 core phone and app-data tools plus 7 tools for Lusor Phone management and `/v1` API calls. Keep the key in Continue secrets (`${{ secrets.LUSOR_API_KEY }}`) rather than writing a literal token into YAML.
+  </Step>
+  <Step title="Switch to Agent mode and run a zero-credit check">
+    Switch the Continue sidebar to **Agent** mode (MCP tools are only available in Agent mode). Confirm **Lusor** appears under MCP servers, then ask: *"List my Lusor phones and check connection status."*
+
+    Expected result: Continue calls `lusor_list_phones` and `lusor_check_connection` at zero credit cost without opening an app.
+  </Step>
+  <Step title="Try a read-only screen read">
+    Ask Continue to scrape a screen such as `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages). For multi-step runs, remote MCP `lusor_agent` uses `max_duration_seconds` (not `maxCredits`) and returns a task `id` you poll with `lusor_agent_status`.
+  </Step>
+</Steps>
+
+<Note>
+Continue also loads standard JSON MCP files placed inside `.continue/mcpServers/` (such as `.continue/mcpServers/mcp.json`), though YAML is Continue's recommended format for `requestOptions` and `${{ secrets.* }}` references.
+</Note>
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Continue follows tested mobile workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+You can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in your IDE terminal against local Android phones (over Wi-Fi `adb connect` and Wireless Debugging, USB `adb`, or Android Emulators), local iPhones (through a Mac with Xcode running WebDriverAgent via `--wda-url`, USB `iproxy`, or iOS Simulators), or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Lusor tools do not appear in chat | Continue is in Chat or Edit mode instead of Agent mode | Switch the mode selector in Continue to **Agent** mode. |
+| File in `.continue/mcpServers/` is ignored | Missing `name`, `version`, or `schema: v1`, or folder named `mcpServer` (singular) | Rename the directory to `.continue/mcpServers` and include `name`, `version`, and `schema: v1` at the top of the file. |
+| `401 Unauthorized` on tool calls | `LUSOR_API_KEY` secret is missing or invalid | Set `LUSOR_API_KEY` in Continue secrets with a valid key from **API keys** in [app.lusor.ai](https://app.lusor.ai) and reload. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

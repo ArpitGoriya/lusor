@@ -1,0 +1,44 @@
+{
+  "name": "@activepieces/piece-lusor",
+  "version": "0.1.0",
+  "description": "Activepieces piece for Lusor real iPhone and Android mobile app automation and data extraction",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "homepage": "https://lusor.ai",
+  "author": {
+    "name": "Lusor",
+    "email": "support@lusor.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lusor-ai/lusor.git",
+    "directory": "integrations/activepieces"
+  },
+  "keywords": [
+    "activepieces",
+    "activepieces-piece",
+    "lusor",
+    "mobile",
+    "iphone",
+    "ios",
+    "android",
+    "scrape",
+    "crawl",
+    "ai-agent"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test test/client.test.ts",
+    "check": "tsc --noEmit && bun test test/client.test.ts"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.15"
+  }
+}

@@ -18,10 +18,20 @@ You don't need to wait for an app directory listing. Adding Lusor by URL works t
   <Card title="ChatGPT" href="/connect/chatgpt">From the app directory or custom MCP</Card>
   <Card title="Grok" href="/connect/grok">Every plan, including Free, and Grok Build</Card>
   <Card title="Perplexity" href="/connect/perplexity">Pro, Max, and Enterprise</Card>
+  <Card title="Manus" href="/connect/manus">Custom MCP over Streamable HTTP (OAuth or API key)</Card>
+  <Card title="Lindy" href="/connect/lindy">Hosted Streamable HTTP MCP via Integrations with Guardrails and Actions</Card>
+  <Card title="Relevance AI" href="/connect/relevance-ai">Agent Tools Add MCP custom connection or custom API Tool step</Card>
   <Card title="Cursor" href="/connect/cursor">The Cursor editor and agent</Card>
   <Card title="Windsurf" href="/connect/windsurf">Windsurf Cascade via mcp_config.json</Card>
   <Card title="Kiro" href="/connect/kiro">Kiro IDE and Kiro CLI</Card>
   <Card title="Cline" href="/connect/cline">VS Code, JetBrains, and Cline CLI</Card>
+  <Card title="Roo Code" href="/connect/roo-code">Manual Streamable HTTP via mcp_settings.json or .roo/mcp.json for existing compatible installs (upstream repo archived; Marketplace removed)</Card>
+  <Card title="Zed" href="/connect/zed">Remote context_servers in settings.json with OAuth</Card>
+  <Card title="Continue" href="/connect/continue">VS Code and JetBrains Agent mode via .continue/mcpServers/lusor.yaml</Card>
+  <Card title="Amp" href="/connect/amp">Local amp.mcpServers, amp mcp add, and remote orbs</Card>
+  <Card title="VS Code Copilot" href="/connect/vscode-copilot">VS Code servers in .vscode/mcp.json or user mcp.json</Card>
+  <Card title="Goose" href="/connect/goose">Direct Streamable HTTP via goose configure and config.yaml (plus CLI server.json import for external ai.lusor/lusor)</Card>
+  <Card title="OpenHands" href="/connect/openhands">OpenHands CLI (~/.openhands/mcp.json) and Agent Canvas SHTTP</Card>
   <Card title="Codex" href="/connect/codex">The Codex CLI</Card>
   <Card title="Gemini CLI" href="/connect/gemini-cli">Remote Streamable HTTP via httpUrl</Card>
   <Card title="GitHub Copilot CLI" href="/connect/copilot-cli">Remote HTTP via ~/.copilot/mcp-config.json</Card>
@@ -38,12 +48,25 @@ You don't need to wait for an app directory listing. Adding Lusor by URL works t
   <Card title="Gumloop" href="/connect/gumloop">Custom MCP server setup for Gumloop agents and workflows</Card>
   <Card title="n8n" href="/connect/n8n">Built-in HTTP Request polling and MCP Client over Streamable HTTP</Card>
   <Card title="Clay" href="/connect/clay">HTTP API enrichment columns with saved header credentials and task ID lookup</Card>
+  <Card title="Make" href="/connect/make">Built-in MCP Client over Streamable HTTP or HTTP > Make a request with Sleep and GET polling</Card>
+  <Card title="Zapier" href="/connect/zapier">API/Webhooks + Delay For, extended-runtime Code steps, or MCP Client (Beta) inside 30-second step limits</Card>
+  <Card title="Activepieces" href="/connect/activepieces">Built-in HTTP, Delay, Code and MCP Client pieces for Cloud and self-hosted flows</Card>
+  <Card title="Pipedream" href="/connect/pipedream">Pipedream Workflows deprecated (offline Dec 4, 2026); migration guide to n8n, Make, Activepieces, or @lusor/sdk</Card>
+  <Card title="Langflow" href="/connect/langflow">Built-in MCP Tools (HTTP/SSE) with Global Variables and API Request component</Card>
+  <Card title="Flowise" href="/connect/flowise">Built-in Custom MCP (Streamable HTTP) with Flowise Variables, Agentflow V2 HTTP and Custom Tools</Card>
   <Card title="Dify" href="/connect/dify">Built-in HTTP MCP server setup and HTTP Request nodes with Secret variables</Card>
   <Card title="CrewAI" href="/connect/crewai">Streamable HTTP MCPServerHTTP with tool filtering or custom httpx BaseTool</Card>
   <Card title="OpenAI Agents SDK" href="/connect/openai-agents-sdk">MCPServerStreamableHttp client or typed @lusor/sdk Zod function tools</Card>
   <Card title="Claude Agent SDK" href="/connect/claude-agent-sdk">Remote HTTP MCP in query() with allowedTools or createSdkMcpServer</Card>
   <Card title="Mastra" href="/connect/mastra">@mastra/mcp MCPClient over HTTP or @mastra/core createTool wrappers</Card>
   <Card title="LangChain" href="/connect/langchain">TypeScript and Python MCPAdapter for LangChain and LangGraph</Card>
+  <Card title="LangGraph" href="/connect/langgraph">Explicit StateGraph, ToolNode and MultiServerMCPClient or @tool REST nodes</Card>
+  <Card title="PydanticAI" href="/connect/pydantic-ai">Streamable HTTP MCPToolset (v2) or MCPServerStreamableHTTP (v1) and typed httpx tools</Card>
+  <Card title="Google ADK" href="/connect/google-adk">McpToolset with StreamableHTTPConnectionParams or dict-returning Python tools</Card>
+  <Card title="LlamaIndex" href="/connect/llamaindex">BasicMCPClient and McpToolSpec for FunctionAgent or custom BaseToolSpec</Card>
+  <Card title="Agno" href="/connect/agno">Streamable HTTP MCPTools with include_tools or custom agno.tools.Toolkit</Card>
+  <Card title="AWS Strands" href="/connect/aws-strands">Strands MCPClient with streamablehttp_client and tool_filters or @tool wrappers</Card>
+  <Card title="Microsoft Agent Framework" href="/connect/microsoft-agent-framework">MCPStreamableHTTPTool with approval_mode plus AutoGen McpWorkbench compatibility</Card>
   <Card title="Vercel AI SDK" href="/connect/vercel-ai-sdk">@ai-sdk/mcp client or typed @lusor/sdk tools</Card>
   <Card title="Firecrawl + Lusor" href="/connect/firecrawl">Open web scraping paired with signed-in mobile apps</Card>
 </CardGroup>
@@ -85,7 +108,7 @@ The API checks every call, so the app can do no more than an API key can. On a c
 There are two ways to authenticate. Signing in with Lusor gives the 19 tools above; an API key also gives the 7 Lusor Phone and API tools (26 total).
 
 - **Sign in with Lusor (OAuth).** The app shows a Lusor sign-in when you connect. You choose the workspace to connect, and the app never sees a key. This is the default in every interactive AI app and coding agent above (and is also supported locally in Python LangChain with `auth="oauth"`).
-- **API key.** For server-side SDK and framework clients (Dify, CrewAI, OpenAI Agents SDK, Claude Agent SDK, Mastra, LangChain, Vercel AI SDK, and Firecrawl + Lusor) and clients that expand environment variables in headers at runtime, send an `Authorization: Bearer` header backed by the `LUSOR_API_KEY` environment variable from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). Keep API keys in a secret manager or runtime environment, never in shell history, repository config, or static plaintext headers. A key is tied to one workspace. See [Authentication](/authentication).
+- **API key.** For server-side SDK and framework clients (Dify, CrewAI, OpenAI Agents SDK, Claude Agent SDK, Mastra, LangChain, LangGraph, PydanticAI, Google ADK, LlamaIndex, Agno, AWS Strands, Microsoft Agent Framework, Vercel AI SDK, and Firecrawl + Lusor) and clients that expand environment variables in headers at runtime, send an `Authorization: Bearer` header backed by the `LUSOR_API_KEY` environment variable from your workspace's **API keys** page in the [Lusor app](https://app.lusor.ai). Keep API keys in a secret manager or runtime environment, never in shell history, repository config, or static plaintext headers. A key is tied to one workspace. See [Authentication](/authentication).
 
 With OAuth, requests use the workspace you select at sign-in, and the connection key is bound to it.
 
@@ -111,4 +134,4 @@ On iOS 27, install the [Lusor iPhone app](/help/install-the-iphone-app) (TestFli
 
 Yes. Run the open-source [Local CLI](/core/local-cli) (`npx lusor-ai`) in your terminal. Local Android works with `adb` over Wi-Fi (`adb connect` or Wireless Debugging), USB `adb`, or an emulator with no Mac and no account. Local iPhone requires a Mac with Xcode running the WebDriverAgent runner (`--wda-url`, USB `iproxy`, or an iOS Simulator). Local runs record video and steps only when you pass `--record`, whereas hosted agent sessions through Lusor MCP record by default.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-22

@@ -1,0 +1,22 @@
+[project]
+name = "lusor-llamaindex-example"
+version = "0.1.0"
+description = "LlamaIndex example with LusorToolSpec FunctionTools and BasicMCPClient Streamable HTTP."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27.0,<1.0.0",
+    "llama-index-core>=0.12.0",
+    "llama-index-llms-openai>=0.3.0",
+    "llama-index-tools-mcp>=0.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["."]

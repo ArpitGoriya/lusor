@@ -1,0 +1,83 @@
+---
+title: "Zed"
+description: "Add Lusor to Zed as a remote context server under context_servers in settings.json with built-in MCP OAuth."
+---
+
+Zed connects natively to remote Streamable HTTP MCP servers under `context_servers` in `settings.json`. When a remote server has no `Authorization` header, Zed runs the standard MCP OAuth flow in your browser.
+
+## Prerequisites
+
+- [Zed](https://zed.dev) installed.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor to Zed with OAuth
+
+<Steps>
+  <Step title="Add the remote server via UI or settings.json">
+    In Zed, open **Settings > AI > MCP Servers** (or run `agent: open settings` from the Command Palette), click **Add Server**, choose **Add Remote Server**, and enter `https://mcp.lusor.ai/mcp`.
+
+    Or run `zed: open settings file` from the Command Palette and add `lusor` under `context_servers`:
+
+    ```json settings.json
+    {
+      "context_servers": {
+        "lusor": {
+          "url": "https://mcp.lusor.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    Zed reads MCP servers from top-level `context_servers`, not `mcpServers`.
+  </Step>
+  <Step title="Sign in with Lusor">
+    Because no `Authorization` header is configured, Zed prompts you to authenticate with Lusor over OAuth on first connect. Sign in to Lusor in your browser and choose your workspace. OAuth sign-in exposes 19 tools.
+  </Step>
+  <Step title="Try a zero-credit read-only check">
+    In the Zed Agent Panel, ask: *"List my Lusor phones and check whether each is ready."*
+
+    Expected result: Zed calls `lusor_list_phones` and `lusor_check_connection` at zero credit cost and lists each phone's name, id, and online status without opening an app.
+  </Step>
+  <Step title="Try a read-only screen read">
+    Ask Zed to read a screen, such as `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages). For multi-step runs, remote MCP `lusor_agent` accepts `max_duration_seconds` (not `maxCredits`) and returns a task `id` you follow with `lusor_agent_status`.
+  </Step>
+</Steps>
+
+## Use an API key instead
+
+Prefer OAuth sign-in above so no static API key is stored in `settings.json`. If you need all 26 API-key tools (the 19 sign-in tools plus 7 Lusor Phone management and `/v1` API tools), add a `headers` block in your personal user `settings.json` outside version control (never commit an API key to a project `.zed/settings.json`):
+
+```json settings.json
+{
+  "context_servers": {
+    "lusor": {
+      "url": "https://mcp.lusor.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_LUSOR_API_KEY>"
+      }
+    }
+  }
+}
+```
+
+Create a workspace key on the **API keys** page in [app.lusor.ai](https://app.lusor.ai). See [Authentication](/authentication).
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Zed follows tested mobile workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Zed's terminal can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) against local Android phones (over Wi-Fi `adb connect` and Wireless Debugging, USB `adb`, or Android Emulators), local iPhones (through a Mac with Xcode running WebDriverAgent via `--wda-url`, USB `iproxy`, or iOS Simulators), or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `lusor` does not appear in MCP Servers | Entry was placed under `mcpServers` instead of `context_servers` | Move the `lusor` object under top-level `context_servers` in `settings.json`. |
+| Long scrapes or waits time out at 60 seconds | Zed's `context_server_timeout` defaults to `60` seconds | Raise `context_server_timeout` in `settings.json` (up to `600` seconds), and poll `lusor_agent_status` with `wait_seconds: 50`. |
+| Calls return `401 Unauthorized` | OAuth grant expired or API key was revoked | Re-authenticate `lusor` from **Settings > AI > MCP Servers** or replace the key in your user `settings.json`. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

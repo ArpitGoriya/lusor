@@ -1,0 +1,7 @@
+dist/
+dist-test/
+node_modules/
+package-lock.json
+*.vsix
+*.tsbuildinfo
+*.tgz

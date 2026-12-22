@@ -1,0 +1,118 @@
+---
+title: "OpenHands"
+description: "Add Lusor to OpenHands CLI (~/.openhands/mcp.json) or Agent Canvas over Streamable HTTP (SHTTP)."
+---
+
+OpenHands connects directly to Lusor's remote Streamable HTTP MCP server today in OpenHands CLI (`openhands mcp add`), OpenHands Agent Canvas (**Customize > MCP Servers**), and the OpenHands Python SDK, with no marketplace extension required.
+
+## Prerequisites
+
+- OpenHands CLI (`openhands`, release 1.0 or later), OpenHands Agent Canvas (local or OpenHands Cloud), or the OpenHands Python SDK.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+
+## Add Lusor in OpenHands CLI
+
+OpenHands CLI 1.0 and later stores MCP server definitions in JSON at `~/.openhands/mcp.json` (replacing earlier TOML config files).
+
+<Steps>
+  <Step title="Add Lusor with OAuth">
+    Run one command to register `lusor` over Streamable HTTP with OAuth:
+
+    ```bash
+    openhands mcp add lusor --transport http --auth oauth https://mcp.lusor.ai/mcp
+    ```
+
+    Or edit `~/.openhands/mcp.json` directly:
+
+    ```json ~/.openhands/mcp.json
+    {
+      "mcpServers": {
+        "lusor": {
+          "url": "https://mcp.lusor.ai/mcp",
+          "auth": "oauth"
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Verify registration and sign in">
+    Run `openhands mcp list` (or `/mcp` inside an OpenHands conversation) to confirm `lusor` is enabled. On the first tool call, OpenHands opens your browser to authorize with Lusor and choose your workspace. OAuth sign-in exposes 19 tools.
+  </Step>
+  <Step title="Try a zero-credit read-only check">
+    In an OpenHands conversation, ask: *"List my Lusor phones and check connection status."*
+
+    Expected result: OpenHands calls `lusor_list_phones` and `lusor_check_connection` at zero credit cost without opening an app.
+  </Step>
+  <Step title="Try a read-only screen read">
+    Ask OpenHands to scrape a screen such as `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages). For multi-step agent runs, remote MCP `lusor_agent` accepts `max_duration_seconds` (not `maxCredits`) and returns a task `id` you follow with `lusor_agent_status`.
+  </Step>
+</Steps>
+
+## Add Lusor in OpenHands Agent Canvas (UI)
+
+Agent Canvas stores MCP servers with encrypted credentials in its settings store (`~/.openhands/settings.json` on a local backend). Manage servers from the UI rather than editing that file by hand.
+
+<Steps>
+  <Step title="Open Customize > MCP Servers">
+    In Agent Canvas (local or OpenHands Cloud), navigate to **Customize > MCP Servers** and select **Add custom server**.
+  </Step>
+  <Step title="Configure SHTTP and authentication">
+    Fill in these fields:
+
+    - **Server Type:** `SHTTP` (Streamable HTTP)
+    - **Server name:** `lusor`
+    - **URL:** `https://mcp.lusor.ai/mcp`
+    - **Authentication:** choose **OAuth** for browser sign-in (19 tools), or **Bearer token** and paste your workspace key from **API keys** in [app.lusor.ai](https://app.lusor.ai) into **API Key** (OpenHands sends `Authorization: Bearer <token>`, stores it encrypted, and exposes 26 tools).
+  </Step>
+</Steps>
+
+## Use an API key in OpenHands CLI or Python SDK
+
+For all 26 API-key tools in OpenHands CLI, pass `--header` with `$LUSOR_API_KEY`:
+
+```bash
+openhands mcp add lusor --transport http \
+  --header "Authorization: Bearer $LUSOR_API_KEY" \
+  https://mcp.lusor.ai/mcp
+```
+
+Your shell expands `$LUSOR_API_KEY` into user-local `~/.openhands/mcp.json`. Use `--auth oauth` above if you do not want a static token saved on disk.
+
+In the OpenHands Python SDK, pass `mcp_config` to `Agent`:
+
+```python
+import os
+
+mcp_config = {
+    "mcpServers": {
+        "lusor": {
+            "url": "https://mcp.lusor.ai/mcp",
+            "headers": {
+                "Authorization": f"Bearer {os.environ['LUSOR_API_KEY']}",
+            },
+        }
+    }
+}
+```
+
+For interactive local SDK scripts, you can replace `headers` with `"auth": "oauth"` (19 tools).
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so OpenHands follows tested mobile app workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+OpenHands can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in its terminal against local Android phones (over Wi-Fi `adb connect` and Wireless Debugging, USB `adb`, or Android Emulators), local iPhones (through a Mac with Xcode running WebDriverAgent via `--wda-url`, USB `iproxy`, or iOS Simulators), or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Legacy TOML MCP config is not loaded | OpenHands CLI 1.0+ migrated MCP config from TOML to `~/.openhands/mcp.json` | Re-add Lusor with `openhands mcp add lusor --transport http --auth oauth https://mcp.lusor.ai/mcp` and verify with `openhands mcp list`. |
+| Agent Canvas ignores `~/.openhands/mcp.json` | Agent Canvas manages its own encrypted settings store | Add Lusor under **Customize > MCP Servers > Add custom server > SHTTP** in Agent Canvas. |
+| OAuth prompt cannot open in headless container or cloud sandbox | Interactive browser OAuth requires a browser callback | Select **Bearer token** in Agent Canvas or pass `Authorization: Bearer` via `LUSOR_API_KEY` from your secret store. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

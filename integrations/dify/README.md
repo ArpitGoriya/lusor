@@ -44,6 +44,10 @@ python3 -m pip install -r requirements.txt pytest pyyaml
 pytest
 ```
 
+## Source
+
+Source code lives at [https://github.com/lusor-ai/lusor/tree/main/integrations/dify](https://github.com/lusor-ai/lusor/tree/main/integrations/dify).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

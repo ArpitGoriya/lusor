@@ -1,0 +1,44 @@
+{
+  "name": "@lusor/flowise",
+  "version": "0.1.0",
+  "description": "Flowise custom tool nodes and credentials for Lusor real iPhone and Android mobile app automation and data extraction",
+  "license": "MIT",
+  "type": "module",
+  "main": "nodes/Lusor/Lusor.ts",
+  "types": "nodes/Lusor/Lusor.ts",
+  "homepage": "https://lusor.ai",
+  "author": {
+    "name": "Lusor",
+    "email": "support@lusor.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lusor-ai/lusor.git",
+    "directory": "integrations/flowise"
+  },
+  "keywords": [
+    "flowise",
+    "lusor",
+    "mobile",
+    "iphone",
+    "ios",
+    "android",
+    "scrape",
+    "crawl",
+    "ai-agent"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test test/lusor.test.ts",
+    "check": "tsc --noEmit && bun test test/lusor.test.ts"
+  },
+  "files": [
+    "credentials",
+    "nodes",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.15"
+  }
+}

@@ -1,0 +1,206 @@
+---
+title: "Agno"
+description: "Connect Agno agents to Lusor over streamable-http with MCPTools, or subclass agno.tools.Toolkit to wrap Lusor /v1 REST endpoints."
+---
+
+Connect Agno agents to Lusor in two self-contained ways using published PyPI packages: attach Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through `agno.tools.mcp.MCPTools`, or subclass `agno.tools.Toolkit` over `httpx` to call `https://api.lusor.ai/v1`.
+
+## Prerequisites
+
+- Python 3.10 or later and `agno>=1.5.0`, `mcp>=1.9.0`, `httpx`, plus your chosen model provider SDK (for example `google-genai`).
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones**: a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud).
+- Your model provider API key configured only when you explicitly enable model-driven `agent.arun()` turns.
+
+Install the published packages:
+
+```bash
+pip install "agno>=1.5.0" "mcp>=1.9.0" httpx google-genai
+```
+
+Load `LUSOR_API_KEY` (and your model provider key when running `agent.arun()`) from your secret manager or an untracked `.env` file.
+
+## Option 1: Built-in `MCPTools` (`streamable-http`)
+
+`MCPTools` connects directly to `https://mcp.lusor.ai/mcp` with `transport="streamable-http"` and `Authorization: Bearer <key>`, exposing 26 API-key tools (OAuth sign-in in interactive clients exposes 19 tools). Pass `include_tools=["lusor_list_phones", "lusor_check_connection"]` so your agent starts read-only, and always call `await mcp_tools.close()` inside `finally` (in AgentOS apps, AgentOS manages connect and disconnect lifespans automatically).
+
+```python agno_mcp.py
+from __future__ import annotations
+
+import asyncio
+import os
+
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.mcp import MCPTools
+
+
+async def main() -> None:
+    api_key = os.environ["LUSOR_API_KEY"].strip()
+    if not api_key:
+        raise ValueError("Set LUSOR_API_KEY in your environment.")
+
+    mcp_tools = MCPTools(
+        url="https://mcp.lusor.ai/mcp",
+        transport="streamable-http",
+        headers={"Authorization": f"Bearer {api_key}"},
+        include_tools=["lusor_list_phones", "lusor_check_connection"],
+    )
+
+    await mcp_tools.connect()
+    try:
+        # Zero-credit discovery check before any model call
+        print("Loaded scoped Lusor MCP tools:", sorted(mcp_tools.functions.keys()))
+
+        if os.environ.get("RUN_AGENT") == "1" and os.environ.get("GOOGLE_API_KEY", "").strip():
+            agent = Agent(
+                model=Gemini(id=os.environ.get("AGNO_MODEL", "gemini-2.5-flash")),
+                instructions=(
+                    "You control real iPhone and Android phones through Lusor MCP tools. "
+                    "Report concise, verified answers."
+                ),
+                tools=[mcp_tools],
+            )
+            response = await agent.arun("Call lusor_list_phones without opening any app.")
+            print(response.content)
+    finally:
+        await mcp_tools.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+For multi-tenant Agno deployments, pass `header_provider=lambda run_context: {"Authorization": f"Bearer {resolve_token(run_context)}"}` instead of static `headers` so each run authenticates with its own workspace token.
+
+When ready for screen reads or actions, expand `include_tools` only to exact named tools such as `lusor_scrape`, `lusor_interact`, `lusor_agent`, and `lusor_agent_status`. Over remote MCP, `lusor_agent` accepts `max_duration_seconds` (not `maxCredits`); poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` instead of calling `lusor_agent` again. Cloud Phone purchase and removal tools return a preview confirmation first, and `lusor_wipe_phone` requires the phone's exact name.
+
+## Option 2: Custom `agno.tools.Toolkit` over `httpx`
+
+Subclass `agno.tools.Toolkit` when you want explicit typed Python methods, REST `maxCredits` spend caps on `POST /v1/agent`, default device pinning, or bounded GET polling without exposing the full MCP catalog.
+
+```python lusor_toolkit.py
+from __future__ import annotations
+
+import json
+import os
+import time
+from typing import Any
+
+import httpx
+from agno.tools import Toolkit
+
+
+class LusorTools(Toolkit):
+    def __init__(self, api_key: str, default_device: str | None = None) -> None:
+        self._headers = {"X-Api-Key": api_key}
+        self._default_device = default_device.strip() if default_device and default_device.strip() else None
+        super().__init__(
+            name="lusor_tools",
+            tools=[self.lusor_list_devices, self.lusor_scrape, self.lusor_agent],
+        )
+
+    def _pick_device(self, device: str | None) -> str | None:
+        return device.strip() if device and device.strip() else self._default_device
+
+    def lusor_list_devices(self) -> str:
+        """List connected phones in the Lusor workspace."""
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=self._headers,
+            timeout=30.0,
+            follow_redirects=False,
+        ) as client:
+            response = client.get("/v1/devices")
+            response.raise_for_status()
+            return json.dumps(response.json())
+
+    def lusor_scrape(self, url: str, device: str | None = None) -> str:
+        """Read one app screen as Markdown via POST /v1/scrape and bounded GET polling.
+
+        For example, app://settings/general/about is an English-language iPhone Settings path;
+        on Android or other languages, substitute an address that matches the phone.
+        """
+        payload: dict[str, Any] = {"url": url.strip(), "formats": ["markdown"]}
+        chosen = self._pick_device(device)
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=self._headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/scrape", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(60):
+                status = client.get(f"/v1/scrape/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Scrape {task_id} still processing")
+
+    def lusor_agent(self, prompt: str, max_credits: int | None = None, device: str | None = None) -> str:
+        """Run an autonomous natural-language task on a phone via POST /v1/agent."""
+        payload: dict[str, Any] = {"prompt": prompt.strip()}
+        if max_credits is not None:
+            payload["maxCredits"] = max_credits
+        chosen = self._pick_device(device)
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=self._headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/agent", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(120):
+                status = client.get(f"/v1/agent/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Agent task {task_id} still processing")
+
+
+if __name__ == "__main__":
+    key = os.environ["LUSOR_API_KEY"].strip()
+    toolkit = LusorTools(key, default_device=os.environ.get("LUSOR_DEVICE_ID"))
+    print("Registered Toolkit functions:", sorted(toolkit.functions.keys()))
+    print("Devices:", toolkit.lusor_list_devices())
+```
+
+Keep `follow_redirects=False` so `X-Api-Key` is never leaked across redirects, pass optional `device` when a workspace has multiple phones, and poll only the matching `GET` route after HTTP `202`. On `POST /v1/interact`, use 0-based snapshot refs (`{"ref": "e0", "seq": 1}`), 0-based selectors, or `{"x": 540, "y": 240}` coordinates; legacy 1-based bare `index` targeting is rejected.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Standalone script hangs after `agent.arun()` | `await mcp_tools.close()` did not run | Wrap `agent.arun()` in `try ... finally: await mcp_tools.close()`. |
+| `401` on MCP or REST requests | Missing, revoked, or malformed `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). Send `Authorization: Bearer` for MCP and `X-Api-Key` for `/v1`. |
+| `400 device_required` | Multiple phones exist in the workspace and `device` was omitted | Call `lusor_list_phones` or `GET /v1/devices` and pass the target phone id. |
+| `lusor_agent` rejects `maxCredits` over MCP | Remote MCP uses `max_duration_seconds`, not `maxCredits` | Pass `max_duration_seconds` over MCP, or use `LusorTools` calling REST `POST /v1/agent` for `maxCredits`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and read-only checks.
+  </Card>
+  <Card title="Python SDK" icon="code" href="/sdks/python">
+    Install the typed Python client from source when needed.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Drive multi-turn phone sessions with 0-based snapshot refs and selectors.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set REST maxCredits spend caps and review phone safety boundaries.
+  </Card>
+</CardGroup>

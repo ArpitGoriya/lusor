@@ -1,0 +1,164 @@
+---
+title: "Relevance AI"
+description: "Connect Lusor's remote Streamable HTTP MCP server to Relevance AI Agents through Add MCP or call the Lusor REST API from an API Tool step."
+---
+
+Connect Lusor to Relevance AI Agents through the Agent builder's **Add MCP > Connect my own** custom connection at `https://mcp.lusor.ai/mcp`, or call Lusor's `/v1` REST endpoints from a Relevance AI **API** Tool step.
+
+```
+https://mcp.lusor.ai/mcp
+```
+
+Relevance AI's preset MCP list covers only a fixed handful of apps, and its verified Relevance Builder program for new Marketplace listings is currently closed. Connect Lusor today through **Add MCP > Connect my own** (remote Streamable HTTP only; local JSON or stdio MCP servers are not supported in Relevance AI).
+
+## Prerequisites
+
+- **Relevance AI project.** Access to an Agent's **Tools** tab (**Add MCP**) or the **Tools** builder (**+ New Tool**).
+- **Lusor account.** Sign up free at [app.lusor.ai](https://app.lusor.ai) (Free includes monthly credits with your own phone, with overages off by default). Create a workspace API key under **API keys** for the 26-tool API-key MCP setup or REST **API** Tool steps, or use OAuth sign-in where prompted for the 19-tool MCP set.
+- **A connected phone (optional for your first check).** You can verify tool loading and call `lusor_list_phones` and `lusor_check_connection` with zero phones paired and zero Lusor credits charged (Relevance AI credits and model usage are billed separately by Relevance AI). When ready to run app work, pair your own Android 12 or later phone with [Lusor Launcher](/help/connect-your-android), pair an iOS 27 iPhone over Wi-Fi with the [Lusor iPhone app](/help/install-the-iphone-app), pair an iOS 17 to 26 iPhone through [Lusor for Mac](/help/connect-your-iphone), or add a hosted [Lusor Cloud Phone](/phones/personal-vs-cloud).
+
+## Add Lusor to an Agent via Add MCP
+
+Follow Relevance AI's [MCP client](https://relevanceai.com/docs/integrations/mcp/mcp-client) flow:
+
+<Steps>
+  <Step title="Open the Agent's Tools tab">
+    Open the Agent you want to give phone access to, then navigate to the **Tools** tab in the Agent builder.
+  </Step>
+  <Step title="Click Add MCP and choose Connect my own">
+    Click **Add MCP**. Skip preset connections and select **Connect my own** under **Custom connection**.
+  </Step>
+  <Step title="Enter Lusor's URL, label, and authentication">
+    Fill in the custom MCP server form:
+
+    | Field | Value |
+    | --- | --- |
+    | Server URL | `https://mcp.lusor.ai/mcp` |
+    | Connection label | `lusor-main` (or another descriptive workspace label) |
+    | Authentication | `Authorization: Bearer <your-lusor-api-key>` (26 tools) or OAuth sign-in (19 tools) |
+
+    ```text
+    https://mcp.lusor.ai/mcp
+    ```
+
+    ```text Header format (store the key in Relevance AI authentication settings, never in Agent instructions)
+    Authorization: Bearer <your-lusor-api-key>
+    ```
+
+    Relevance AI appends `(MCP: lusor-main)` to each tool's description so the Agent can distinguish tools when you connect multiple Lusor workspaces.
+  </Step>
+  <Step title="Confirm tools load and run a zero-credit check">
+    Confirm the `lusor_*` tools appear under the Agent's **Tools** tab, then send a read-only check in the task view before opening any app:
+
+    ```text Connection check prompt
+    Call lusor_list_phones and lusor_check_connection from (MCP: lusor-main) without opening any app, and return each phone's id, platform, online state, and status.
+    ```
+
+    **Expected result.** The Agent returns your workspace phones, or an empty list with pairing steps if no phone is paired yet, with zero Lusor credits charged.
+  </Step>
+</Steps>
+
+## Run a screen read or bounded mobile task
+
+Once an online, idle phone is ready, test a single-screen read before starting longer runs:
+
+```text Single-screen read prompt
+Using (MCP: lusor-main), call lusor_scrape on app://settings/general/about (an English-language iPhone Settings path; substitute the visible path on Android or other languages) with formats ["markdown"] on phone_id "<your-phone-id>".
+```
+
+For multi-step phone runs, keep the task bounded with `max_duration_seconds` and poll the same task `id`:
+
+```text Bounded Agent instruction
+1. Call lusor_list_phones first and select an explicit online and idle phone_id. Do not add or buy a phone.
+2. Call lusor_agent once with phone_id, prompt, optional JSON schema, and max_duration_seconds set to 120 (runtime limit only, not a credit cap; paid runs use Lusor credits).
+3. Poll lusor_agent_status with the returned task id and wait_seconds 50 until the run finishes. Never call lusor_agent again for the same task.
+4. If status is awaiting_human, stop and direct the user to enter passwords or verification codes in the Lusor app, never in chat or lusor_agent_reply.
+```
+
+## Connect multiple Lusor workspaces
+
+Relevance AI allows connecting `https://mcp.lusor.ai/mcp` multiple times in the same project, each with its own label and credentials (for example `lusor-sandbox` and `lusor-main`). Each connection's tools display `(MCP: connection-name)` in their descriptions. Name the intended connection label in the Agent's core instructions so tasks never run against the wrong workspace.
+
+## Optional: call Lusor REST endpoints from an API Tool step
+
+When you want deterministic inputs and outputs, fixed schema validation, or a `maxCredits` cap on `/v1/agent` (remote MCP `lusor_agent` accepts `max_duration_seconds`, not `maxCredits`), build a custom Tool with Relevance AI's **API** Tool step:
+
+1. Open **Integrations & API Keys** in Relevance AI and save your **Lusor workspace API key** (`lusor_...` from **Settings > API Keys** in `app.lusor.ai`) as a custom third-party key. Do not pass Relevance AI's own platform API key in Lusor's `X-Api-Key` header.
+2. Open **Tools** in the left sidebar, click **+ New Tool**, and select **Start from scratch**.
+3. Add an **API** Tool step with header `X-Api-Key` referencing that saved custom Lusor key secret and the JSON body for the endpoint you call:
+
+   **Scrape (`POST https://api.lusor.ai/v1/scrape`):**
+
+   ```json
+   {
+     "url": "app://settings/general/about",
+     "formats": ["markdown"]
+   }
+   ```
+
+   (`app://settings/general/about` is an English-language iPhone Settings path; substitute the visible path on Android or other languages.)
+
+   **Agent (`POST https://api.lusor.ai/v1/agent`):**
+
+   ```json
+   {
+     "prompt": "Open Settings and report the software version.",
+     "maxCredits": 25
+   }
+   ```
+
+   (`maxCredits` is optional and caps spend in credits.)
+
+4. Read the returned `id` and poll `GET https://api.lusor.ai/v1/scrape/{id}` or `GET https://api.lusor.ai/v1/agent/{id}` in a follow-up step instead of re-sending `POST`.
+
+## Tool access and safety
+
+- **Exact tool split.** On `https://mcp.lusor.ai/mcp`, OAuth sign-in exposes 19 tools. A workspace API key exposes 26 tools (those 19 plus 7 more for Cloud Phone lifecycle, catalog app installs, and `/v1` API calls).
+- **Runtime caps vs credit caps.** Remote MCP `lusor_agent` accepts `max_duration_seconds` to limit runtime only. Direct REST `POST /v1/agent` calls accept `maxCredits`.
+- **Confirmations and passcodes.** `lusor_add_phone` and `lusor_remove_phone` return a price preview before applying changes, `lusor_wipe_phone` requires the phone's exact name, and Lusor never enters phone passcodes or Face ID prompts. Store keys only in Relevance AI credential settings, never in Agent core instructions.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Lusor is not in Relevance AI Marketplace or MCP presets | Relevance Builder intake is closed and presets cover only a few apps | Use **Tools > Add MCP > Connect my own** with `https://mcp.lusor.ai/mcp`, or add a custom **API** Tool step calling `https://api.lusor.ai/v1/*`. |
+| Tools do not load after adding the MCP server | URL typo, invalid credentials, or unreachable local URL | Confirm the URL is `https://mcp.lusor.ai/mcp` (public Streamable HTTP; local MCP servers are not supported) and check your `Authorization: Bearer` workspace key. |
+| Agent cannot run Lusor tools | Credentials revoked or connection stale | Verify tools appear in the Agent's **Tools** tab, check that the Lusor API key is active in `app.lusor.ai`, and disconnect and reconnect the MCP server in the Agent builder. |
+| Agent calls the wrong Lusor workspace | Multiple connections to `https://mcp.lusor.ai/mcp` without clear instructions | Give each connection a distinct label (such as `lusor-sandbox` and `lusor-main`) and name `(MCP: <label>)` in the Agent's core instructions. |
+
+## FAQ
+
+### Is Lusor listed in the Relevance AI Marketplace?
+
+No. Relevance AI's Relevance Builder program for new Marketplace submissions is currently closed, and MCP presets cover only a small fixed set of apps. Connect Lusor directly through **Tools > Add MCP > Connect my own** using `https://mcp.lusor.ai/mcp`, or build a custom **API** Tool step against `https://api.lusor.ai/v1/*`.
+
+### Can Relevance AI connect to Lusor Local on my computer?
+
+No. Relevance AI supports only remote MCP servers reachable over a public HTTPS Streamable HTTP URL. Use `https://mcp.lusor.ai/mcp` to drive your paired iPhone, paired Android phone, or Lusor Cloud Phone.
+
+### How many tools does Lusor expose over MCP in Relevance AI?
+
+OAuth sign-in exposes 19 tools covering phone control, screenshots, screen state, `scrape`, `search`, `map`, `crawl`, `interact`, `agent`, and phone status checks. A workspace API key (`Authorization: Bearer <key>`) exposes 26 tools, adding 7 tools for Cloud Phone management, catalog app installs, and `/v1` API access.
+
+### Does remote MCP `lusor_agent` accept `maxCredits`?
+
+No. Remote MCP `lusor_agent` accepts `max_duration_seconds` to cap runtime only. If you need `maxCredits`, call `POST https://api.lusor.ai/v1/agent` from a Relevance AI **API** Tool step.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 19 OAuth tools, all 26 API-key tools, and workspace boundaries.
+  </Card>
+  <Card title="Agent" icon="robot" href="/core/agent">
+    Pass prompts, JSON schemas, and run options to Lusor Agent.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Run multi-turn prompt, code, or direct actions on an open app screen.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/introduction">
+    Call /v1/scrape, /v1/search, /v1/agent, and /v1/interact from custom API Tool steps.
+  </Card>
+</CardGroup>
+
+Last updated: 2026-12-22

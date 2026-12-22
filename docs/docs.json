@@ -214,39 +214,62 @@
           {
             "group": "AI Apps",
             "pages": [
+              "connect/amp",
               "connect/claude",
               "connect/chatgpt",
               "connect/cline",
               "connect/codex",
+              "connect/continue",
               "connect/copilot-cli",
               "connect/cursor",
               "connect/droid",
               "connect/gemini-cli",
+              "connect/goose",
               "connect/grok",
               "connect/herdr",
               "connect/hermes",
               "connect/kiro",
+              "connect/lindy",
+              "connect/manus",
               "connect/openclaw",
               "connect/opencode",
+              "connect/openhands",
               "connect/perplexity",
               "connect/pi",
-              "connect/windsurf"
+              "connect/relevance-ai",
+              "connect/roo-code",
+              "connect/vscode-copilot",
+              "connect/windsurf",
+              "connect/zed"
             ]
           },
           {
             "group": "Integrations",
             "pages": [
+              "connect/activepieces",
+              "connect/agno",
+              "connect/aws-strands",
               "connect/claude-agent-sdk",
               "connect/clay",
               "connect/crewai",
               "connect/dify",
               "connect/firecrawl",
+              "connect/flowise",
+              "connect/google-adk",
               "connect/gumloop",
               "connect/langchain",
+              "connect/langflow",
+              "connect/langgraph",
+              "connect/llamaindex",
+              "connect/make",
               "connect/mastra",
+              "connect/microsoft-agent-framework",
               "connect/n8n",
               "connect/openai-agents-sdk",
-              "connect/vercel-ai-sdk"
+              "connect/pipedream",
+              "connect/pydantic-ai",
+              "connect/vercel-ai-sdk",
+              "connect/zapier"
             ]
           }
         ]

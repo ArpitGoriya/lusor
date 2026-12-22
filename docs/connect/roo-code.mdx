@@ -1,0 +1,73 @@
+---
+title: "Roo Code"
+description: "Manually configure Lusor over Streamable HTTP in mcp_settings.json or .roo/mcp.json for existing compatible Roo Code installations (upstream repo archived; Marketplace removed)."
+---
+
+<Note>
+Upstream `RooCodeInc/Roo-Code` is archived and its built-in Marketplace has been removed. This guide covers manual Streamable HTTP MCP configuration (`mcp_settings.json` or `.roo/mcp.json`) for existing compatible Roo Code installations. For new VS Code setups, see [VS Code Copilot](/connect/vscode-copilot), [Cursor](/connect/cursor), [Cline](/connect/cline), [Windsurf](/connect/windsurf), or [Kiro](/connect/kiro).
+</Note>
+
+Existing compatible Roo Code installations connect to remote Streamable HTTP MCP servers with custom HTTP headers and `${env:VAR_NAME}` environment variable expansion. Add Lusor manually in your global `mcp_settings.json` or project `.roo/mcp.json` to run tasks, read screens, and drive real iPhones, Android phones, or Lusor Cloud Phones.
+
+## Prerequisites
+
+- An existing compatible Roo Code installation in VS Code.
+- A Lusor account at [app.lusor.ai](https://app.lusor.ai) with at least one connected iPhone, Android phone, or Lusor Phone.
+- A workspace API key from **API keys** in [app.lusor.ai](https://app.lusor.ai), exported as `LUSOR_API_KEY` in the environment that launches VS Code.
+
+## Add Lusor to Roo Code
+
+<Steps>
+  <Step title="Open Roo Code MCP settings">
+    Open the Roo Code MCP settings panel and scroll to the bottom. Select **Edit Global MCP** to open `mcp_settings.json` across every workspace, or **Edit Project MCP** to create or edit `.roo/mcp.json` in your repository root. When both files define a server with the same name, `.roo/mcp.json` overrides `mcp_settings.json`.
+  </Step>
+  <Step title="Add the Streamable HTTP server">
+    Add a `lusor` entry under `mcpServers` using `"type": "streamable-http"` (kebab-case) and `${env:LUSOR_API_KEY}` so no literal key enters your JSON config:
+
+    ```json mcp_settings.json
+    {
+      "mcpServers": {
+        "lusor": {
+          "type": "streamable-http",
+          "url": "https://mcp.lusor.ai/mcp",
+          "headers": {
+            "Authorization": "Bearer ${env:LUSOR_API_KEY}"
+          },
+          "alwaysAllow": ["lusor_list_phones", "lusor_check_connection"],
+          "disabled": false
+        }
+      }
+    }
+    ```
+
+    Authenticating with an API key exposes 26 tools: the 19 core phone and app-data tools plus 7 tools for Lusor Phone management and `/v1` API calls. Keep `LUSOR_API_KEY` in your system environment or secret manager, never as a static token committed in `.roo/mcp.json`.
+  </Step>
+  <Step title="Enable and run a zero-credit check">
+    Confirm **Enable MCP Servers** is turned on and `lusor` shows connected in the MCP settings panel. In a Roo Code task, ask: *"List my Lusor phones and check connection status."*
+
+    Expected result: Roo Code calls `lusor_list_phones` and `lusor_check_connection` at zero credit cost without opening an app.
+  </Step>
+  <Step title="Try a read-only screen read">
+    Ask Roo Code to scrape a screen, for example `app://settings/general/about` (an English-language iPhone Settings path; substitute the visible path on Android or other languages). For multi-step agent runs, pass `max_duration_seconds` on `lusor_agent` (remote MCP `lusor_agent` uses `max_duration_seconds`, not `maxCredits`) and poll progress with `lusor_agent_status` using the returned `id`.
+  </Step>
+</Steps>
+
+## Add Kits, App Skills, and the local CLI
+
+Install Lusor's open-source Kits and App Skills so Roo Code follows tested mobile app workflows:
+
+```bash
+npx skills add lusor-ai/lusor
+```
+
+Roo Code can also run [Local CLI](/core/local-cli) commands (`npx lusor-ai`) in its terminal against local Android phones (over Wi-Fi `adb connect` and Wireless Debugging, USB `adb`, or Android Emulators), local iPhones (through a Mac with Xcode running WebDriverAgent via `--wda-url`, USB `iproxy`, or iOS Simulators), or Lusor Cloud Phones.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Transport rejected or connection fails | `"type"` was written as `"streamableHttp"` (camelCase) or omitted | Set `"type": "streamable-http"` (kebab-case) and save the config. |
+| Calls return `401 Unauthorized` | `LUSOR_API_KEY` was not set in the environment that launched VS Code | Export `LUSOR_API_KEY` in your launch environment and restart VS Code so `${env:LUSOR_API_KEY}` expands. |
+| Server does not appear in a project | Global and project configs conflict, or `disabled` is `true` | Inspect `.roo/mcp.json` and global `mcp_settings.json`, confirm `"disabled": false`, and confirm **Enable MCP Servers** is enabled. |
+
+See [Connect an AI app](/connect) for what Lusor allows over MCP.

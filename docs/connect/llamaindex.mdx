@@ -1,0 +1,215 @@
+---
+title: "LlamaIndex"
+description: "Connect LlamaIndex FunctionAgent to Lusor over Streamable HTTP with BasicMCPClient and McpToolSpec, or wrap Lusor /v1 endpoints in a BaseToolSpec."
+---
+
+Connect LlamaIndex `FunctionAgent` workflows to Lusor in two self-contained ways using published PyPI packages: load Lusor's remote Streamable HTTP MCP server (`https://mcp.lusor.ai/mcp`) through `BasicMCPClient` and `McpToolSpec`, or subclass `BaseToolSpec` over `httpx` to expose `FunctionTool` wrappers for `https://api.lusor.ai/v1`.
+
+## Prerequisites
+
+- Python 3.10 or later and `llama-index-core>=0.12.0`, `llama-index-tools-mcp>=0.2.0`, `httpx`, plus your chosen `llama-index-llms-*` provider package.
+- A Lusor workspace API key from **API keys** in the [Lusor app](https://app.lusor.ai), loaded as `LUSOR_API_KEY` from your secret manager or runtime environment (keep keys out of shell history, repository files, and static headers). See [Authentication](/authentication).
+- At least one connected phone under **Phones**: a paired own iPhone or Android phone, or a Cloud Android or Cloud iPhone [Lusor Phone](/phones/personal-vs-cloud).
+- Your LLM provider credentials configured only when you explicitly enable model-driven `agent.run()` turns.
+
+Install the published packages:
+
+```bash
+pip install "llama-index-core>=0.12.0" "llama-index-tools-mcp>=0.2.0" httpx
+```
+
+Load `LUSOR_API_KEY` (and your LLM provider key when running `FunctionAgent`) from your secret manager or an untracked `.env` file.
+
+## Option 1: `BasicMCPClient` and `McpToolSpec` (Streamable HTTP)
+
+`BasicMCPClient` detects Streamable HTTP automatically from `https://mcp.lusor.ai/mcp` and sends `Authorization: Bearer <key>`, exposing 26 API-key tools (OAuth sign-in in interactive clients exposes 19 tools). Use `BasicMCPClient.list_tools()` and `call_tool("lusor_list_phones", {})` for a zero-credit deterministic check before building a scoped `McpToolSpec(allowed_tools=[...])` for `FunctionAgent`.
+
+```python llamaindex_mcp.py
+from __future__ import annotations
+
+import asyncio
+import os
+
+from llama_index.core import Settings
+from llama_index.core.agent.workflow import FunctionAgent
+from llama_index.tools.mcp import BasicMCPClient, McpToolSpec
+
+
+async def main() -> None:
+    api_key = os.environ["LUSOR_API_KEY"].strip()
+    if not api_key:
+        raise ValueError("Set LUSOR_API_KEY in your environment.")
+
+    mcp_client = BasicMCPClient(
+        "https://mcp.lusor.ai/mcp",
+        headers={"Authorization": f"Bearer {api_key}"},
+    )
+
+    # Deterministic zero-credit pre-check before any LLM call
+    discovered = await mcp_client.list_tools()
+    print("Discovered Lusor MCP tools:", len(discovered.tools))
+    phones = await mcp_client.call_tool("lusor_list_phones", {})
+    print("Phones:", phones)
+
+    mcp_spec = McpToolSpec(
+        client=mcp_client,
+        allowed_tools=["lusor_list_phones", "lusor_check_connection"],
+    )
+    tools = await mcp_spec.to_tool_list_async()
+
+    if os.environ.get("RUN_AGENT") == "1":
+        # Configure Settings.llm with your chosen llama-index-llms-* integration first
+        agent = FunctionAgent(
+            tools=tools,
+            llm=Settings.llm,
+            system_prompt=(
+                "You control real iPhone and Android phones through Lusor MCP tools. "
+                "Report concise, verified answers."
+            ),
+        )
+        response = await agent.run("Call lusor_list_phones without opening any app.")
+        print(response)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+Note that if you pass a custom `httpx.AsyncClient` to `BasicMCPClient(..., http_client=...)`, LlamaIndex uses that client's headers and timeout instead of the `headers=` argument.
+
+When ready for screen reads or actions, expand `allowed_tools` only to exact named tools such as `lusor_scrape`, `lusor_interact`, `lusor_agent`, and `lusor_agent_status`. Over remote MCP, `lusor_agent` accepts `max_duration_seconds` (not `maxCredits`); poll `lusor_agent_status` with the same `id` and `wait_seconds: 50` instead of calling `lusor_agent` again. Cloud Phone purchase and removal tools return a preview confirmation first, and `lusor_wipe_phone` requires the phone's exact name.
+
+## Option 2: Custom `BaseToolSpec` and `FunctionTool` over `httpx`
+
+Subclass `BaseToolSpec` and export `FunctionTool.from_defaults()` objects when you want REST `maxCredits` spend caps on `POST /v1/agent`, default device pinning, or bounded GET polling without exposing the full MCP tool catalog.
+
+```python lusor_tool_spec.py
+from __future__ import annotations
+
+import json
+import os
+import time
+from typing import Any
+
+import httpx
+from llama_index.core.tools import FunctionTool
+from llama_index.core.tools.tool_spec.base import BaseToolSpec
+
+
+class LusorToolSpec(BaseToolSpec):
+    spec_functions = ["lusor_list_devices", "lusor_scrape", "lusor_agent"]
+
+    def __init__(self, api_key: str, default_device: str | None = None) -> None:
+        self._headers = {"X-Api-Key": api_key}
+        self._default_device = default_device.strip() if default_device and default_device.strip() else None
+
+    def _pick_device(self, device: str | None) -> str | None:
+        return device.strip() if device and device.strip() else self._default_device
+
+    def lusor_list_devices(self) -> str:
+        """List connected phones in the Lusor workspace."""
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=self._headers,
+            timeout=30.0,
+            follow_redirects=False,
+        ) as client:
+            response = client.get("/v1/devices")
+            response.raise_for_status()
+            return json.dumps(response.json())
+
+    def lusor_scrape(self, url: str, device: str | None = None) -> str:
+        """Read one app screen as Markdown via POST /v1/scrape and bounded GET polling.
+
+        For example, app://settings/general/about is an English-language iPhone Settings path;
+        on Android or other languages, substitute an address that matches the phone.
+        """
+        payload: dict[str, Any] = {"url": url.strip(), "formats": ["markdown"]}
+        chosen = self._pick_device(device)
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=self._headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/scrape", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(60):
+                status = client.get(f"/v1/scrape/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Scrape {task_id} still processing")
+
+    def lusor_agent(self, prompt: str, max_credits: int | None = None, device: str | None = None) -> str:
+        """Run an autonomous natural-language task on a phone via POST /v1/agent."""
+        payload: dict[str, Any] = {"prompt": prompt.strip()}
+        if max_credits is not None:
+            payload["maxCredits"] = max_credits
+        chosen = self._pick_device(device)
+        if chosen:
+            payload["device"] = chosen
+        with httpx.Client(
+            base_url="https://api.lusor.ai",
+            headers=self._headers,
+            timeout=60.0,
+            follow_redirects=False,
+        ) as client:
+            started = client.post("/v1/agent", json=payload)
+            started.raise_for_status()
+            task_id = started.json()["id"]
+            for _ in range(120):
+                status = client.get(f"/v1/agent/{task_id}")
+                status.raise_for_status()
+                body = status.json()
+                if body.get("status") != "processing":
+                    return json.dumps(body)
+                time.sleep(2)
+            raise TimeoutError(f"Agent task {task_id} still processing")
+
+    def to_function_tools(self) -> list[FunctionTool]:
+        return [
+            FunctionTool.from_defaults(fn=getattr(self, name), name=name)
+            for name in self.spec_functions
+        ]
+
+
+if __name__ == "__main__":
+    key = os.environ["LUSOR_API_KEY"].strip()
+    spec = LusorToolSpec(key, default_device=os.environ.get("LUSOR_DEVICE_ID"))
+    print("Registered FunctionTools:", [t.metadata.name for t in spec.to_function_tools()])
+    print("Devices:", spec.lusor_list_devices())
+```
+
+Keep `follow_redirects=False` so `X-Api-Key` is never leaked across redirects, pass optional `device` when a workspace has multiple phones, and poll only the matching `GET` route after HTTP `202`. On `POST /v1/interact`, use 0-based snapshot refs (`{"ref": "e0", "seq": 1}`), 0-based selectors, or `{"x": 540, "y": 240}` coordinates; legacy 1-based bare `index` targeting is rejected.
+
+## Common failures and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `401` when passing both `http_client` and `headers` to `BasicMCPClient` | `BasicMCPClient` ignores `headers=` when `http_client=` is provided | Put `Authorization: Bearer <key>` directly on your custom `httpx.AsyncClient`, or pass `headers=` without `http_client=`. |
+| `401` on MCP or REST requests | Missing, revoked, or malformed `LUSOR_API_KEY` | Verify `LUSOR_API_KEY` under **API keys** in [app.lusor.ai](https://app.lusor.ai). Send `Authorization: Bearer` for MCP and `X-Api-Key` for `/v1`. |
+| `400 device_required` | Multiple phones exist in the workspace and `device` was omitted | Call `lusor_list_phones` or `GET /v1/devices` and pass the target phone id. |
+| `lusor_agent` rejects `maxCredits` over MCP | Remote MCP uses `max_duration_seconds`, not `maxCredits` | Pass `max_duration_seconds` over MCP, or use `LusorToolSpec` calling REST `POST /v1/agent` for `maxCredits`. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/connect">
+    Review all 26 API-key MCP tools and read-only checks.
+  </Card>
+  <Card title="Python SDK" icon="code" href="/sdks/python">
+    Install the typed Python client from source when needed.
+  </Card>
+  <Card title="Interact" icon="arrow-pointer" href="/interact">
+    Drive multi-turn phone sessions with 0-based snapshot refs and selectors.
+  </Card>
+  <Card title="Safety and Human Approvals" icon="shield" href="/core/safety-and-human-approvals">
+    Set REST maxCredits spend caps and review phone safety boundaries.
+  </Card>
+</CardGroup>

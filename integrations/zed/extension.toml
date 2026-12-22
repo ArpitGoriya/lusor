@@ -1,0 +1,9 @@
+id = "lusor"
+name = "Lusor"
+description = "Control real iPhone and Android apps and read mobile app data in Zed through Lusor MCP"
+version = "0.1.0"
+schema_version = 1
+authors = ["Lusor, Inc. <support@lusor.ai>"]
+repository = "https://github.com/lusor-ai/lusor"
+
+[context_servers.lusor]
